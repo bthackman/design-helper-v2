@@ -213,6 +213,25 @@ def parse_frame(brief: str) -> dict:
     return {"frame": frame, "version": version}
 
 
+def parse_final(root: Path, frame: dict, gates: dict) -> dict | None:
+    """Frame line `final: <path> · <YYYY-MM-DD> · <label>` (date and label optional): the deliverable that is the
+    project's end state, e.g. the final presentation. Date defaults to the G5 gate, else the file's date."""
+    v = frame.get("final", "")
+    if not v:
+        return None
+    parts = [p.strip() for p in re.split(r"\s+·\s+", v) if p.strip()]
+    rel = parts[0].strip("`").replace("\\", "/")
+    f = root / rel
+    if not f.is_file():
+        return {"missing": rel}
+    date = next((p for p in parts[1:] if DATE_RX.fullmatch(p)), "") or gates.get("G5", "") \
+        or dt.date.fromtimestamp(f.stat().st_mtime).isoformat()
+    label = next((p for p in parts[1:] if not DATE_RX.fullmatch(p)), "") or "Final presentation"
+    folder = Path(rel).parent.as_posix()
+    return {"href": rel, "name": f.name, "date": date, "label": label, "folder": folder,
+            "phase_folder": folder.split("/")[0], "step": step_of_date(date, gates)}
+
+
 def parse_gates(frame: dict) -> dict:
     gates = {}
     for date, gate in GATE_RX.findall(frame.get("reviews", "")):
@@ -549,11 +568,45 @@ class Thumbs:
             self._pw.stop()
 
 
-def add_thumbs(root: Path, studies: list[dict], shots: bool = False) -> int:
+    def final(self, final: dict) -> str:
+        """Cover thumbnail of the final deliverable: an image as is, a PDF's first page (needs PyMuPDF)."""
+        f = self.root / final["href"]
+        key, ext = "final:" + final["href"], f.suffix.lower()
+        hit = self.index.get(key)
+        if hit and hit["mtime"] == f.stat().st_mtime and (self.root / hit["file"]).exists():
+            return hit["file"]
+        if not self.pil or ext not in IMAGE_EXT + (".pdf",):
+            return ""
+        try:
+            if ext == ".pdf":
+                try:
+                    import pymupdf  # type: ignore
+                except ImportError:
+                    import fitz as pymupdf  # type: ignore
+                self.dir.mkdir(parents=True, exist_ok=True)
+                raw = self.dir / "final.cover.png"
+                with pymupdf.open(f) as doc:
+                    doc[0].get_pixmap(dpi=72).save(raw)
+                try:
+                    out = self._save(raw, "final")
+                finally:
+                    raw.unlink(missing_ok=True)
+            else:
+                out = self._save(f, "final")
+        except Exception as e:  # noqa: BLE001  (no PyMuPDF or a broken file: no cover, the build goes on)
+            print(f"  thumbnails: no cover for {f.name} ({e.__class__.__name__})")
+            return ""
+        self.index[key] = {"src": final["href"], "mtime": f.stat().st_mtime, "file": out}
+        return out
+
+
+def add_thumbs(root: Path, studies: list[dict], shots: bool = False, final: dict | None = None) -> int:
     t = Thumbs(root, shots)
     try:
         for s in studies:
             s["thumb"] = t.get(s)
+        if final:
+            final["thumb"] = t.final(final)
     finally:
         t.close()
     return t.made
@@ -572,6 +625,8 @@ def sources(root: Path, data: dict) -> list[Path]:
         notes = root / s["folder"] / "NOTES.md"
         if "/" in s["folder"] and notes.exists():
             out.append(notes)
+    if _final(data):
+        out.append(root / data["final"]["href"])
     return out
 
 
@@ -589,8 +644,13 @@ def rebuild(root: Path) -> Path | None:
     if not (root / SPINE).is_dir():
         return None
     data = collect(root)
-    add_thumbs(root, data["studies"])
+    add_thumbs(root, data["studies"], final=_final(data))
     return render(root, data)
+
+
+def _final(data: dict) -> dict | None:
+    f = data.get("final")
+    return f if f and "missing" not in f else None
 
 
 # --------------------------------------------------------------------------- boards
@@ -633,6 +693,7 @@ def collect(root: Path) -> dict:
         "drivers": parse_drivers(read(root, "01_Design-Drivers.md")),
         "brief": brief,
         "studies": find_studies(root, gates),
+        "final": parse_final(root, brief["frame"], gates),
     }
 
 
@@ -659,6 +720,10 @@ def summary(data: dict) -> str:
         f"  gates: {' · '.join(f'{g} {d}' for g, d in sorted(data['gates'].items())) or 'none in the Frame block'}",
         f"  boards: {len(data['boards'])}   quick view: {'yes' if data['quick'] else 'no Current-Design.html'}",
     ]
+    f = data.get("final")
+    if f:
+        lines.append(f"  final: NOT FOUND {f['missing']} (Frame block `final:` line)" if "missing" in f
+                     else f"  final: {f['date']} {f['label']} ({f['href']})")
     return "\n".join(lines)
 
 
@@ -690,7 +755,7 @@ def main(argv=None) -> int:
         for p in old[:8]:
             print(f"    {p.relative_to(root).as_posix() if p.is_relative_to(root) else p}")
         return 1
-    made = add_thumbs(root, data["studies"], shots=a.thumbs)
+    made = add_thumbs(root, data["studies"], shots=a.thumbs, final=_final(data))
     have = sum(1 for s in data["studies"] if s.get("thumb"))
     print(f"  thumbnails: {have} of {len(data['studies'])} studies ({made} made this run)"
           + ("" if a.thumbs else "; --thumbs shoots the pages that have no image"))

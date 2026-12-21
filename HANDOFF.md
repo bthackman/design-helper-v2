@@ -97,7 +97,13 @@ WP0 status:
     suites in one run, 20/20, none skipped. Projects repo ignores `**/_project/`.
   - **Skill source has unreleased changes** (router rows, study-conventions line). Bump to v2.2 and repack at WP6
     close (build 3), then Ben re-uploads once.
-  - **Next (build 3):** Ben's 30-second use test (test 6) and fixes from his use.
+  - **Build 3 (12-21, from Ben's test 6):** test 6 passed 2 of 3; he couldn't find the newest massing study
+    (Hall Fins 11-30 sat in Resolution, among 33 studies). Fixed: Phases opens on "All steps" with topic buttons
+    (Spine, Precedents, Site, Massing, ...). New Frame line `final: <path> · <date> · <label>` (frame-and-brief.md):
+    the end state shows as a banner on the Quick view and a featured card in its step. RAIC400 backfill, Ben-approved:
+    `massing` slot 10 versions (10-14 B1 Cairn to the two 12-11 illustrated axos), `key-view` 13 Day-in-the-Life renders
+    (poster current), `final:` = the 12-14 jury PDF. Tests 25/25.
+  - **Next:** WP6 close: bump skills to v2.2, repack both, Ben re-uploads once. Push to design-helper-v2 still unasked.
   - Plan background (`_foldback-2026-12/WP6-Project-Page.md/.html`): Ben said Current
   Design was meant as one quick-view tab inside a full project UI (designs, decisions, open questions, drivers), not the
   whole page. Decided: read-only with copy-ask buttons (chat stays the only writer); tabs Quick view, Phases, Decisions,

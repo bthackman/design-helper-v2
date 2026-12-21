@@ -25,6 +25,7 @@ Frame must exist before Step 1 writes anything. No gate, no voices.
 | `models` | Folders for the Revit, Rhino or other model files. Scripts take these as arguments, never as literals | ask when first needed |
 | `vault` | Optional override of the precedent library path (default: `vaultPath` in `config.local.json`; see precedent-method.md) | blank |
 | `codename` | Optional working name. Competition: the name or motto is fixed last | none |
+| `final` | The deliverable that is the project's end state: `<path> · <date> · <label>` (date and label optional; date defaults to G5). The Project page shows it as the final state. Add it at close-out | blank |
 
 Example:
 

@@ -344,6 +344,72 @@ class Thumbnails(unittest.TestCase):
         self.assertFalse(any(x["folder"].startswith("_project") for x in project.collect(f.root)["studies"]))
 
 
+class FinalState(unittest.TestCase):
+    """Frame `final:` line -> the project's end state: Quick-view banner + featured card in its step."""
+
+    def fixture(self, line: str) -> Fixture:
+        f = Fixture("v2")
+        self.addCleanup(f.close)
+        brief = f.root / "0_Spine" / "00_Brief.md"
+        brief.write_text(FRAME.replace("freeze: 2026-12-08\n", f"freeze: 2026-12-08\n{line}\n"), encoding="utf-8")
+        deck = f.root / "7_Presentation" / "Final-2026-12-10"
+        deck.mkdir(parents=True)
+        (deck / "Flipthrough.html").write_text("<p>deck</p>", encoding="utf-8")
+        png(deck / "Final-Deck.png", (20, 60, 120))
+        return f
+
+    def test_parsed_with_defaults(self):
+        f = self.fixture("final: 7_Presentation/Final-2026-12-10/Final-Deck.png")
+        fin = project.collect(f.root)["final"]
+        self.assertEqual((fin["date"], fin["label"], fin["step"]), ("2026-12-14", "Final presentation", "story"))
+        self.assertEqual(fin["folder"], "7_Presentation/Final-2026-12-10")
+
+    def test_parsed_with_date_and_label_and_thumb(self):
+        f = self.fixture("final: 7_Presentation/Final-2026-12-10/Final-Deck.png · 2026-12-15 · Jury deck")
+        data = project.collect(f.root)
+        fin = data["final"]
+        self.assertEqual((fin["date"], fin["label"], fin["step"]), ("2026-12-15", "Jury deck", "closeout"))
+        project.add_thumbs(f.root, data["studies"], final=fin)
+        try:
+            import PIL  # noqa: F401
+        except ImportError:
+            return
+        self.assertTrue((f.root / fin["thumb"]).exists())
+        self.assertIn("Final-Deck.png", "\n".join(str(p) for p in project.sources(f.root, data)))
+
+    def test_missing_file_is_reported_not_fatal(self):
+        f = self.fixture("final: 7_Presentation/nope.pdf")
+        data = project.collect(f.root)
+        self.assertEqual(data["final"], {"missing": "7_Presentation/nope.pdf"})
+        self.assertIn("NOT FOUND", project.summary(data))
+        self.assertTrue(project.rebuild(f.root).exists())
+
+    def test_no_line_no_final(self):
+        f = Fixture("v1")
+        self.addCleanup(f.close)
+        self.assertIsNone(project.collect(f.root)["final"])
+
+    def test_page_shows_banner_and_card(self):
+        if not _browser:
+            self.skipTest(f"Playwright Chromium not available: {_pw_err}")
+        f = self.fixture("final: 7_Presentation/Final-2026-12-10/Final-Deck.png")
+        (f.root / "Current-Design.html").write_text("<p>cd</p>", encoding="utf-8")
+        page = project.rebuild(f.root)
+        pg = _browser.new_page()
+        self.addCleanup(pg.close)
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(page.as_uri())
+        self.assertIn("Final presentation", pg.locator("#t-quick .finalbar").inner_text())
+        self.assertEqual(pg.locator("#t-quick .finalbar a").count(), 2)  # the file + the study's page
+        pg.goto(page.as_uri() + "#phases/story")
+        pg.wait_for_selector("#pmain .finalcard")
+        pg.goto(page.as_uri() + "#phases/concept")
+        pg.wait_for_function("document.querySelector('#pmain h2').textContent==='Concept'")
+        self.assertEqual(pg.locator("#pmain .finalcard").count(), 0)  # only in its own step (and All steps)
+        self.assertEqual(errs, [])
+
+
 class T1_OpensOfflineWithoutErrors(unittest.TestCase):
     def open(self, root: Path, build=True):
         if not _browser:
