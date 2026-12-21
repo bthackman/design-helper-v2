@@ -1,0 +1,20 @@
+# Current Design data. Written only by tools/current.py (promote, retire, stale); never edit by hand.
+# Each slot holds an ordered list of versions, oldest first. Nothing is ever deleted.
+# Default slots: site-plan, parti, plan-<level>, section. Add massing, elevation,
+# materials or key-view only when the user asks.
+project: "[Project name]"
+step: F
+slots:
+  site-plan: []
+  parti: []
+  plan-L1: []
+  section: []
+# Version shape (one list item per promote):
+#   - date: YYYY-MM-DD
+#     file: _current/<slot>/YYYY-MM-DD_<name>.<ext>
+#     why: "<one line, optional>"
+#     decision: D-n        # optional
+#     source: "<Revit export | Rhino capture | sketch photo | Miro | study name>"  # optional
+#     preview: <file>.png  # PDF only: page-1 preview made at promote
+#     status: current      # current | superseded (a later promote) | retired (withdrawn by `retire`)
+# stale: {slot: "reason"} is added by `current.py stale <slot> --reason ...`

@@ -1,0 +1,131 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>WP5 paper replay: RAIC400 through the v2 skill</title><style>
+:root{--bg:#f6f3ec;--fg:#22251f;--mute:#6b6f63;--line:#d9d4c7;--card:#fffdf8;
+--yes:#d8ead0;--yesf:#2f5d23;--mid:#f3e6c2;--midf:#7a5a12;--no:#f2d4cc;--nof:#8a2e1c;--grp:#ebe6da}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1d19;--fg:#e8e6df;--mute:#a3a69b;--line:#3a3d35;--card:#23261f;
+--yes:#2c4425;--yesf:#bfe3b0;--mid:#4a3f1f;--midf:#f0d590;--no:#4d2a22;--nof:#f3b7a8;--grp:#2c2f28}}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 "Segoe UI",system-ui,sans-serif;margin:0}
+main{max-width:1100px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:19px;margin:34px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+h3{font-size:16px;margin:22px 0 8px}p,li{max-width:80ch}code{background:var(--grp);padding:1px 5px;border-radius:4px;font-size:13px}
+a{color:inherit}.tw{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;background:var(--card);font-size:14px;min-width:100%}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--grp);font-weight:600}
+td.yes,td.mid,td.no,th.yes{text-align:center;font-weight:700;width:90px}
+td.yes{background:var(--yes);color:var(--yesf)}td.mid{background:var(--mid);color:var(--midf)}td.no{background:var(--no);color:var(--nof)}
+tr.grp td{background:var(--grp)}
+</style></head><body><main><h1>WP5 paper replay: RAIC400 through the v2 skill</h1>
+<p><strong>2026-12-18</strong> · Inputs: v2 skill text (<code>_skill-source/SKILL.md</code>, <code>gates.md</code>, <code>concept.md</code>, <code>schematic.md</code>, <code>story-production.md</code>, <code>frame-and-brief.md</code>, roster <code>SKILL.md</code>), the project <code>HANDOFF.md</code>, <code>02_Decision-Log.md</code> and <code>Reviewer-Persona.md</code> (R1-R78).</p>
+<p><strong>What this tests.</strong> The WP5 pass rule from Fold-Back-Plan K.1 is that each of R71-R78, R36 and R40-R43 hits a step, a gate check or a Coach item, with the date it would have fired. This is a paper test of the skill text. No code was run.</p>
+<p><strong>Result: pass, with three gaps.</strong></p>
+<ul>
+<li><strong>All 13 comments are hit.</strong> In 9 of them the v2 question fires days or weeks before the reviewer raised the point.
+</li>
+<li><strong>Two comments get only a warning RAIC400 already had</strong> (pace: R75, R77).
+</li>
+<li><strong>For one, the outcome is uncertain</strong> (the dissolve: R73).
+</li>
+<li><strong>Three gaps in the skill text came up.</strong> Each has a small text fix proposed in section 4.
+</li></ul>
+<h2>1. Assumed Frame block for RAIC400</h2>
+<p>v2 needs a Frame block that maps each review to a gate. RAIC400 never had one, so I wrote the one I think you would have written. <strong>Please confirm or correct the gate mapping:</strong> every date in section 2 follows from it.</p>
+<div class='tw'><table><thead><tr><th>Review</th><th>Mapped as</th><th>Why</th></tr></thead><tbody><tr><td>10-15 class crit + mentor</td><td><strong>G1 Feasibility</strong></td><td>Test fits on the two favourite sites (R6), Glenmore confirmed</td></tr><tr><td>10-21 class + coworkers</td><td><strong>G2 Concept</strong></td><td>"Describe the building in a simple parti" (R24); drivers locked 10-18</td></tr><tr><td>11-02 midterm jury</td><td><strong>G3 Scheme</strong></td><td>The midterm</td></tr><tr><td>11-16, 11-23, 11-25, 11-28, 11-30</td><td>intake only</td><td>Class and practice crits</td></tr><tr><td>12-08</td><td><strong>G4 Freeze</strong></td><td>No review; 6 days before the final (decision B7)</td></tr><tr><td>Pre-final run-through (date TBC)</td><td>intake only, Coach runs before it</td><td></td></tr><tr><td>12-14 final</td><td><strong>G5 Final</strong></td><td></td></tr></tbody></table></div>
+<p><strong>Limits from the Frame block</strong> (known 10-15, DL 10-15): about 20 slides at most, 8-10 minutes.</p>
+<h2>2. The replay, comment by comment</h2>
+<p>"Fires" means the date the v2 skill would have asked the question or raised the warning. All dates are 2026.</p>
+<div class='tw'><table><thead><tr><th>R</th><th>Reviewer said (short)</th><th>What v2 fires, and where</th><th>Fires</th><th>Raised</th><th>Verdict</th></tr></thead><tbody><tr><td><strong>R36</strong></td><td>Show a day in the life at the final (11-02)</td><td>Experience notes v1 with a day-in-the-life shot list, required at <strong>G2</strong> (<code>concept.md</code> step 5). After the midterm, the revision dream's comment → move table (<code>schematic.md</code>)</td><td><strong>10-21</strong> (G2), then 11-03</td><td>11-02</td><td><strong>Pre-empted.</strong> It comes up at G2, 12 days before the jury. Real start of vignettes: 12-02, 30 days after the ask. But see gap A.</td></tr><tr><td><strong>R40</strong></td><td>Bent tree over-complicated; hidden in the forest, so the geometry won't be experienced (11-16)</td><td>"Where is this experienced?" for every kit part: inside, outside or hidden (<code>schematic.md</code>, other outputs). Asked when the kit is first drawn as a system.</td><td><strong>10-22 to 10-30</strong></td><td>11-16</td><td><strong>Caught ~3 weeks earlier.</strong> This is R40's exact question.</td></tr><tr><td><strong>R41</strong></td><td>Simple in most places; bent tree only at a few select places (11-16)</td><td>Same check: "default to simple everywhere, special at chosen places; the user names the places". Then the <strong>earns-its-place declaration</strong> line "special places named" (<code>gates.md</code> S5)</td><td>10-22 to 10-30; <strong>11-13</strong> (before roll-out)</td><td>11-16</td><td><strong>Caught earlier.</strong></td></tr><tr><td><strong>R42</strong></td><td>Right idea, maybe the wrong parts (11-16)</td><td><strong>G3 Critic challenge:</strong> one locked decision attacked, "prefer decisions that carry the most downstream work". The kit, adopted 10-30 ("knuckle arch adopted everywhere"), is the obvious pick.</td><td><strong>11-02</strong> (G3)</td><td>11-16</td><td><strong>Caught 2 weeks earlier</strong>, if the Critic picks the kit.</td></tr><tr><td><strong>R43</strong></td><td>A simpler building still experiences the forest; four rectilinear precedents (11-16)</td><td>Bounded structure pass: "prove one bay at one named place… stop there; rolling out is Step 5, after a declaration". At 11-13 the declaration reads "proven at one place: <strong>no</strong>" and suggests loop L-Part first.</td><td><strong>11-13</strong></td><td>11-16</td><td><strong>Caught before the roll-out.</strong> Roughly 15 sessions of Rhino and Revit roll-out (11-13 to 11-15) would have met a warning first.</td></tr><tr><td><strong>R71</strong></td><td>Say which precedent each move came from</td><td><code>from:</code> line on every decision (router); precedent windows on every step entry with "rule → move" lines (<code>precedent-method.md</code>). Coach item 4, "<code>from:</code> trace", at deck lock and before each run-through.</td><td>10-16 (PW1, first concept decisions); Coach <strong>10-31</strong> (midterm practice run) and <strong>12-12</strong> (final deck lock)</td><td>Run-through</td><td><strong>Caught.</strong> The data partly existed: 11-16 House in the Forest and 11-28 Steilneset are logged as precedents.</td></tr><tr><td><strong>R72</strong></td><td>More time on the architectural decisions</td><td>Story step 1: section time budget before any sheet, with at least 50% on architecture plus the day in the life. Coach item 1.</td><td>Step 6 entry ~<strong>12-07</strong>; Coach <strong>12-12</strong></td><td>Run-through</td><td><strong>Caught.</strong></td></tr><tr><td><strong>R73</strong></td><td>The dissolve feels tacked on</td><td>A new big move after G2 triggers <strong>L-Concept</strong>: "does the concept carry it, and where is it experienced?" (<code>concept.md</code>). Earns-its-place declaration before tying systems together (dissolve → lighting, DL 12-04). G4 Critic challenge, where the dissolve carries the most downstream work.</td><td><strong>11-28</strong> (logged as a decision); <strong>11-30</strong> (before the place-script roll-out); <strong>12-04</strong>; G4 <strong>12-08</strong></td><td>Run-through</td><td><strong>Fires; outcome uncertain.</strong> The 11-28 direction, "the buildings are of the forest, the journey is of the cairn", may well have carried it, and only one of two reviewers objected. v2 forces the question and suggests prototype depth (not 200+ tests). It can't promise the answer.</td></tr><tr><td><strong>R74</strong></td><td>Never "trashed"; "iterated away from, because…"</td><td>G3 "explored and set aside" packages. Story step 8 language rule. Coach item 5.</td><td><strong>11-20</strong> (backup-slide page for the parked bent-tree schemes); Coach <strong>12-12</strong></td><td>Run-through</td><td><strong>Caught.</strong></td></tr><tr><td><strong>R75</strong></td><td>Slow down</td><td>Sheet cap from the Frame block (20); distil pass (step 4); Coach items 1 (time by section) and 2 (dwell)</td><td>Coach <strong>10-31</strong> (38 sheets vs 20); <strong>12-12</strong> (42 vs 20)</td><td>Run-through</td><td><strong>Weak hit.</strong> The warning fires, but RAIC400 already knew this from R31 at the midterm. v2 adds a hard number (42 vs 20) and the backup appendix as the place the extras go. It is still only a warning.</td></tr><tr><td><strong>R76</strong></td><td>Early content faster; focus on architecture + day in the life</td><td>Story step 1 budget. "The practice timer scales by section weight, never evenly per slide." RAIC400's timer scaled evenly (<code>TARGET_TOTAL = 600</code>, HO 12-12), which this rule names directly.</td><td>~<strong>12-07</strong>; Coach <strong>12-12</strong></td><td>12-14</td><td><strong>Caught.</strong></td></tr><tr><td><strong>R77</strong></td><td>Let slides sit; distil more</td><td>Coach item 2 (dwell) and the distil pass ("what one point?")</td><td><strong>12-12</strong></td><td>12-14</td><td><strong>Weak hit.</strong> Same as R75.</td></tr><tr><td><strong>R78</strong></td><td>The name was married too early and drove the design</td><td>Brand labelled "identity, not concept" when the client is named (<code>frame-and-brief.md</code>). <strong>G2 name test</strong> on every <code>from: name</code> decision: "would this move exist without the name?" "No driver may exist only because of the name." L-Concept re-runs the test.</td><td><strong>09-24</strong> (naming); <strong>10-21</strong> (G2, on the Waypost driver of 10-18); <strong>11-28</strong> (L-Concept)</td><td>12-14</td><td><strong>Caught 7 weeks earlier, but only if tagged.</strong> See gap B.</td></tr></tbody></table></div>
+<p><strong>Score:</strong> 13 of 13 hit.</p>
+<ul>
+<li>9 strong, firing before the comment: R36, R40, R41, R42, R43, R71, R72, R74, R76.
+</li>
+<li>2 weak, warning only, already known: R75, R77.
+</li>
+<li>1 with an uncertain outcome: R73.
+</li>
+<li>1 that depends on tagging: R78.
+</li></ul>
+<h2>2b. Design development and the mid-stage reviews (11-03 → 12-08)</h2>
+<p><em>Added 12-18 after Ben's question.</em> The 13 test comments cluster at the start and the end. The middle is where RAIC400 did most of its work, so here it is on its own.</p>
+<p><strong>Where the middle sits in v2.</strong> There are two steps and no gate between them.</p>
+<ul>
+<li><strong>Step 4, Schematic (<code>schematic.md</code>):</strong> massing and plan tightening as one loop. Program squares at true area, then fixed clusters, then walk times, then the envelope over the plan, then the arrival check, then the plan of record.
+</li>
+<li><strong>Step 5, Resolution (<code>resolution.md</code>):</strong> proven parts rolled out, structure on the real plans, the palette, the night read, elevations from the sheet export, the day-in-the-life walkthrough, and "does the concept carry this?".
+</li></ul>
+<p>The midterm (G3) reopened the scheme, so RAIC400 went back into Step 4 for about three weeks before DD proper.</p>
+<div class='tw'><table><thead><tr><th>Dates</th><th>What RAIC400 did</th><th>v2 step</th><th>What v2 does there</th></tr></thead><tbody><tr><td>11-03 → 11-12</td><td>Midterm comments logged; massing reconsidered</td><td>Step 4 (after G3)</td><td>Revision dream: a comment → move table on the locked baseline, never a fresh start</td></tr><tr><td>11-13 → 11-15</td><td>Kit structure rolled out in Rhino and Revit across all nodes</td><td>Step 4 → 5</td><td>Earns-its-place declaration before roll-out (R43 row above)</td></tr><tr><td>11-16 → 11-20</td><td>Kit revisited; dorm options; hall vault; lodge massing A-D; <strong>House in the Forest as lead precedent</strong></td><td>Step 4, loop L-Part</td><td>Old kit packaged "explored and set aside" (done 11-20). PW2 and PW3 windows: each precedent leaves a <code>from:</code> line on the move it informs</td></tr><tr><td>11-20 → 11-23</td><td>DD v2 footprint fixed; roof options on the fixed plan; threshold arch family</td><td>Step 4 → 5 (baseline locked)</td><td>Envelope drawn over the fixed plan (the order RAIC400 used). Baseline lock logged</td></tr><tr><td>11-28 → 11-30</td><td><strong>Material direction</strong>; two more precedents (Steilneset and others); concrete finishes; material board; DD v4; structure rev D</td><td>Step 5</td><td>PW5 palette from the material concept sentence, each material with its <code>from:</code> line; VE test ("if 10% goes, what survives?")</td></tr><tr><td>12-02 → 12-06</td><td>Lighting set of 5; grazer; vignette prompts</td><td>Step 5</td><td>PW6 night read: one test bay rendered before any placement script</td></tr><tr><td>12-07 → 12-09</td><td>Remodel DD v7; elevations from Revit sheet export</td><td>Step 5 → <strong>G4 12-08</strong></td><td>Freeze warning lists what the 12-08 remodel made stale (vignette prompts rev H)</td></tr></tbody></table></div>
+<p><strong>Precedent windows in the middle.</strong> RAIC400 opened new precedents on 11-16, 11-20 and 11-28 without a home in v1. v2 gives each one a window: PW2 (organisation), PW3 (structure), PW5 (materials) and PW6 (lighting). Each window asks one question on entry, gathers 2 to 6 references, and leaves one "rule → move" line per reference. Those lines are what R71 asked to hear at the final.</p>
+<h3>Reviews from mentors, practice reviewers and class (all intake-only)</h3>
+<p>In v2 these are logged automatically when you paste the notes. Intake records only: it never changes the design. Each comment still has to come back somewhere later. Here is where v2 would have brought each one back.</p>
+<div class='tw'><table><thead><tr><th>R</th><th>Date, who</th><th>Ask (short)</th><th>Where v2 picks it up</th><th>Verdict</th></tr></thead><tbody><tr><td>R46, R47</td><td>11-23 practice</td><td>Site plan of flows and arrival; you walk into a wall at reception</td><td>Step 4 <strong>arrival check</strong>: "an entry that faces a wall is a finding". Site pass 2: flows-and-arrival site plan</td><td><strong>Caught before the review.</strong> Both are Step 4 outputs, due by the midterm</td></tr><tr><td>R48, R50, R60</td><td>11-23 practice, class; 11-25 mentor</td><td>The dorm link should be a covered boardwalk, not a building</td><td>Step 4 metrics: every link gets a "heated / sheltered / exposed" call, never a yes/no</td><td><strong>Caught earlier.</strong> The call is required for every option</td></tr><tr><td>R49</td><td>11-23 class</td><td>Show the glazing as a thin or dashed line</td><td>Step 5 elevations, item 5: glazing drawn so it reads differently, with a legend</td><td><strong>Hit</strong>, but for elevations only. Plans aren't covered (small gap, below)</td></tr><tr><td>R51, R53</td><td>11-23 class; 11-25 mentor</td><td>Agree on the arrival</td><td>Same as R47</td><td>Caught</td></tr><tr><td>R54, R55, R56</td><td>11-25 mentor</td><td>Back to the path and the cairns; the dissolve; screens</td><td>A new big move after G2 → <strong>L-Concept</strong>: "does the concept carry it?" (R73 row above)</td><td><strong>Fires 11-28</strong>, when the move is logged</td></tr><tr><td>R57, R61, R67</td><td>11-25 mentor; 11-28, 11-30 reviewers</td><td>Cairn material: wood in stone, natural stone, darker contrast</td><td>PW5 palette; Coach item 10 "concept emphasis" (the concept element carries the strongest material)</td><td><strong>Hit</strong></td></tr><tr><td>R58</td><td>11-25 mentor</td><td>Patkau, Zumthor precedents</td><td>PW3, PW4 and PW5 windows: each leaves its <code>from:</code> line</td><td><strong>Hit</strong>. This is the R71 trace, started at the source</td></tr><tr><td>R62</td><td>11-28 reviewer</td><td>How do fire trucks reach all three buildings?</td><td>Step 5 Critic, technical checklist: "fire access"</td><td><strong>Caught before the review</strong>, if the Critic runs in Step 5</td></tr><tr><td>R63, R70</td><td>11-28, 11-30</td><td>Berms along the approach</td><td>Not a v2 rule; a design idea. Intake logs it</td><td><strong>Not applicable</strong> (no rule should catch this)</td></tr><tr><td>R64</td><td>11-28</td><td>Headroom highest along the path</td><td>Not a rule. Close to the "concept emphasis" Coach item</td><td>Partial</td></tr><tr><td>R65</td><td>11-30 reviewer</td><td>Vignettes: storyboard every scene, pick, then batch-render</td><td>Story step 5: list → pick → batch render, one model version</td><td><strong>Hit</strong>. It also became a rule after RAIC400</td></tr><tr><td>R66, R68, R69</td><td>11-30 reviewers</td><td>Path and cairns must read first in plan; hierarchy path &gt; cairns &gt; buildings</td><td>Coach item 10 "concept emphasis"; Step 3 concept statement (each part of the sentence → a move)</td><td><strong>Hit at the deck lock</strong> (12-12). Earlier only if the concept statement names the hierarchy</td></tr></tbody></table></div>
+<p><strong>What this adds to the result.</strong></p>
+<ul>
+<li><strong>The middle stretch is covered step by step.</strong> Massing and plan tightening sit in Step 4; the precedent windows sit in PW2-PW6; materiality sits in PW5 and Step 5. Every mid-stage review comment either lands on a rule or is a pure design idea that no rule should catch.
+</li>
+<li><strong>The weak point is the same gap A.</strong> Because none of these reviews is a gate, nothing in v2 lists their comments back to you with their age until G4 on 12-08. Fix A covers that.
+</li>
+<li><strong>Small new gap D: the glazing rule covers elevations, not plans.</strong> R49 was about plans. Fix: one line in <code>resolution.md</code> item 2 (plans), "glazing reads differently from wall".
+</li></ul>
+<h2>3. What the replay can't show</h2>
+<ul>
+<li><strong>A warning is not a course change.</strong> v2 warns; you decide. The replay shows the question being asked on a date. It doesn't show you would have answered it differently. On R73 you might reasonably have kept the dissolve.
+</li>
+<li><strong>The Critic's pick is a guess.</strong> R42 counts as caught only if the G3 Critic challenges the kit. "Most downstream work" points there, but the rule doesn't name it.
+</li>
+<li><strong>The mapping is mine.</strong> If you would have mapped G2 to 10-29 (parti locked) rather than 10-21, the G2 dates move 8 days later. No verdict changes.
+</li></ul>
+<h2>4. Gaps found, with proposed skill text fixes</h2>
+<p><strong>Gap A: 36 days with no gate (11-02 → 12-08), exactly where the effort drifted.</strong></p>
+<ul>
+<li>The scripting mirror and the "open reviewer asks with age" table run only at gates (<code>gates.md</code>: "Every other review still gets an intake but no checklist").
+</li>
+<li>RAIC400's structure, dissolve and lighting streams (11-13 to 12-06) and the open R36 all sit in that stretch. At the 11-16 class intake, R36 would have been 14 days old. Nothing in v2 would have shown it until G4 on 12-08, at 36 days.
+</li>
+<li><strong>Fix (<code>gates.md</code> + roster intake):</strong> every intake-only review also prints two short tables:
+<ul>
+<li>the scripting mirror (gate checklist section 2);
+</li>
+<li>the open reviewer asks with their age (section 4).
+</li></ul>
+</li>
+<li>It adds no new checklist page: two tables go at the end of the intake note.
+</li></ul>
+<p><strong>Gap B: the name test only sees decisions tagged <code>from: name</code>.</strong></p>
+<ul>
+<li>In RAIC400 the cairn became a concept through the mentor (R12, 10-15). The Waypost driver (DL 10-18, "the cairn as a sign you're on the path") would most likely have been tagged <code>from: reviewer</code>. The G2 name test would then have skipped it, and that is the driver behind R78.
+</li>
+<li><strong>Fix (<code>concept.md</code> step 7):</strong> at G2, also grep the drivers file and the decision log for the words in the project name. Treat every hit as <code>from: name</code> for the test unless you say otherwise. The cost is one grep.
+</li></ul>
+<p><strong>Gap C: the run-through isn't in the Frame block.</strong></p>
+<ul>
+<li>The Coach runs "before each run-through", but only if Claude knows one is coming. RAIC400's run-through date isn't even recorded ("date TBC").
+</li>
+<li><strong>Fix (<code>frame-and-brief.md</code>):</strong> the <code>reviews</code> line also lists run-throughs, marked <code>coach</code>. Claude asks at G4: "is there a run-through before the final? When?"
+</li></ul>
+<p>Not a gap, but worth noting: v2 adds nothing new for <strong>pace</strong>. R31, R75 and R77 is the comment that recurred at every review, and the only new lever is the hard sheet-cap number. I'd leave it there. Pace is a delivery skill, and a stronger rule (blocking over the cap) would break "gates warn, nothing blocks".</p>
+<h2>5. Alpha 2: second half of WP5</h2>
+<p>WP5's second half is "start alpha 2, with a 'skipped / not needed' section in its Tool-Learnings". That needs decision <strong>B1</strong> (which project, which start date), which is still open. Until then:</p>
+<ul>
+<li>The <code>_templates/</code> folder has no <code>Tool-Learnings.md</code>. I propose adding one with two fixed sections: <strong>"Skipped / not needed"</strong> (step, gate or rule; date; why) and <strong>"Needed and missing"</strong>. The skipped list must have entries by G1 (the K.1 pass rule).
+</li>
+<li>Alpha 2 starts once B1 is decided.
+</li></ul>
+<h2>6. Decisions</h2>
+<ol>
+<li><strong>Gate mapping:</strong> Ben 12-18 said it captures the early stage. He asked where design development and the mentor reviews sit, which is answered in section 2b.
+</li>
+<li><strong>Gap fixes A-D: applied 12-18</strong> (Ben: "go with your recommendation").
+<ul>
+<li>A: <code>gates.md</code> and roster intake.
+</li>
+<li>B: <code>concept.md</code> step 7.
+</li>
+<li>C: <code>frame-and-brief.md</code> <code>reviews</code> row and example.
+</li>
+<li>D: <code>resolution.md</code> item 2.
+</li></ul>
+</li>
+<li><strong>Tool-Learnings template: added 12-18</strong> as <code>_templates/Tool-Learnings.md</code>, with "Skipped / not needed" and "Needed and missing" sections.
+</li>
+<li><strong>B1:</strong> the alpha-2 project and start date. Still open.
+</li></ol></main></body></html>

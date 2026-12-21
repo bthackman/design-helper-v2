@@ -1,0 +1,666 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Design Process Tool v2: fold-back plan from the RAIC400 alpha</title><style>
+:root{--bg:#f6f3ec;--fg:#22251f;--mute:#6b6f63;--line:#d9d4c7;--card:#fffdf8;
+--yes:#d8ead0;--yesf:#2f5d23;--mid:#f3e6c2;--midf:#7a5a12;--no:#f2d4cc;--nof:#8a2e1c;--grp:#ebe6da}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1d19;--fg:#e8e6df;--mute:#a3a69b;--line:#3a3d35;--card:#23261f;
+--yes:#2c4425;--yesf:#bfe3b0;--mid:#4a3f1f;--midf:#f0d590;--no:#4d2a22;--nof:#f3b7a8;--grp:#2c2f28}}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 "Segoe UI",system-ui,sans-serif;margin:0}
+main{max-width:1100px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:19px;margin:34px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+h3{font-size:16px;margin:22px 0 8px}p,li{max-width:80ch}code{background:var(--grp);padding:1px 5px;border-radius:4px;font-size:13px}
+a{color:inherit}.tw{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;background:var(--card);font-size:14px;min-width:100%}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--grp);font-weight:600}
+td.yes,td.mid,td.no,th.yes{text-align:center;font-weight:700;width:90px}
+td.yes{background:var(--yes);color:var(--yesf)}td.mid{background:var(--mid);color:var(--midf)}td.no{background:var(--no);color:var(--nof)}
+tr.grp td{background:var(--grp)}
+</style></head><body><main><h1>Design Process Tool v2: fold-back plan from the RAIC400 alpha</h1>
+<p><strong>Rev B</strong> · 2026-12-17 · <strong>Author:</strong> synthesis agent (A5), revised after an independent red-team review · <strong>Inputs:</strong> 00-Ben-Answers (binding, items 1-10), A1 Critical Elements, A2 Order of Operations, A3 Software and UI, A4 Personas, Red-Team-Review; checked against <code>_skill-source/</code>, project <code>Tool-Learnings.md</code> (TL), <code>Reviewer-Persona.md</code> (RP, R1-R78), project <code>HANDOFF.md</code> (HO) and the decision log (DL). <strong>Public-safe:</strong> role labels only; the employer is "the practice"; the Windows account is <code>&lt;user&gt;</code>. <code>_private/</code> was not opened. <strong>Reading key:</strong> A1 §3 = report A1, section 3. "Cn" = change ID in section E (IDs kept from Rev A so section J still points correctly). "WPn" / "DWPn" = MVR / deferred work package in section K. "Bn" / "Ln" = decision in section L. "RTn" = red-team finding n (section M).</p>
+<h3>Rev B changelog (after the red team)</h3>
+<ul>
+<li><strong>Build split in two.</strong> A <strong>minimum viable rebuild (MVR)</strong> of six packages: risk fixes, archive the old UI, the skill rewritten as text, one Current Design script, three already-reused scripts copied as they are, and a paper replay. Everything else is <strong>deferred until project 2 shows the need twice</strong>. The rule of three now applies to the tool itself (RT1).
+</li>
+<li><strong>Skill first, toolkit after</strong> (RT4).
+</li>
+<li><strong>Ceremony cut to what survived RAIC400</strong> (RT2):
+<ul>
+<li>Session end = one HANDOFF entry + "promote anything to Current Design?".
+</li>
+<li>A gate = one checklist page Claude fills from the record, read in under 2 minutes.
+</li>
+<li>The study header has 4 fields.
+</li>
+<li>Decisions get one optional <code>from:</code> line, replacing <code>source:</code> + <code>origin:</code>.
+</li>
+<li>Predictions are made only before juried and final reviews.
+</li>
+<li>No state file.
+</li></ul>
+</li>
+<li><strong>Current Design</strong> (RT3, RT11):
+<ul>
+<li>Manual "promote this" from chat is the primary path, from any source via <code>_inbox/</code>. Auto-promotion is secondary.
+</li>
+<li>4 default slots.
+</li>
+<li>Promoted images are copied, not pointed to.
+</li>
+<li>Baseline and post-freeze marks are dropped.
+</li>
+<li>Retired versions stay in the arrow history (tested).
+</li></ul>
+</li>
+<li><strong>Nothing blocks scripting</strong> (RT7, Ans. 5). "Earns its place" is a declaration, and gates warn. One review on the part, or Ben's say-so, is enough.
+</li>
+<li><strong>Fixed:</strong> priority inversions (RT5), wrong dependency IDs (RT6), the double backfill (RT8), ordering slips and the command list (RT12).
+</li>
+<li><strong>Labelled n=0 and deferred</strong> (RT9): persona machinery, context profiles, the Record page, the status file, the interchange, and the Explorer-based folder argument. The mode-variant table stays as text.
+</li>
+<li><strong>Decision list rebuilt</strong> (RT13): 8 decisions before the MVR, defaults written into the skill unless Ben objects, and the rest later. Added: the alpha-2 project and the rebuild budget.
+</li>
+<li><strong>New section M</strong> answers each red-team finding.
+</li></ul>
+<h2>A. Executive summary</h2>
+<ul>
+<li><strong>Build less, sooner.</strong> Rev A repeated the old UI's mistake. It built about 20 commands, a persona system and a Revit interchange before any second project had used them. Rev B builds a <strong>minimum viable rebuild (MVR)</strong> of about 10 sessions:
+<ul>
+<li>risk fixes;
+</li>
+<li>archive the old UI;
+</li>
+<li>rewrite the skill as text;
+</li>
+<li>one Current Design script;
+</li>
+<li>copy the three scripts RAIC400 already reused, as they are;
+</li>
+<li>a paper replay test.
+</li></ul>
+</li></ul>
+<p>  Then alpha 2 starts. Everything else waits until project 2 shows the need twice.</p>
+<ul>
+<li><strong>The order is gated-iterative</strong> (Ans. 7): Frame → Brief/Client → Context → <strong>G1 Feasibility</strong> → Concept/Parti → <strong>G2 Concept</strong> → Schematic (massing + space + structure choice + site pass 2) → <strong>G3 Scheme</strong> → Resolution → <strong>G4 Design freeze</strong> → Story/Production → <strong>G5 Delivery</strong> → Close-out. Each gate is one checklist page that Claude fills from the record. Gates <strong>warn; they never block</strong>.
+</li>
+<li><strong>New phases for work RAIC400 did outside the tool:</strong>
+<ul>
+<li>Concept/Parti, with a one-question name test at G2 (R78);
+</li>
+<li>Story/Production, with a section time budget, a sheet cap and a storyboard from G2 (R31, R75-R77);
+</li>
+<li>a bounded structure pass: choose the system, prove one bay.
+</li></ul>
+</li>
+<li><strong>Precedent windows</strong> (Ans. 8). On entering each phase, Claude asks one question: "any references for this move?" A window is 2-6 references, each written as one line, "rule → the move it informs", inside the decision-log entry. The trace the final reviewers asked for (R71, R72) is just those lines.
+</li>
+<li><strong>Scripting is kept and never blocked</strong> (Ans. 5).
+<ul>
+<li>Before scaling a system, Ben declares the concept sentence that carries it, where it is experienced, and whether it is proven at one place.
+</li>
+<li>At each gate, Claude reads HANDOFF and reports sessions per stream against what the next review judges.
+</li>
+<li>Both are mirrors, not gates.
+</li></ul>
+</li>
+<li><strong>Current Design is the one page</strong> (Ans. 9, 10).
+<ul>
+<li>Four default slots: site, parti, floor plans, section.
+</li>
+<li>Each slot shows the latest version, with arrows to step back through dated versions.
+</li>
+<li>The main path is one sentence in chat: "promote this as the L1 plan". It works from any source: a generated page, a Revit or Rhino export, a phone photo of a sketch, or a Miro export dropped into <code>_inbox/</code>.
+</li></ul>
+</li>
+<li><strong>Bookkeeping is cut to what survived RAIC400:</strong>
+<ul>
+<li>session end = one HANDOFF entry + a promotion prompt;
+</li>
+<li>a 4-field study header;
+</li>
+<li>one optional <code>from:</code> line per decision;
+</li>
+<li>predictions only before juried and final reviews;
+</li>
+<li>no hand-kept state file.
+</li></ul>
+</li>
+<li><strong>Package 0 is risk control, before anything else:</strong>
+<ul>
+<li>the installed skill is the July version;
+</li>
+<li>~30k lines of Revit/Dynamo code have no version control;
+</li>
+<li>the tool repo has 264 uncommitted changes;
+</li>
+<li>35 tracked files in the public repo contain the Windows account name.
+</li></ul>
+</li></ul>
+<h2>B. Spot-check of load-bearing claims</h2>
+<div class='tw'><table><thead><tr><th>#</th><th>Claim (report)</th><th>What I checked</th><th>Result</th></tr></thead><tbody><tr><td>1</td><td>The installed <code>design-process</code> skill is a stale July version (A3 §1.7)</td><td>Synced plugin copy vs <code>_skill-source</code></td><td><strong>Verified.</strong> Installed SKILL.md 18,365 B vs 35,410 B; phase-4 1,540 B vs 17,303 B; phase-3 5,685 B vs 21,366 B; no <code>state.json</code> mention; latest date stamp 2026-07-11. Sync timestamp is 12-14, but the content is July.</td></tr><tr><td>2</td><td>The UI was last changed 09-10 (A1 §0, A3 §0)</td><td>File mtimes and git log on <code>_UI</code></td><td><strong>Verified, with a nuance.</strong> App files are dated 08-28 to 09-10. The last git commit touching <code>_UI</code> is 10-18, but it only changed 2 QA-scratch files (6 lines).</td></tr><tr><td>3</td><td>Node is not installed (A3 §1.4)</td><td>PATH, Program Files</td><td><strong>Verified.</strong> Not on PATH; no <code>nodejs</code> folder.</td></tr><tr><td>4</td><td>The Windows username is in tracked files of the public repo (A3 P9)</td><td><code>git grep -l</code></td><td><strong>Verified: 35 files</strong> (31 under <code>Projects/</code>, 2 <code>_UI</code>, 2 <code>_Export-Receivers</code>).</td></tr><tr><td>5</td><td><code>state.json</code> frozen 10-18; five phase templates blank (A1 §0)</td><td>File content; diff against <code>_templates/</code></td><td><strong>Verified.</strong> <code>updated: 2026-10-18</code>, massing "in-progress", space planning "not-started". All five files are byte-identical to their templates.</td></tr><tr><td>6</td><td>About 40 HANDOFF sessions 11-13 to 12-06, mostly scripting (A1 §0.2)</td><td>HANDOFF headings</td><td><strong>Verified (36 headings).</strong> Most are Rhino/Revit structure, dorm, corridor and lighting work.</td></tr><tr><td>7</td><td>Revit/Dynamo code outside any git repo (A3 P2)</td><td><code>git rev-parse</code> in that folder</td><td><strong>Verified.</strong> Not a repository. Also verified: 264 uncommitted changes in the tool repo; <code>_foldback-2026-12/</code> is not gitignored (so this plan is public).</td></tr><tr><td>8</td><td>Skill source last committed 09-28 (A3 §0)</td><td>git log</td><td><strong>Verified.</strong></td></tr><tr><td>9</td><td>22 storyboard rounds in two days (A1 §5)</td><td>HO headings</td><td><strong>Partly verified.</strong> Rounds 1-18, versions 9→28, on 10-28 and 10-29, after the 10-27 start.</td></tr><tr><td>10</td><td>27 files in <code>_drafts/</code> (A1 §7)</td><td>Count</td><td><strong>Partly verified.</strong> 23 <code>.md</code>, plus <code>.html</code> twins.</td></tr><tr><td>11</td><td>Roster has four voices and a fixed 75/25 critic weighting (A4 §1.1)</td><td>Roster SKILL.md</td><td><strong>Verified.</strong> I did not check the claim of duplicated text.</td></tr><tr><td>12</td><td>419 code files / ~84k lines in the project (A3 §4.1)</td><td>Not counted</td><td><strong>Not verified.</strong> The order of magnitude fits the folder listing. Treat it as an estimate.</td></tr></tbody></table></div>
+<p><strong>Consequence of #1.</strong> Some "the skill rule didn't hold" lessons may come from rules Claude never loaded. The rebuild does not depend on resolving this, but WP0 adds a version line that Claude checks at session start, so it can't recur.</p>
+<h2>C. Reconciliation: where the reports agree and where they conflict</h2>
+<h3>C.1 Consensus (consolidated)</h3>
+<div class='tw'><table><thead><tr><th>Theme</th><th>A1</th><th>A2</th><th>A3</th><th>A4</th><th>Ben</th></tr></thead><tbody><tr><td>Add a concept/parti phase; the name drove the design (R78)</td><td>§1.1</td><td>D2, §3.2 step 3</td><td>—</td><td>Q27 in question set</td><td>—</td></tr><tr><td>Gate formal systems before scale-up (R40-R43, R73)</td><td>§1.2</td><td>D8, D10, L-Part</td><td>—</td><td>"challenge a locked decision"</td><td>Ans. 5 (as the channel)</td></tr><tr><td>Precedent → move trace (R71, R72)</td><td>§1.3</td><td>D1 two passes</td><td><code>precedents:</code> in study header</td><td>Coach check</td><td>Ans. 8 (windows)</td></tr><tr><td>Presentation phase with time budget (R31, R75, R77)</td><td>§1.5</td><td>step 6, G4</td><td><code>dpt bluebeam</code></td><td>Presentation Coach</td><td>—</td></tr><tr><td>Experience thread / day in the life (R34, R36, R76)</td><td>§1.4</td><td>step 5</td><td>—</td><td>EXP category, Q21-Q24</td><td>—</td></tr><tr><td>Review intake protocol, critics propose only</td><td>§1.10</td><td>gates = external reviews</td><td>—</td><td>§2.5</td><td>—</td></tr><tr><td>Program-first massing; space planning inside massing</td><td>§1.8</td><td>D7</td><td>Studios unused</td><td>Q36</td><td>—</td></tr><tr><td>Kill Studios / Project Window</td><td>§2</td><td>—</td><td>§1, Option A</td><td>—</td><td>Ans. 2</td></tr><tr><td>Derive state; HANDOFF + studies are the record</td><td>§1.7</td><td>—</td><td>data model 1-5</td><td>—</td><td>—</td></tr><tr><td>Late driver lock, working/retired states</td><td>§1.11</td><td>D4</td><td>—</td><td>—</td><td>Ans. 7</td></tr></tbody></table></div>
+<h3>C.2 Conflicts and recommendations</h3>
+<div class='tw'><table><thead><tr><th>#</th><th>Conflict</th><th>Side 1</th><th>Side 2</th><th>Recommendation and reason</th></tr></thead><tbody><tr><td>X1</td><td><strong>Phase skeleton</strong></td><td>A1: 7 topic phases (client, site, concept, massing+space, structure, materiality, presentation) plus cross-cutting strands</td><td>A2: gated-iterative F-7 with G1-G5</td><td><strong>A2's skeleton, A1's content.</strong> Ben accepted A2's gates (Ans. 7). A1's structure, materiality and lighting become bounded passes inside Schematic and Resolution, not phases. That avoids re-creating the "structure as a 3-week phase" sink (A1 §1.12 caution).</td></tr><tr><td>X2</td><td><strong>Name discipline</strong></td><td>A1: move-origin tag + challenge at gates; hard quarantine optional</td><td>A2: neutral codename until G2; client brand labelled "identity"</td><td><strong><code>from: name</code> tag + one name-test question at G2 by default; codename optional</strong> (B5). In studio the branded client sheet is graded (RP R34 landed), so banning the name costs real marks. The tag plus the G2 question catches R78 at lower cost. Competition: name or motto fixed last (A2 §3.5).</td></tr><tr><td>X3</td><td><strong><code>state.json</code></strong></td><td>A2: holds mode, review calendar, deliverables, external sequence (hand-set)</td><td>A3: derive it; "if a field can't be derived, it doesn't belong"</td><td><strong>Neither file, for now.</strong> A Frame block at the top of the brief holds the hand-set inputs. <code>state.json</code> is killed. A derived status file is deferred until something needs to read it (RT9).</td></tr><tr><td>X4</td><td><strong>Mock-test depth</strong></td><td>A1: 200+ tests on a questioned system was waste; gate test depth</td><td>A3: mock-Revit harness is Tier 1 (caught real bugs; highest loss risk)</td><td><strong>Advise depth by gate state; promote the harness when C19 triggers.</strong> Prototype = smoke test + check image. Proven at one place = key tests. Rolled out = full suite and mutants. The harness is cheap once promoted; the waste was depth before the system earned its place.</td></tr><tr><td>X5</td><td><strong>Persona prediction</strong></td><td>A1: kill the prediction score as a success metric</td><td>A4: prediction v2 with precision, recall, "pre-empted"</td><td><strong>Keep predictions as a pre-review checklist, only before juried and final reviews.</strong> Mark each line hit / partial / miss / pre-empted; no formula. A4's rescoring (about 6 of 9 pre-empted at the final) shows the value was in prompting fixes, which is A1's point. Precision/recall and calibration are deferred until 3 or more scored events (RT2, RT9).</td></tr><tr><td>X6</td><td><strong>Effort-vs-grade check</strong></td><td>A1 §1.6: flag streams over X sessions not in the deck</td><td>Ben Ans. 5: keep scripting time</td><td><strong>A mirror, never a block.</strong> Claude computes it from HANDOFF stream tags at each gate. Streams tagged <code>learning</code> are reported but not flagged.</td></tr><tr><td>X7</td><td><strong>Precedent depth</strong></td><td>A1 §1.14: just-in-time by default; full campaign optional</td><td>A2 D1: two passes (typology, concept)</td><td><strong>Ben Ans. 8 supersedes both:</strong> a typology sweep plus windows per phase. A1's "full campaign" survives as the optional deep-search mode for an unknown typology or a competition.</td></tr><tr><td>X8</td><td><strong>Ledger and log format</strong></td><td>A4: markdown table or CSV (leans CSV)</td><td>A3: heading-per-entry for DL and OQs</td><td><strong>Heading-per-entry for the decision log and OQs in new projects.</strong> Review comments stay in intake notes (A4 §3.3 template); a structured ledger is deferred. RAIC400 migration is deferred (L1).</td></tr><tr><td>X9</td><td><strong>Persona file location</strong></td><td>A4: <code>_skill-source/personas/</code> + <code>Library/personas/</code></td><td>A3: repo layout <code>skill/...</code> with no Library</td><td><strong>MVR: everything lives as prompt text inside the roster skill</strong> (question set, short archetype notes). When C12's machinery triggers, archetype and context files ship with the roster skill and the sanitized general ledger goes in <code>library/personas/</code>. Per-person notes stay in <code>_private/</code> (local only).</td></tr><tr><td>X10</td><td><strong>Gate ownership</strong></td><td>A2: gates are external reviews; the self-critic is a rehearsal</td><td>Current skill: self-run critic is the gate</td><td><strong>A2.</strong> Real gates on RAIC400 were external reviews (A2 table row G). When no external review exists (competition, a solo phase), the Critic plus the Coach stand in, and the gate output list is the same.</td></tr><tr><td>X11</td><td><strong>Structure in practice</strong></td><td>A1: bounded pass; don't build an engineering module</td><td>A2 Q5: system choice + one proven bay, then hand off to consultants?</td><td><strong>Same scope in all modes:</strong> system choice, one proven bay, door and route clearance, expressed vs hidden. Generators stay optional design-side tools. In practice the structural consultant is binding (L6).</td></tr><tr><td>X12</td><td><strong>Library / vault promotion rituals</strong></td><td>A1: little evidence they ran; keep only at close-out</td><td>A4: general-ledger promotion at close-out, blocking</td><td><strong>Agree; close-out only.</strong> Fold-back is a close-out checklist item so the 12-17 situation (persona §3 staged all term) doesn't repeat; it warns, like every other check.</td></tr><tr><td>X13</td><td><strong>What the landing page shows</strong></td><td>A3: "Project Home" with state, newest studies, blocking OQs, last ~10 decisions, changes since last session</td><td>Ben Ans. 9: a "Current Design" quick view with only the latest key drawings; "strip all overkill"</td><td><strong>Ben's answer wins.</strong> Current Design is the one page. A3's Record content is deferred; until then Claude answers "what's open?" in chat from HANDOFF and the logs (RT9, E.2).</td></tr></tbody></table></div>
+<h2>D. Design principles for v2 (each from evidence)</h2>
+<div class='tw'><table><thead><tr><th>#</th><th>Principle</th><th>Evidence</th></tr></thead><tbody><tr><td>P1</td><td><strong>Conversation is the only writer.</strong> Claude writes files on the go-ahead. Browser pages are generated, read-only and opened from a link printed in chat.</td><td><code>_UI</code> unused, 101 generated HTML pages used (A3 §1); Ben Ans. 2</td></tr><tr><td>P2</td><td><strong>Gate by evidence, not by sequence.</strong> Free iteration inside a step; gates show what is missing and warn; back through a named loop with a sweep.</td><td>A2 §2 net reading (errors were gating errors); Ans. 7</td></tr><tr><td>P3</td><td><strong>Prove at one place, review, then scale.</strong> Applies to kits, structure, lighting, the dissolve, generators and test depth.</td><td>R40-R45, R73; TL 11-16, 12-03, 12-17</td></tr><tr><td>P4</td><td><strong>Effort is not evidence.</strong> Every system and move names the driver or concept sentence that carries it, and its origin (site, client, precedent, reviewer, name).</td><td>TL 12-17; R73, R78</td></tr><tr><td>P5</td><td><strong>Claims come from geometry.</strong> No area, height, fit, code or visibility claim without a computed check or a model view next to it.</td><td>Eight incidents (A1 §1.9)</td></tr><tr><td>P6</td><td><strong>Design for what the next review judges.</strong> Experience and delivery are built from concept onward, not at the end.</td><td>R36 open ~30 days; final 6 of 8 comments delivery or narrative (A4 §2.8)</td></tr><tr><td>P7</td><td><strong>Record what actually happens, with the least bookkeeping.</strong> HANDOFF, studies and logs are the record; Claude fills checklists from them. Anything not kept up for 4 weeks gets deleted.</td><td><code>state.json</code>, 5 blank templates (verified, §B)</td></tr><tr><td>P8</td><td><strong>Channel scripting, don't suppress it.</strong> Budget it, declare before scaling, promote what repeats; never block it.</td><td>Ans. 5; A3 P1 (same-name modules copied ×22)</td></tr><tr><td>P9</td><td><strong>Calibrated, sourced critique.</strong> No persona trait without a cited comment; forks never averaged; the critic reads the spine first and attacks locked decisions on schedule.</td><td>A4 §1.2-1.3; TL 10-25</td></tr><tr><td>P10</td><td><strong>Public tool, private projects.</strong> No project in the public repo; a scan runs before every commit and publish.</td><td>35 files with the username (verified); earlier student-ID incident (TL)</td></tr><tr><td>P11</td><td><strong>One stack.</strong> Python for tools; vanilla JS only inside generated pages.</td><td>Node absent; all working scripts Python (A3 P7)</td></tr><tr><td>P12</td><td><strong>Mode-aware, not mode-specific.</strong> One core sequence with studio, practice and competition adapters set at Frame.</td><td>Ans. 3; A2 §3.5</td></tr><tr><td>P13</td><td><strong>One glance shows where the design is.</strong> A single current-state page holds the latest key drawings only. Every phase promotes into it and retires what it replaces.</td><td>Ben Ans. 9; Window showed blank forms and tables, never the drawings (A3 §1.1)</td></tr><tr><td>P14</td><td><strong>The tool earns its place too.</strong> Build only what a project has used twice; everything else waits for its trigger.</td><td>RT1; Window built ahead of any use (A3 §1.5)</td></tr></tbody></table></div>
+<h2>E. Ranked change list</h2>
+<p>IDs are kept from Rev A. The rank is the build order of value. <strong>Ships as</strong> says what carries the change: skill text, a template line, or a script. No MVR item depends on a deferred one (RT5).</p>
+<h3>E.1 Minimum viable rebuild (ranked)</h3>
+<div class='tw'><table><thead><tr><th>Rank</th><th>ID</th><th>Change (Rev B scope)</th><th>Why / evidence</th><th>Size</th><th>Ships as</th><th>Depends on</th></tr></thead><tbody><tr><td>1</td><td>C22</td><td><strong>Skill router rewrite</strong> (&lt;12 KB) + phase references + a <code>version:</code> line; Claude checks the installed version line against the source at session start</td><td>Installed copy is the July version (§B1); A3 §4.5, P4; chat is where Ben works (Ans. 2); RT4</td><td>M</td><td>Skill text</td><td>WP0</td></tr><tr><td>2</td><td>C21</td><td><strong>Privacy</strong>: projects out of the public repo; one-off scan script (username, practice name, reviewer key read locally, IDs, claude.ai links, EXIF GPS)</td><td>§B4 (35 files); A3 P9, §5</td><td>S-M</td><td>WP0 + <code>tools/scan.py</code></td><td>—</td></tr><tr><td>3</td><td>C1</td><td><strong>Gated-iterative order</strong> with named loops; each gate = one checklist page Claude fills from HANDOFF, the decision log and open asks; gates warn</td><td>Ans. 7; A2 §3.2-3.3; RT2, RT7</td><td>M</td><td>Skill text</td><td>C22</td></tr><tr><td>4</td><td>C8</td><td><strong>Current Design page</strong>: 4 default slots, latest by default, arrows through dated versions, manual promote from chat as the main path, <code>_inbox/</code> for outside sources; old UI archived</td><td>Ans. 9, 10, 2; A3 §1.1; RT3, RT11</td><td>M</td><td><code>tools/current.py</code> + static page</td><td>—</td></tr><tr><td>5</td><td>C2</td><td><strong>Concept/Parti phase</strong>: sort ideas as concept/parti/purpose/element; merge, not winner; demote; one-sentence concept at G2 (parti diagram optional); name test = one question at G2 on every <code>from: name</code> decision</td><td>A1 §1.1; A2 D2, D6, §3.4; R5, R24, R78</td><td>M</td><td>Skill text</td><td>C1</td></tr><tr><td>6</td><td>C3</td><td><strong>"Earns its place" declaration</strong> before scaling a system + <strong>scripting mirror</strong> Claude computes from HANDOFF stream tags at each gate</td><td>A1 §1.2, §1.6; A2 D8, D10; R40-R43, R73; Ans. 5; RT7</td><td>S</td><td>Skill text</td><td>C1</td></tr><tr><td>7</td><td>C4</td><td><strong>Precedent windows</strong>: typology sweep at the start, one question on each phase entry, 2-6 references, each written as one line "rule → move" in the decision entry's <code>from:</code> line; cards optional</td><td>Ans. 8; A1 §1.3, §1.14; R71, R72; RT10</td><td>S</td><td>Skill text + decision template line</td><td>C1</td></tr><tr><td>8</td><td>C6</td><td><strong>Story/Production phase</strong>: ask the format at Frame; sheet cap from the brief; section time budget (≥50% architecture + day in the life); storyboard from G2; distil pass; backup sheets; Bluebeam export as the last step</td><td>A1 §1.5; A2 step 6; R31, R65, R74-R77</td><td>M</td><td>Skill text + existing bluebeam script</td><td>C1, C9</td></tr><tr><td>9</td><td>C7</td><td><strong>Claims-from-geometry rule</strong> and "argued" vs "solver" labels (the model-report contract is deferred with C19)</td><td>A1 §1.9; eight incidents in TL</td><td>S</td><td>Skill text</td><td>C22</td></tr><tr><td>10</td><td>C12</td><td><strong>Roster as prompt text</strong>: critic reads the spine first, proposes only, retire the 75/25 weighting, seed question set (A4 §3.1), challenge one locked decision per gate</td><td>A4 §1.3, §3.1; A1 §1.10; TL 10-25, 11-16</td><td>S-M</td><td>Skill text</td><td>C22</td></tr><tr><td>11</td><td>C18</td><td><strong>Automatic review intake</strong> when notes are pasted (A4 §3.3 template, logs only)</td><td>A4 §2.5; TL review intake</td><td>S</td><td>Skill text</td><td>C12</td></tr><tr><td>12</td><td>C13</td><td><strong>Presentation Coach</strong> as a checklist that runs at deck lock and before run-throughs</td><td>A4 §2.8; delivery at every jury</td><td>S</td><td>Skill text</td><td>C6</td></tr><tr><td>13</td><td>C14</td><td><strong>Massing + space as one program-first loop</strong>; Revit and Rhino routes documented as live</td><td>A1 §1.8; A2 D7; TL fold-back #2, #3</td><td>M</td><td>Skill text</td><td>C1</td></tr><tr><td>14</td><td>C15</td><td><strong>Bounded structure pass</strong>: system choice + one proven bay; door/route clearance; expressed vs hidden; no default mirroring</td><td>A1 §1.12; A2 D8; TL 11-16, 11-21</td><td>S</td><td>Skill text</td><td>C3</td></tr><tr><td>15</td><td>C16</td><td><strong>Drivers rework</strong>: philosophy (optional), working/locked/retired, lock at G2, coined-word definitions, locked rules re-tested in the gate checklist</td><td>A1 §1.11; A2 D4</td><td>S</td><td>Text + template</td><td>C1</td></tr><tr><td>16</td><td>C5</td><td><strong>Experience checks inside the storyboard</strong>: first view from each door, exposures, day-in-the-life shot list started at concept (a separate file is deferred)</td><td>A1 §1.4; R34, R36, R47, R76</td><td>S</td><td>Skill text</td><td>C6</td></tr><tr><td>17</td><td>C17</td><td><strong>Design freeze (G4)</strong>: date in the Frame block; after it, Claude lists stale renders, prompts and sheets by hand</td><td>A2 G4; TL 12-08</td><td>S</td><td>Skill text</td><td>C1</td></tr><tr><td>18</td><td>C20</td><td><strong>Site in two passes</strong>: selection (G1 test fit on a frozen brief version, walk before concept) and "site argues the position"</td><td>A1 §1.13; A2 D3, D5; R6, R17</td><td>S</td><td>Skill text</td><td>C1</td></tr><tr><td>19</td><td>C11</td><td><strong>Light formats</strong>: HANDOFF rollover (current + last 3 sessions); decision log one heading per entry with ID, <code>why:</code>, optional <code>from:</code>; Frame block at the top of the brief; <code>defer-to-DD</code> OQ status; kill <code>state.json</code>. New projects only</td><td>A3 data model 2, 5; A1 §1.7; RT2</td><td>S</td><td>Templates</td><td>—</td></tr><tr><td>20</td><td>C10</td><td><strong>Study header, 4 fields</strong> (phase, date, status, optional <code>promotes</code>); kill blank phase docs</td><td>A1 §1.7; §B5 (5 blank templates); RT2</td><td>S</td><td>Template</td><td>—</td></tr><tr><td>21</td><td>C9</td><td><strong>Tools as they are</strong>: md2html, shoot, bluebeam copied into <code>tools/</code>, paths from arguments, no new features</td><td>A3 §4.2 Tier 1 #1-3 (already reused); RT1</td><td>S</td><td>Scripts</td><td>WP0</td></tr><tr><td>22</td><td>C25</td><td><strong>Close-out = fold-back checklist</strong> (Tool-Learnings disposition, de-projectified questions into the roster, promotion candidates, scan clean)</td><td>A1 §2; A4 §2.9</td><td>S</td><td>Skill text</td><td>C22</td></tr><tr><td>23</td><td>C23</td><td><strong>Mode variants as a text table</strong> in the skill (practice and competition labelled n=0)</td><td>Ans. 3; A2 §3.5; RT9</td><td>S</td><td>Skill text</td><td>C1</td></tr></tbody></table></div>
+<h3>E.2 Deferred until project 2 shows the need</h3>
+<p>The rule: build an item only when its trigger fires. The default trigger is that alpha 2's Tool-Learnings shows the need twice.</p>
+<div class='tw'><table><thead><tr><th>ID</th><th>Deferred item</th><th>From</th><th>Build trigger</th></tr></thead><tbody><tr><td>C8 (part)</td><td>Record page (A3's Project Home)</td><td>A3 Option A</td><td>Ben asks Claude for a project overview twice, or a colleague needs one. Until then Claude answers "what's open / what changed" in chat from HANDOFF and the logs.</td></tr><tr><td>C9 (rest)</td><td><code>dpt</code> package, <code>page</code> templating, <code>doctor</code>, <code>skill build</code>, CI, golden tests, pytest sample project</td><td>A3 §4</td><td>A second user, or 3 tool scripts copied into project 2</td></tr><tr><td>C10/C11 (rest)</td><td>Derived <code>status.json</code>, generated phase indexes, RAIC400 log migration, folder renumbering</td><td>A3 data model; A2 Q8</td><td>Something needs to read status or logs by script; alpha 2 shows how studies are browsed</td></tr><tr><td>C12 (rest)</td><td>Persona machinery: ledger as a structured file, weighting formula, precision/recall and calibration, generic-baseline test, Layer-3 ledger, context-profile files, practice archetype cards beyond a short list</td><td>A4 §2.1-2.9</td><td>3 scored review events, a second project with the same reviewers, or the first practice project</td></tr><tr><td>C7 (part), C17 (part), C19</td><td>Model-report contract, interchange schema v1, <code>dpt.revit</code> port (mock API, dyn builder, runner), <code>dpt diff</code></td><td>A3 §4.2 #5-6; TL 11-28, 11-30, 12-08</td><td>Project 2 does Revit/Dynamo round-trips (the code is versioned in WP0 meanwhile)</td></tr><tr><td>C5 (part)</td><td>Experience file as its own spine document</td><td>A1 §1.4</td><td>Storyboard checks prove too thin</td></tr><tr><td>C23 (part)</td><td>Practice and competition context profiles</td><td>A2 §3.5; A4 §2.3</td><td>Such a project starts</td></tr><tr><td>C24</td><td>Tier-2 modules: draw, site, markup, elevations, photos, sweep</td><td>A3 §4.2 Tier 2</td><td>Each when its pattern is used twice in project 2</td></tr><tr><td>C27 (new)</td><td>Capture automation (scripted Revit view export, Rhino viewport capture into <code>_inbox/</code>)</td><td>RT3</td><td>Manual export proves to be the Current Design bottleneck</td></tr><tr><td>C26</td><td>Colleague readiness (SETUP, init, sample project, pre-commit hook, history tooling, pilot)</td><td>A3 §5; Ans. 1</td><td>After alpha 2</td></tr></tbody></table></div>
+<h2>F. Keep / Kill / Add / Change, every current component</h2>
+<p><strong>MVR</strong> = done in the minimum viable rebuild. <strong>Deferred</strong> = see E.2.</p>
+<div class='tw'><table><thead><tr><th>Component</th><th>Verdict</th><th>Detail</th></tr></thead><tbody><tr><td><code>_skill-source/SKILL.md</code> (35 KB)</td><td><strong>CHANGE (MVR)</strong></td><td>Rewrite as a router under 12 KB, with a version line. Contents: sequence, gate checklist format, loops, spine rules, the 2-step session end, when to load each reference. Remove "ALWAYS build in Massing-Studio" and "Revit parked".</td></tr><tr><td><code>references/phase-0-drivers.md</code></td><td><strong>CHANGE (MVR)</strong></td><td>Split into <code>frame-and-brief.md</code> + <code>drivers.md</code>. Keep the realism review, reframe grep and lock disposition. Add philosophy, working/locked/retired, lock at G2, coined words.</td></tr><tr><td><code>references/phase-1-precedents.md</code></td><td><strong>CHANGE → method (MVR)</strong></td><td>Becomes <code>precedent-method.md</code>, used in every window (Ans. 8): typology sweep; targeted window (one question on phase entry, 2-6 references, "rule → move" lines in the decision log); cross-domain window with VERIFIED tags; optional deep search (Search Plan, rings, awards ladder). Also: "open every drawing", credits at intake, derivative-risk line.</td></tr><tr><td><code>references/phase-2-site.md</code></td><td><strong>CHANGE (MVR)</strong></td><td>Two passes (selection; position). Full matrix, principles above criteria, walk before concept, boundary logged, sourced setbacks or <code>[placeholder]</code>, no building on analysis sheets.</td></tr><tr><td><code>references/phase-3-massing.md</code></td><td><strong>CHANGE (MVR)</strong></td><td>Merge with phase 4 into <code>schematic.md</code>: program-first loop, option fan-out, variant pages, baseline lock, standing rules, heated/covered/open, revision dream, structure pass. Studio text goes to archive.</td></tr><tr><td><code>references/phase-4-space-planning.md</code></td><td><strong>MERGE (MVR)</strong></td><td>Into <code>schematic.md</code> (fixed clusters, walk times, distributed services, arrival check).</td></tr><tr><td><code>references/phase-5-materiality.md</code></td><td><strong>CHANGE (MVR)</strong></td><td>Material concept sentence at Schematic (from a window); palette, finishes, night read at Resolution. Kit-of-parts sheet only after an earns-its-place declaration.</td></tr><tr><td><code>references/collaborator-voices.md</code></td><td><strong>CHANGE (MVR)</strong></td><td>Fold into the roster skill; remove duplicated text.</td></tr><tr><td><em>New references (text)</em></td><td><strong>ADD (MVR)</strong></td><td><code>concept.md</code>, <code>gates.md</code> (checklist page, earns-its-place declaration, mirror), <code>story-production.md</code> (Coach checklist, experience checks, AI video "never repaint the building", Bluebeam), <code>claims.md</code>, <code>study-conventions.md</code> (incl. scripting policy), <code>revit-route.md</code>, <code>rhino-route.md</code>, <code>modes.md</code> (text table, n=0 columns), <code>close-out.md</code>.</td></tr><tr><td><code>design-collaborator-roster</code> skill</td><td><strong>CHANGE (MVR)</strong></td><td>Prompt text only: seats (Collaborator, Client, Critic, Archive, Coach); critic reads the spine first and proposes only; seed question set (A4 §3.1); short archetype notes; intake rule; challenge one locked decision per gate; retire 75/25. Layer and profile files are deferred.</td></tr><tr><td><code>design-process.skill</code>, <code>design-collaborator-roster.skill</code></td><td><strong>CHANGE (MVR)</strong></td><td>Repackage at each release with the version line. A build command is deferred.</td></tr><tr><td>Installed account copy of the skill</td><td><strong>CHANGE (WP0)</strong></td><td>Replace with the current source; Claude compares version lines at session start.</td></tr><tr><td><code>_templates/0_Spine/00_Brief.md</code></td><td><strong>KEEP + CHANGE (MVR)</strong></td><td>Add a version header and a <strong>Frame block</strong> at the top (mode, external sequence, review dates, limits, format, freeze date).</td></tr><tr><td><code>_templates/0_Spine/01_Design-Drivers.md</code></td><td><strong>CHANGE (MVR)</strong></td><td>Philosophy (optional), working/locked/retired, coined-word definitions, standing rules.</td></tr><tr><td><code>_templates/0_Spine/02_Decision-Log.md</code>, <code>03_Open-Questions.md</code></td><td><strong>CHANGE (MVR, new projects)</strong></td><td>One heading per entry with an ID; <code>why:</code>, <code>status:</code>, optional <code>from:</code> (precedent rule → move, reviewer, site, client or name); OQ adds <code>defer-to-DD</code>. RAIC400 migration deferred.</td></tr><tr><td><code>_templates/0_Spine/04a/04b_Client-Profile</code></td><td><strong>KEEP + CHANGE (MVR)</strong></td><td>Keep the 12-row matrix. Add the stakeholder split and the "reviewer's read of this client" check. Brand labelled "identity, not concept".</td></tr><tr><td><code>_templates/0_Spine/05_Close-Out.md</code></td><td><strong>KILL → REPLACE (MVR)</strong></td><td>Close-out checklist (fold-back format).</td></tr><tr><td><code>_templates/0_Spine/state.json</code></td><td><strong>KILL (MVR)</strong></td><td>Inputs move to the Frame block. A derived status file is deferred.</td></tr><tr><td><code>_templates/1_Precedents ... 5_Materiality</code> phase folders and blank docs</td><td><strong>KILL (MVR)</strong></td><td>Five stayed blank (verified). Keep the folders empty; studies go inside them with the 4-field header. Indexes and renumbering deferred.</td></tr><tr><td><em>New templates</em></td><td><strong>ADD (MVR)</strong></td><td><code>HANDOFF.md</code> (rollover rule), <code>_drafts/</code> naming rule, <code>_inbox/</code>, Study <code>NOTES.md</code> (4 fields), intake note (A4 §3.3), rules-and-forces card (optional), academic board template (studio). <code>Reviewers/</code> folder and <code>experience.md</code> deferred.</td></tr><tr><td><code>_UI/Project-Window.html</code>, <code>spine-parse.js</code>, <code>audit.js</code>, <code>inspect-project.js</code>, <code>runtest.js</code>, <code>audittest.js</code>, <code>probe.html</code>, <code>_selftest.html</code>, <code>_playwright/</code></td><td><strong>KILL (archive, MVR)</strong></td><td><code>archive/ui-2026-09/</code> with a one-paragraph post-mortem (A3 §1). Drop Node. Replaced by Current Design.</td></tr><tr><td>Massing Studio, Test-Fit Studio, Design Studio, <code>build-design-studio.js</code></td><td><strong>KILL (archive, MVR)</strong></td><td>Never opened on RAIC400.</td></tr><tr><td><em>Current Design page</em></td><td><strong>ADD (MVR, core)</strong></td><td><code>Current-Design.html</code> + <code>current.yaml</code> + <code>_current/</code> (dated copies). One script: promote, retire, regenerate. See §I.1.</td></tr><tr><td><code>_Export-Receivers/Revit</code></td><td><strong>KEEP dormant; CHANGE deferred</strong></td><td>Fold into <code>dpt.revit</code> when C19 triggers.</td></tr><tr><td><code>_Export-Receivers/Blender</code></td><td><strong>KEEP (dormant)</strong></td><td>No work until a project uses Blender.</td></tr><tr><td>ROOT <code>README.md</code>, <code>LICENSE</code>, <code>GLOSSARY.md</code></td><td><strong>KEEP + CHANGE (MVR)</strong></td><td>README for v2; glossary terms: gate, window, study, stream, slot.</td></tr><tr><td>ROOT <code>HANDOFF.md</code> (105 KB)</td><td><strong>CHANGE (MVR)</strong></td><td>Roll over: current + last 3 sessions; history to <code>handoff/YYYY-MM.md</code>.</td></tr><tr><td>ROOT <code>00_Tool-Concept-Spec.md</code></td><td><strong>KILL (archive, MVR)</strong></td><td>Superseded by this plan + the new README.</td></tr><tr><td>11 dated 09-09/10 design docs, <code>Containment-And-TradeSpace</code></td><td><strong>KILL (archive, MVR)</strong></td><td>Design history for an unused Studio-centred tool.</td></tr><tr><td><code>Project-Window-Plan.md</code>, <code>UI-Review-2026-09-07.md</code>, <code>Massing-Export-Roadmap.md</code>, <code>SKILL-patches.md</code>, <code>SESSION-HANDOFF-2026-08-27.md</code>, <code>Tool-Strategy-Map.md/.svg</code></td><td><strong>KILL (archive, MVR)</strong></td><td>Move any open interchange items from the Roadmap into the C19 backlog first.</td></tr><tr><td><code>config.local.example.json</code></td><td><strong>CHANGE (MVR)</strong></td><td>Replaced by the Frame block plus arguments to the tool scripts.</td></tr><tr><td><code>Library/</code></td><td><strong>KEEP</strong></td><td>Cross-project store. Promotion only at close-out. The general persona ledger is deferred.</td></tr><tr><td><code>Repo/</code> (empty)</td><td><strong>KILL (MVR)</strong></td><td>Empty folder.</td></tr><tr><td><code>Projects/Nonimuss-Residence</code>, <code>Projects/RAIC400-...</code> in the public repo</td><td><strong>KILL from public repo (WP0)</strong></td><td>Move to private storage. A synthetic sample project is deferred. History: B3.</td></tr><tr><td>RAIC400 <code>HANDOFF.md</code>, <code>Tool-Learnings.md</code>, <code>Reviewer-Persona.md</code>, <code>_drafts/</code></td><td><strong>KEEP (private record)</strong></td><td>RAIC400 is the Current Design backfill test and the paper replay case.</td></tr><tr><td><code>md2html.py</code>, a <code>shoot.py</code> copy, <code>build_bluebeam.py</code> ×2</td><td><strong>COPY AS-IS (MVR)</strong></td><td>Into <code>tools/</code>, with paths from arguments. No new features.</td></tr><tr><td><code>build_page.py</code>/<code>template.html</code>, font folder</td><td><strong>DEFER</strong></td><td><code>page</code> templating with local woff2 when C9 triggers. The fonts rule (no CDN) goes into <code>story-production.md</code> now.</td></tr><tr><td>Revit/Dynamo folder (outside repo)</td><td><strong>VERSION NOW (WP0, private git); promotion deferred</strong></td><td>Mock API, dyn builder, runner and interchange move into the toolkit when C19 triggers.</td></tr><tr><td><code>svgkit</code> family, <code>geom.py</code>, site analysis generators, <code>extract.py</code>, elevation and photo scripts</td><td><strong>DEFER (C24)</strong></td><td>Promote each when its pattern is used twice in project 2.</td></tr><tr><td>Design-specific generators, <code>_rhino-sandbox</code>, vignette prompt builder</td><td><strong>KEEP as project code</strong></td><td>Cited as worked examples in <code>revit-route.md</code> / <code>rhino-route.md</code>.</td></tr><tr><td><code>.url</code> artifact links, <code>.lnk</code> shortcuts</td><td><strong>KEEP local only</strong></td><td>The scan flags claude.ai links.</td></tr><tr><td><code>.gitignore</code> project exceptions</td><td><strong>CHANGE (WP0)</strong></td><td>Removed once projects leave the repo. Note: <code>_foldback-2026-12/</code> is tracked (public); keep it name-free.</td></tr><tr><td><code>_private/</code></td><td><strong>KEEP (local, unopened)</strong></td><td>Reviewer key and name list, read only by the local scan script.</td></tr></tbody></table></div>
+<h2>G. New order of operations</h2>
+<p><strong>Rules for every step.</strong></p>
+<ul>
+<li>Iterate freely inside a step.
+</li>
+<li>Move forward through a gate; move back through a named loop with its sweep.
+</li>
+<li><strong>Nothing blocks.</strong> A skipped output is logged in HANDOFF, and Ben's say-so always proceeds (Ans. 5, RT7).
+</li>
+<li>Every pasted review gets an automatic intake.
+</li></ul>
+<p><strong>The gate checklist page</strong> is one page that Claude fills from HANDOFF, the decision log and the intake notes. Ben reads it in under 2 minutes. It holds:</p>
+<ol>
+<li>the gate's outputs: present or missing;
+</li>
+<li>the scripting mirror (sessions per stream vs visible in the deck/storyboard);
+</li>
+<li>locked rules re-tested against the parti;
+</li>
+<li>open reviewer asks with their age;
+</li>
+<li>one locked decision challenged by the Critic.
+</li></ol>
+<p><strong>Session end (two steps only):</strong> one HANDOFF entry (with a one-word stream tag on scripting work), and "promote anything to Current Design?".</p>
+<p><strong>Tools named in the steps.</strong></p>
+<ul>
+<li>In the MVR, only these exist: md2html, shoot, bluebeam, current, scan. Everything else runs as project scripts.
+</li>
+<li>Modules marked <em>(deferred)</em> are built when E.2's trigger fires.
+</li></ul>
+<p><strong>Precedent windows (Ans. 8).</strong></p>
+<ul>
+<li>A window opens when Claude asks one question on entering a phase ("any references for this move?"), or when a reviewer names a reference. Reviewer-named references are logged "unconfirmed" until Ben confirms the match.
+</li>
+<li>A window is 2-6 references. Each one leaves a single line in the decision entry it informs: <code>from: &lt;precedent&gt; — &lt;rule&gt; → &lt;move&gt;</code>. That line is the precedent → move trace (R71, R72).
+</li>
+<li>Cards and a "where they agree, where they fork" synthesis are optional.
+</li></ul>
+<div class='tw'><table><thead><tr><th>Window</th><th>Opens in</th><th>Typical question</th></tr></thead><tbody><tr><td>PW0 Typology sweep</td><td>Step 2</td><td>How do buildings of this type organise program, users, site?</td></tr><tr><td>PW1 Concept/parti</td><td>Step 3</td><td>Which moves carry this idea elsewhere, and what is our own?</td></tr><tr><td>PW2 Organisation/space</td><td>Step 4</td><td>Adjacency, route, courts, cluster patterns</td></tr><tr><td>PW3 Structure/tectonics</td><td>Step 4 (choice), 5 (detail)</td><td>Systems that look right at this scale; expressed vs hidden</td></tr><tr><td>PW4 Envelope/facade/elevation</td><td>Step 5</td><td>Openings, rhythm, glazing line, roof edge</td></tr><tr><td>PW5 Materiality</td><td>Step 4 (concept sentence), 5 (palette)</td><td>What do the studies agree on; split by element</td></tr><tr><td>PW6 Lighting/night read</td><td>Step 5</td><td>What lights the signature material after dark</td></tr><tr><td>PW7 Presentation/film/mood</td><td>Steps 3 (shot list), 6</td><td>Story structure, mood references, film language</td></tr><tr><td>PWx Cross-domain experience</td><td>Any, on request</td><td>Theme parks, trails, gardens; claims tagged VERIFIED / FAN-SOURCE / UNVERIFIED</td></tr></tbody></table></div>
+<h3>Step F: Frame</h3>
+<ul>
+<li><strong>Purpose:</strong> set the rules of the game before design.
+</li>
+<li><strong>Inputs:</strong> course outline or contract, calendar, deliverable spec, Ben's mode.
+</li>
+<li><strong>Outputs:</strong> a Frame block at the top of the brief: mode, external sequence (if a grader sets the order), review dates mapped to gates, deliverable limits (sheet cap, minutes), target format (default: Bluebeam 11×17 template), freeze date, model folders. Optional codename (B5). Template folder copied.
+</li>
+<li><strong>Gate:</strong> none. Frame must exist before step 1 writes anything.
+</li>
+<li><strong>Voices:</strong> none.
+</li>
+<li><strong>Tools:</strong> none (copy the template folder; Claude checks the skill version line).
+</li>
+<li><strong>Current Design:</strong> page created with the header only (no slots yet).
+</li></ul>
+<h3>Step 1: Brief + client</h3>
+<ul>
+<li><strong>Purpose:</strong> an argued brief and a client worth designing for.
+</li>
+<li><strong>Inputs:</strong> typology, client source (invented, interviewed or given).
+</li>
+<li><strong>Outputs:</strong> brief v0.x with a version header; client profile matrix and stakeholder split; motives; OQs; realism review (fresh context). Client brand stays on the client sheet, labelled "identity, not concept".
+</li>
+<li><strong>Gate:</strong> feeds G1.
+</li>
+<li><strong>Voices:</strong> Client (stakeholder set), Critic (archetype panel: "is the client trying to do too much?", "which user need does this come from?"), Collaborator on request.
+</li>
+<li><strong>Precedent window:</strong> none (PW0 runs in parallel in step 2).
+</li>
+<li><strong>Tools:</strong> md2html.
+</li>
+<li><strong>Current Design:</strong> nothing promoted; the header shows the brief version.
+</li></ul>
+<h3>Step 2: Context (site pass 1 + typology sweep, in parallel)</h3>
+<ul>
+<li><strong>Purpose:</strong> choose where, and learn the type.
+</li>
+<li><strong>Inputs:</strong> brief version, client motives, philosophy/working drivers.
+</li>
+<li><strong>Outputs:</strong> principles table above the criteria; scorecard with the full matrix; site facts battery (sourced setbacks or <code>[placeholder]</code>, user-specific hazards); site walk board before concept; PW0 board with 3-6 lessons scored against working drivers.
+</li>
+<li><strong>Gate:</strong> feeds G1.
+</li>
+<li><strong>Voices:</strong> Critic (technical checklist: flood, utilities, hazards, access); Archive.
+</li>
+<li><strong>Precedent window:</strong> PW0.
+</li>
+<li><strong>Tools:</strong> project scripts; <code>dpt.site</code> and <code>dpt photos</code> <em>(deferred)</em>.
+</li>
+<li><strong>Current Design:</strong> optional shortlist map into the Site plan slot.
+</li></ul>
+<h3>Gate G1: Feasibility</h3>
+<ul>
+<li><strong>Criteria:</strong> brief version frozen for the test fits; program-first block test fits on the top 1-2 sites, labelled with the brief version; site chosen and logged; boundary logged with what's in and out; constraint set dated.
+</li>
+<li><strong>Reviewer:</strong> instructor crit, or client (practice).
+</li>
+<li><strong>Voices:</strong> Critic (rehearsal), Client.
+</li>
+<li><strong>Current Design:</strong> Site plan ← chosen site + boundary (retires the shortlist map). Floor plan ← block test fit, captioned with the brief version.
+</li></ul>
+<h3>Step 3: Concept + parti</h3>
+<ul>
+<li><strong>Purpose:</strong> one idea the building can carry, and a layout it lives in.
+</li>
+<li><strong>Inputs:</strong> site, brief, working drivers, PW0 lessons, site walk.
+</li>
+<li><strong>Outputs:</strong>
+<ul>
+<li>philosophy layer and working drivers;
+</li>
+<li>dream then converge, with ideas sorted as concept / parti / purpose / element;
+</li>
+<li>a merge table ("moves kept, from where");
+</li>
+<li>program squares on a route or around courts (block grain);
+</li>
+<li>a one-sentence concept (required); parti diagram, or an explicit "emerging from the plan" note;
+</li>
+<li>concept statement mapping each part to a move;
+</li>
+<li>experience notes in the storyboard, first draft: stations, first view from each door, exposures, and the vignette shot list;
+</li>
+<li>drivers locked, after a site-argues-back pass on the baseline;
+</li>
+<li><strong>name test</strong>: one question at G2 on every decision with <code>from: name</code>: "would this move exist without the name?"; no driver may exist only because of the name;
+</li>
+<li>material concept sentence, optional here.
+</li></ul>
+</li>
+<li><strong>Gate:</strong> G2.
+</li>
+<li><strong>Voices:</strong> Collaborator (generative), Critic (Q1, Q6 "what is this plan discovering?", Q27 name vs design), Client, Archive. The Critic reads the stated parti status first.
+</li>
+<li><strong>Precedent windows:</strong> PW1, PW7 (shot list only).
+</li>
+<li><strong>Tools:</strong> project scripts (option fan-out, area and walk-time checks); rename sweep by grep if a concept word changes.
+</li>
+<li><strong>Current Design:</strong> Parti/concept diagram ← the parti or concept sketch (hand sketch scanned). Floor plan ← concept layout (retires the test fit). Site plan ← layout on site. Each with <code>why</code> from the converge decision.
+</li></ul>
+<h3>Gate G2: Concept</h3>
+<ul>
+<li><strong>Criteria:</strong>
+<ul>
+<li>concept sentence, parti status and baseline layout;
+</li>
+<li>drivers locked;
+</li>
+<li>name decision logged;
+</li>
+<li>experience notes v1 in the storyboard;
+</li>
+<li>intake of the review;
+</li>
+<li>prediction file (if a jury is coming).
+</li></ul>
+</li>
+<li><strong>Warning, not a block:</strong> DD-level modelling, families or roll-out scripts before G2 prompt an earns-its-place declaration. Ben's say-so proceeds; Claude notes it in HANDOFF.
+</li>
+<li><strong>Reviewer:</strong> crit or client SD presentation (practice: written authorization).
+</li>
+<li><strong>Voices:</strong> Critic panel + "challenge a locked decision", Coach (storyboard v0: narrative and sheet list).
+</li>
+<li><strong>Current Design:</strong> no change.
+</li></ul>
+<h3>Step 4: Schematic (massing + space + structure choice + site pass 2, one loop)</h3>
+<ul>
+<li><strong>Purpose:</strong> a coordinated scheme that proves the concept.
+</li>
+<li><strong>Inputs:</strong> G2 outputs, standing rules, brief version.
+</li>
+<li><strong>Outputs:</strong>
+<ul>
+<li>envelope options over the layout; the user's sketch or model is the record;
+</li>
+<li>model report v1 (contract), with area reconciliation to the brief version;
+</li>
+<li>heated / covered / open metrics;
+</li>
+<li>adjacency with fixed clusters; walk times; distributed-services check;
+</li>
+<li>arrival check ("first thing you see from each door");
+</li>
+<li><strong>structure pass:</strong> system chosen, <strong>one bay proven</strong>, door/route clearance, expressed vs hidden;
+</li>
+<li>site pass 2 (layer series that argues the position, flows and arrival plan);
+</li>
+<li>material concept sentence;
+</li>
+<li>VE "what survives" pass;
+</li>
+<li>"where is this experienced?" for every kit part;
+</li>
+<li>storyboard v1 by G3.
+</li></ul>
+</li>
+<li><strong>Gate:</strong> G3.
+</li>
+<li><strong>Voices:</strong> Collaborator, Critic (Q13-Q20, Q30-Q35), Client, specialist lenses on request.
+</li>
+<li><strong>Precedent windows:</strong> PW2, PW3 (choice), PW5 (concept sentence).
+</li>
+<li><strong>Tools:</strong> Revit and Rhino routes as documented (project code, versioned); generator contract S7. Interchange schema and <code>dpt.revit</code> <em>(deferred)</em>.
+</li>
+<li><strong>Scripting:</strong> Claude suggests prototype depth until an earns-its-place declaration is made; Ben may go further at any time.
+</li>
+<li><strong>Current Design:</strong> Floor plan(s) per level, Section, Site plan (position and flows); Massing/3D only if that slot was added. The concept layout retires from the floor-plan slot; the parti stays unless redrawn. Every massing reopen (L-Scheme) adds a version with its <code>why</code>.
+</li></ul>
+<h3>Gate G3: Scheme (midterm or SD sign-off)</h3>
+<ul>
+<li><strong>Criteria:</strong>
+<ul>
+<li>comment → move table;
+</li>
+<li>a matrix of modes if critics pull opposite ways (never a hybrid by averaging);
+</li>
+<li>parked options packaged as "explored and set aside" backup;
+</li>
+<li>an earns-its-place declaration for every system to be rolled out;
+</li>
+<li>scripting mirror reviewed;
+</li>
+<li>experience notes updated.
+</li></ul>
+</li>
+<li><strong>Reviewer:</strong> jury or client.
+</li>
+<li><strong>Voices:</strong> Critic panel (practitioner juror archetypes), Coach on the deck.
+</li>
+<li><strong>Current Design:</strong> no change.
+</li></ul>
+<h3>Step 5: Resolution (DD)</h3>
+<ul>
+<li><strong>Purpose:</strong> roll out what earned its place; make it buildable-looking and lived-in.
+</li>
+<li><strong>Inputs:</strong> G3 outputs.
+</li>
+<li><strong>Outputs:</strong>
+<ul>
+<li>proven parts rolled out;
+</li>
+<li>structure on the real plans with an architectural check;
+</li>
+<li>palette and finishes;
+</li>
+<li>night read, with a lighting test bay rendered before the set;
+</li>
+<li>elevations (from sheet export);
+</li>
+<li>day-in-the-life walkthrough;
+</li>
+<li>a "does the concept carry this?" check on every system added since G2.
+</li></ul>
+</li>
+<li><strong>Gate:</strong> G4.
+</li>
+<li><strong>Voices:</strong> Critic (technical checklist, honesty pass Q25-Q28), Client, Collaborator on request.
+</li>
+<li><strong>Precedent windows:</strong> PW3 (detail), PW4, PW5 (palette), PW6.
+</li>
+<li><strong>Tools:</strong> Revit route (families, placement; full mock suites once the part is declared proven); elevation-from-sheet-export method. <code>dpt diff</code> <em>(deferred)</em>.
+</li>
+<li><strong>Current Design:</strong> DD floor plans and section (retire the schematic ones); Elevation, Materials and Key view only if those slots were added.
+</li></ul>
+<h3>Gate G4: Design freeze</h3>
+<ul>
+<li><strong>Criteria:</strong> freeze date from the Frame block (default: 6 days before final issuance, B7, decided 12-17); the model version noted; a list of downstream outputs (renders, prompts, sheets) that depend on it.
+</li>
+<li><strong>After G4:</strong> changes are allowed. Claude logs each one in HANDOFF and lists which renders, prompts and sheets it makes stale (by hand until <code>dpt diff</code> exists; loop L-Freeze).
+</li>
+<li><strong>Current Design:</strong> promotion continues as normal; the freeze exception lives in HANDOFF, not on the page.
+</li></ul>
+<h3>Step 6: Story + production</h3>
+<ul>
+<li><strong>Purpose:</strong> the audience leaves understanding the architecture.
+</li>
+<li><strong>Inputs:</strong> frozen model, storyboard with experience notes, decision log with <code>from:</code> lines.
+</li>
+<li><strong>Outputs:</strong>
+<ul>
+<li>section time budget set before sheets;
+</li>
+<li>sheet cap enforced, with a backup appendix;
+</li>
+<li>a "what one point?" distil pass on every sheet;
+</li>
+<li>vignette list → pick → batch render from one model version;
+</li>
+<li>film (geometry from the model; AI repaints the environment only);
+</li>
+<li>precedent → move trace printed on each decision sheet;
+</li>
+<li>"iterated away from because…" sheets;
+</li>
+<li>rehearsal timed by section;
+</li>
+<li>Bluebeam export.
+</li></ul>
+</li>
+<li><strong>Gate:</strong> G5.
+</li>
+<li><strong>Voices:</strong> Presentation Coach (automatic at deck lock and before each run-through), Critic (final-stage quota: delivery and honesty).
+</li>
+<li><strong>Precedent window:</strong> PW7.
+</li>
+<li><strong>Tools:</strong> shoot, bluebeam; Coach checks (colour-blind, timer by section).
+</li>
+<li><strong>Current Design:</strong> Key view ← hero vignette, if that slot was added.
+</li></ul>
+<h3>Gate G5: Final review / delivery</h3>
+<ul>
+<li><strong>Criteria:</strong> intake logged; predictions scored (pre-empted first).
+</li></ul>
+<h3>Step 7: Close-out + fold-back</h3>
+<ul>
+<li><strong>Purpose:</strong> the tool learns.
+</li>
+<li><strong>Outputs (blocking checklist):</strong>
+<ul>
+<li>Tool-Learnings disposition;
+</li>
+<li>general-candidate questions promoted (de-projectified);
+</li>
+<li>roster question set and archetype notes updated (text);
+</li>
+<li>script promotion candidates listed;
+</li>
+<li>project moved to private storage;
+</li>
+<li>scan clean.
+</li></ul>
+</li>
+<li><strong>Current Design:</strong> final snapshot kept; the full per-slot history becomes the "how it evolved" record for the portfolio and fold-back.
+</li></ul>
+<h3>Named loops</h3>
+<div class='tw'><table><thead><tr><th>Loop</th><th>Trigger</th><th>Returns to</th><th>Required sweep</th></tr></thead><tbody><tr><td>L-Reframe</td><td>Reviewer or client changes who the client is (R1)</td><td>1</td><td>Brief version bump, stale-phrase grep, test fits re-labelled</td></tr><tr><td>L-Site</td><td>Layout crosses the boundary or can't be argued from the site</td><td>2 / G1</td><td>New dated constraint set; old options keep theirs</td></tr><tr><td>L-Concept</td><td>Concept doesn't read; a new big move after G2 (the dissolve)</td><td>3</td><td>Name-test question re-run on <code>from: name</code> decisions; rename sweep by grep if a concept word changes</td></tr><tr><td>L-Scheme</td><td>Space planning breaks the massing</td><td>4</td><td>Area reconciliation; standing rules re-checked</td></tr><tr><td>L-Part</td><td>A part fails "where experienced?" or a review (R40-R43)</td><td>4 (prove at one place)</td><td>Backup package "explored and set aside"</td></tr><tr><td>L-Freeze</td><td>Change after G4</td><td>5</td><td>List stale renders and prompts (by hand until <code>dpt diff</code>)</td></tr></tbody></table></div>
+<h3>Mode variants (set at Frame)</h3>
+<p>This table is skill text only. The practice and competition columns are <strong>n=0</strong>: they are written from A2's review of published frameworks (CHOP, AIA, RIBA) and from Ans. 3, not from use. Confirm them on the first such project (RT9).</p>
+<div class='tw'><table><thead><tr><th></th><th>Studio</th><th>Practice</th><th>Competition</th></tr></thead><tbody><tr><td>Sequence owner</td><td>Instructor (<code>external_sequence</code> mapped onto F-7; working drivers for whatever comes first)</td><td>Contract phases (pre-design, SD, DD; CD out of scope)</td><td>Brief + deadline</td></tr><tr><td>Step 1</td><td>Invented client + realism review; brand labelled identity</td><td>Real stakeholders; brief sign-off</td><td>Brief given: interrogate, don't rewrite</td></tr><tr><td>Step 2 / G1</td><td>Site may be open; choose by test fit</td><td>Site given: G1 = feasibility + zoning envelope + cost check</td><td>Site given; fast envelope check</td></tr><tr><td>Step 3 / G2</td><td>Long; parti asked at every crit</td><td>SD part 1; client written authorization</td><td>Concept is everything; G2 in week 1; name or motto fixed <strong>last</strong></td></tr><tr><td>Steps 4-5</td><td>Structure self-checked; DD-lite</td><td>Consultants own structure and MEP (binding archetypes); AHJ review before G3; cost at each gate</td><td>Step 5 only for what the boards need</td></tr><tr><td>G4 / 6</td><td>Freeze ~final −10 d; deck is the deliverable</td><td>Freeze = SD/DD issue; client/board/DP packages</td><td>Storyboard from day 1; early freeze; boards read cold</td></tr><tr><td>Panel</td><td>Instructor (grader), jurors, mentor, peers, external final</td><td>Client decider, operator/users, AHJ (binding), cost, contractor, consultants</td><td>Competition juror only; Critic + Coach stand in for missing crits</td></tr><tr><td>Precedents</td><td>PW0 + windows; academic board template</td><td>Windows; client-confidential naming rules</td><td>PW0 + PW1 deep search; heavy PW7</td></tr></tbody></table></div>
+<h2>H. Persona system design (A4, reconciled; MVR vs deferred)</h2>
+<p><strong>MVR: prompt text in the roster skill, no new files to maintain.</strong></p>
+<div class='tw'><table><thead><tr><th>Seat</th><th>MVR behaviour</th></tr></thead><tbody><tr><td>Design Collaborator</td><td>Keep. States the parti status and Ben's likely defence before proposing.</td></tr><tr><td>Client</td><td>Studio: one client plus "how will the grader read this client?" (R1, R2). Practice: split into decider, payer, operator, user and neighbour as text prompts, written when the first practice project starts (n=0).</td></tr><tr><td>Critic (was Studio Critic)</td><td>Reads the spine first (parti status, locked rules, recent decisions). Proposals only, never edits. Uses the seed question set (A4 §3.1, grouped by category) and leads with concerns that recur across reviewers. Stage advice: at a final, expect delivery and honesty questions. Runs the narrative-honesty pass (Q25-Q29) and the technical checklist (egress, fire access, accessibility, hazards). Challenges one locked decision per gate in the gate checklist. The 75/25 weighting is retired.</td></tr><tr><td>Archive</td><td>Keep (retrieves Ben's prior decisions; never invents).</td></tr><tr><td>Presentation Coach (new)</td><td>A checklist that runs when Ben says the deck is locked and before each run-through: time by section, dwell, one image one point, <code>from:</code> trace on decision slides, "iterated away from because…", colour-blind check, backup slides, the parti in one sentence in minute one.</td></tr><tr><td>Specialist lenses</td><td>On request; research-derived; never scored (the Choreographer study is the template).</td></tr></tbody></table></div>
+<p><strong>MVR protocols.</strong></p>
+<ul>
+<li><strong>Intake (automatic when notes are pasted).</strong> Claude writes <code>_drafts/&lt;date&gt;_&lt;event&gt;-Notes.md</code> from A4's §3.3 template:
+<ul>
+<li>comments with R-numbers;
+</li>
+<li>Ben's position;
+</li>
+<li>tensions with locked decisions;
+</li>
+<li>forks, never resolved in intake;
+</li>
+<li>OQs.
+</li></ul>
+</li></ul>
+<p>  It logs only and never acts.</p>
+<ul>
+<li><strong>Predictions (only before juried and final reviews; ≤2 per project by default).</strong> About 10 lines written against the current deck, always including one "challenge a locked decision". After the review, each line is marked hit, partial, miss or <strong>pre-empted</strong>. There is no formula.
+</li>
+<li><strong>Recurring reviewers.</strong> Role labels in the project. Any per-person notes stay in <code>_private/</code> (decision L3).
+</li>
+<li><strong>Close-out.</strong> Questions that pass the A4 §2.9 de-projectification test (checked by hand) are appended to the roster's question set.
+</li></ul>
+<p><strong>Deferred (E.2, C12):</strong></p>
+<ul>
+<li>the layer folders and a structured ledger;
+</li>
+<li>the weighting formula;
+</li>
+<li>precision/recall, calibration and the generic-baseline test;
+</li>
+<li>the cross-project ledger;
+</li>
+<li>context-profile files and full practice archetype cards.
+</li></ul>
+<p>A4 §2-3 stays in this folder as the spec for that build. Trigger: 3 scored events, a second project with the same reviewers, or the first practice project.</p>
+<h2>I. Software architecture (A3, reconciled; MVR first)</h2>
+<p><strong>Principle.</strong> Claude writes, scripts build, the browser shows, the CAD apps model. Nothing in the browser writes back. Python only; Node is absent (§B3).</p>
+<h3>I.1 Core requirement: Current Design (Ben answers 9 and 10)</h3>
+<p><strong>What it is.</strong> <code>Current-Design.html</code> at the project root is the one page Ben bookmarks. It answers one question: where does the design sit right now? It is generated and read-only: a quick view, not a record or a form.</p>
+<p><strong>What is on it, and nothing else:</strong></p>
+<ul>
+<li>A one-line header: project name, date, current step.
+</li>
+<li>A grid of slots. Each slot shows its <strong>latest version</strong> large, with a caption (version date, plus a one-line "why it changed" if one was given) and <strong>back/forward arrows</strong> with a counter ("4 of 7"). Arrow keys work too.
+</li>
+<li>One stale badge, set when Claude notes that a later decision changed what a slot shows (e.g. a massing reopen logged in HANDOFF), or when Ben says so.
+</li>
+<li>Nothing else. No OQs, decision lists, metrics, scores, persona output, forms or editing. Empty slots are hidden.
+</li></ul>
+<p><strong>Slots.</strong> The default four are Site plan, Parti/concept diagram, Floor plan(s) (one slot per level, added as levels appear) and Section. Massing/3D, Elevation, Materials or Key view are added only when Ben asks (decision B6).</p>
+<p><strong>Data.</strong></p>
+<ul>
+<li><code>current.yaml</code> holds, per slot, an ordered list of versions. Each version has <code>date</code>, <code>file</code>, optional <code>why</code>, optional <code>decision</code> (a decision-log ID), optional <code>source</code> ("Revit export", "sketch photo", "Miro", a study name) and <code>status</code> (<code>current</code> or <code>retired</code>).
+</li>
+<li>Promoted images are <strong>copied</strong> into <code>_current/&lt;slot&gt;/YYYY-MM-DD_&lt;name&gt;.&lt;ext&gt;</code>. Exports are often rewritten in place, and a pointer would let history change silently. Copies keep retired versions fixed.
+</li>
+<li>Nothing is ever deleted.
+</li></ul>
+<p><strong>How versions get registered:</strong></p>
+<ol>
+<li><strong>Primary: promote from chat.</strong> Ben says "promote this as the L1 plan", or "promote the newest inbox image as the site plan; why: arrival moved".
+<ul>
+<li>Sources: a page or PNG Claude just generated, a Revit view exported to PNG or PDF, a Rhino viewport capture, a phone photo of a paper sketch, a Miro export.
+</li>
+<li>Anything not already on disk goes into <code>_inbox/</code> (OneDrive syncs phone photos).
+</li>
+<li>Claude runs <code>current.py promote &lt;file&gt; --slot &lt;slot&gt; [--why ...] [--decision D-n]</code>. That copies the file, retires the previous current version and regenerates the page.
+</li>
+<li>Cost: one sentence from Ben, one command from Claude.
+</li></ul>
+</li>
+<li><strong>The session-end prompt.</strong> Claude lists drawings made or changed this session and asks "promote any?". Nothing is promoted without a yes.
+</li>
+<li><strong>Secondary: study header.</strong> If a study header has <code>promotes: {slot: file}</code>, the session-end prompt pre-fills it. This is optional; the page never depends on it.
+</li>
+<li><strong>Correction.</strong> <code>current.py retire &lt;slot&gt;</code> retires the latest version, and the one before becomes current again. The retired version <strong>stays in the arrow history</strong>, marked "retired". WP3 tests this.
+</li>
+<li><strong>Backfill once (first test).</strong> For RAIC400, Claude proposes a dated version list per slot from the dated study folders and the decision log. Ben approves it once; <code>current.yaml</code> is then the record. Nothing re-derives it later (RT8).
+</li></ol>
+<p>The page regenerates on every promote and retire, and Claude prints the link.</p>
+<h3>I.2 Phase promotion rules (default slots; added slots in brackets)</h3>
+<div class='tw'><table><thead><tr><th>Step / gate</th><th>Promotes to</th><th>Retires</th></tr></thead><tbody><tr><td>F, 1</td><td>Nothing (header only)</td><td>—</td></tr><tr><td>2</td><td>Site plan ← shortlist map (optional)</td><td>—</td></tr><tr><td>G1</td><td>Site plan ← chosen site + boundary; Floor plan ← block test fit (caption: brief version)</td><td>Shortlist map</td></tr><tr><td>3</td><td>Parti ← parti/concept sketch; Floor plan ← concept layout; Site plan ← layout on site</td><td>Test fit</td></tr><tr><td>G2, G3, G4</td><td>No change; promotion continues as normal</td><td>—</td></tr><tr><td>4</td><td>Floor plan(s) per level ← schematic plans; Section ← key section; Site plan ← position/flows plan; [Massing/3D]</td><td>Concept layout (the parti stays unless redrawn). Each massing reopen adds a version with its <code>why</code>.</td></tr><tr><td>5</td><td>Floor plans ← DD plans; Section ← DD section; [Elevation], [Materials], [Key view: night read]</td><td>Schematic plans</td></tr><tr><td>6</td><td>[Key view ← hero vignette]</td><td>—</td></tr><tr><td>7</td><td>The page is kept as the final state; slot histories are the "how it evolved" record</td><td>—</td></tr></tbody></table></div>
+<h3>I.3 MVR software</h3>
+<div class='tw'><table><thead><tr><th>Item</th><th>What</th><th>Notes</th></tr></thead><tbody><tr><td><code>tools/md2html.py</code></td><td>The RAIC400 converter (97 lines, stdlib), copied as it is</td><td>Renders any spine file, draft, HANDOFF or plan</td></tr><tr><td><code>tools/shoot.py</code></td><td>One of the 13 shoot copies, with paths from arguments</td><td>Page → PNG per <code>section.slide</code></td></tr><tr><td><code>tools/bluebeam/</code></td><td>The two RAIC400 <code>build_bluebeam.py</code> scripts (the final imports the midterm one)</td><td>No new features</td></tr><tr><td><code>tools/current.py</code> + page template</td><td>promote, retire, regenerate; vanilla JS arrows</td><td>Works from <code>file://</code>, offline</td></tr><tr><td><code>tools/scan.py</code></td><td>Public-safety scan: user paths, practice name, reviewer key (read locally from <code>_private/</code>), IDs, claude.ai links, EXIF GPS</td><td>Run by hand before commits; a hook is deferred</td></tr><tr><td>Skill version line</td><td>Claude compares installed and source version lines at session start</td><td>Replaces <code>doctor</code> for now</td></tr></tbody></table></div>
+<p><strong>Data model (MVR):</strong></p>
+<ol>
+<li><strong>HANDOFF.md</strong> holds the current state + the last 3 sessions; older entries go to <code>handoff/YYYY-MM.md</code>. Scripting work carries a one-word stream tag, e.g. <code>[stream: hall-structure]</code>, or <code>[stream: lighting, learning]</code>.
+</li>
+<li><strong>Decision log</strong> has one heading per entry, e.g. <code>### D-142 · 2026-11-30 · Hall F replaces rev E zones</code>, then <code>why:</code>, <code>status:</code> and an optional <code>from:</code>. A <code>from: name</code> entry triggers the G2 name-test question.
+</li>
+<li><strong>Study <code>NOTES.md</code> header</strong>: phase, date, status, plus optional <code>promotes</code>. Any other field is optional.
+</li>
+<li><strong>Frame block</strong> at the top of the brief: mode, external sequence, review dates, limits, format, freeze date.
+</li>
+<li><strong><code>current.yaml</code> + <code>_current/</code>.</strong>
+</li></ol>
+<p>There is no <code>state.json</code>, no <code>status.json</code> and no generated index.</p>
+<h3>I.4 Deferred target (built as E.2 triggers fire)</h3>
+<p>A3's target layout stays the destination:</p>
+<ul>
+<li>a <code>dpt</code> package;
+</li>
+<li><code>skill/</code>, <code>dynamo/</code>, <code>receivers/</code>, <code>templates/</code>;
+</li>
+<li><code>examples/sample-project</code>;
+</li>
+<li><code>tests/</code> (pytest, golden HTML, mock-Revit suites with mutant anchors, network-blocked font render);
+</li>
+<li><code>archive/</code>;
+</li>
+<li>the Record page and a derived status file;
+</li>
+<li>interchange schema v1;
+</li>
+<li><code>doctor</code>, <code>skill build</code>, CI and a pre-commit scan.
+</li></ul>
+<p>Per-user Python via <code>uv</code> needs an IT check first (decision L4). Playwright would use the installed Edge. One part of the target is already MVR: projects never go in the public repo (WP0).</p>
+<h3>I.5 Scripting policy (Ans. 5: keep it, budget it, channel it, promote it; never blocked)</h3>
+<div class='tw'><table><thead><tr><th>Rule</th><th>Content</th><th>Evidence</th></tr></thead><tbody><tr><td>S1 Home</td><td>Scripts live in the study's <code>_scripts/</code> from the first run. Paths come from arguments or the Frame block, never literals. Generators have a <code>--check</code> that writes a PNG.</td><td>TL 10-09; A3 §4.3</td></tr><tr><td>S2 Stream tag</td><td>One word in the HANDOFF entry. <code>learning</code> marks deliberate skill-building.</td><td>Ans. 5; A1 §1.6 caveat</td></tr><tr><td>S3 Mirror</td><td>In each gate checklist, Claude counts sessions per stream from HANDOFF and whether the stream shows in the deck or storyboard. Streams at or over the threshold (B8) that don't show are flagged, unless tagged <code>learning</code>. Warning only.</td><td>A1 §1.6; R36 open ~30 days</td></tr><tr><td>S4 Depth ladder</td><td>Advice, not a rule: prototype (smoke test + check image) → proven at one place (key tests) → rolled out (full suite, mutants). Claude suggests the depth; Ben decides.</td><td>X4; TL 11-16, 12-03</td></tr><tr><td>S5 Earns its place</td><td>A <strong>declaration</strong> before rolling a system out, tying systems together, or building a family set. It covers: the concept sentence that carries it, where it is experienced, the special places named, proven at one place yes/no, and one review on the part <strong>or</strong> Ben's explicit override. Logged as a decision entry. Never blocks.</td><td>A1 §1.2; R40-R45, R73; RT7</td></tr><tr><td>S6 Host-app unknowns</td><td>One change per round; ask for one in-app screenshot before coding a fix; render one bay before scripting a set; quarantine unverified behaviour in its own family; mark "NOT YET RUN" until run.</td><td>TL 12-03, 12-04</td></tr><tr><td>S7 Generator contract</td><td>State the objective (what it ranks by); compass headings; symmetry flag; fit check against the closed massing and walls; preview before hand-over; "argued" vs "solver" labels; read conventions from data.</td><td>TL 11-14 to 11-21</td></tr><tr><td>S8 Tests</td><td>Redirect every machine path; print the real artefact; mutant anchors assert they are found.</td><td>TL 12-04</td></tr><tr><td>S9 Promotion (rule of three, tool included)</td><td>A pattern used in 2 projects or 3 studies is promoted into <code>tools/</code> at close-out or a scheduled tool session, inside the rebuild budget (B2). The tool's own deferred items follow the same rule.</td><td>A3 P1; RT1</td></tr><tr><td>S10 Version control</td><td>Each project in its own private repo; no <code>_backup-*</code> copies; commit from one machine at a time.</td><td>A3 P3</td></tr></tbody></table></div>
+<h2>J. Tool-Learnings coverage</h2>
+<p><strong>Rev B note.</strong> Dispositions are unchanged in substance. Anything ADOPTed into skill text or a template is in the MVR. Anything ADOPTed into a <code>dpt</code> module, the interchange (C19), persona machinery or a Tier-2 module is <strong>deferred</strong> until its E.2 trigger fires. <code>project.yaml</code> now means the Frame block, and <code>dpt check</code> means <code>tools/scan.py</code>.</p>
+<p>Disposition codes: <strong>ADOPT</strong> (into the named change or package), <strong>MERGE</strong> (absorbed by a broader change), <strong>DONE</strong> (already in the tool; keep), <strong>REJECT</strong> (project-specific; stays a worked example), <strong>DECIDED</strong> (settled by this plan).</p>
+<h3>J.1 Top fold-back candidates (TL list)</h3>
+<div class='tw'><table><thead><tr><th>#</th><th>Candidate</th><th>Disposition</th></tr></thead><tbody><tr><td>1</td><td>Concept/parti phase; lock after it</td><td>ADOPT C2, C16</td></tr><tr><td>2</td><td>Program-first massing mode</td><td>ADOPT C14</td></tr><tr><td>3</td><td>Un-park Revit/Dynamo route</td><td>ADOPT C19, <code>revit-route.md</code></td></tr><tr><td>4</td><td>Site layer series, second pass</td><td>ADOPT C20, <code>dpt.site</code></td></tr><tr><td>5</td><td>Review intake; subagents propose only</td><td>ADOPT C12, C18</td></tr><tr><td>6</td><td>Project record conventions</td><td>ADOPT C10, C11 (<code>state.json</code> killed; Frame block for inputs)</td></tr><tr><td>7</td><td>Philosophy layer, retire state</td><td>ADOPT C16</td></tr><tr><td>8</td><td>Precedent verification and image rules</td><td>ADOPT C4, <code>dpt check</code></td></tr></tbody></table></div>
+<h3>J.2 Phase entries (TL lines 27-790)</h3>
+<div class='tw'><table><thead><tr><th>Entry</th><th>Disposition</th></tr></thead><tbody><tr><td>Ask for the user's meaning of a coined word</td><td>ADOPT C16</td></tr><tr><td>Drivers locked after concept layout (working state)</td><td>ADOPT C1, C16</td></tr><tr><td>Philosophy layer above drivers</td><td>ADOPT C16</td></tr><tr><td>RETIRED state for working drivers</td><td>ADOPT C16</td></tr><tr><td>Reframe protocol</td><td>ADOPT loop L-Reframe + "dream, then converge" method</td></tr><tr><td>Fresh-context realism review</td><td>DONE (keep)</td></tr><tr><td>External sequence case</td><td>ADOPT Frame (<code>external_sequence</code>)</td></tr><tr><td>Hotlinked image fallbacks</td><td>ADOPT <code>dpt page</code> card template</td></tr><tr><td><code>credits.json</code> at image intake</td><td>ADOPT precedent method + <code>dpt check</code> (uncredited images)</td></tr><tr><td>Reviewer-named references "unconfirmed"</td><td>ADOPT precedent method</td></tr><tr><td>Concept-stage precedent pass</td><td>MERGE into precedent windows (Ans. 8)</td></tr><tr><td>Copyrighted images local only if licensed/private</td><td>ADOPT (simpler once projects are private)</td></tr><tr><td>Academic board template</td><td>ADOPT studio-mode template</td></tr><tr><td>Shortlist change log per version</td><td>MERGE into study <code>supersedes</code> + PW0 template</td></tr><tr><td>Open every drawing before "verified"</td><td>ADOPT precedent method + subagent prompt rule</td></tr><tr><td>"Drawings required" gate</td><td>ADOPT in deep-search option only</td></tr><tr><td>Dated constraint set per option</td><td>ADOPT L-Site, study <code>constraints:</code></td></tr><tr><td>Placeholder setbacks until sourced</td><td>ADOPT C7 + site pass 1</td></tr><tr><td>Walking-time rings, calibrated</td><td>ADOPT <code>dpt.site</code></td></tr><tr><td>Site analysis as a layer series</td><td>ADOPT C20</td></tr><tr><td>Second site pass after concept</td><td>ADOPT C20 (step 4)</td></tr><tr><td>Site walk protocol, before concept</td><td>ADOPT step 2</td></tr><tr><td>Scorecard shows full matrix</td><td>ADOPT step 2</td></tr><tr><td>Principles table above criteria</td><td>ADOPT step 2</td></tr><tr><td>User-specific hazards</td><td>ADOPT Critic technical checklist</td></tr><tr><td>Site boundary as a logged decision</td><td>ADOPT G1</td></tr><tr><td>Visual Stage 1 scorecard</td><td>DONE (keep)</td></tr><tr><td>Sort ideas by kind</td><td>ADOPT C2</td></tr><tr><td>Concept phase</td><td>ADOPT C2</td></tr><tr><td>Statement maps idea to moves</td><td>ADOPT C2</td></tr><tr><td>Merge, not winner</td><td>ADOPT C2 ("moves kept, from where")</td></tr><tr><td>Demote idea to element</td><td>ADOPT C2</td></tr><tr><td>Option fan-out method + compiler</td><td>ADOPT C14, <code>dpt page</code></td></tr><tr><td>Program-first massing</td><td>ADOPT C14</td></tr><tr><td>Heated / covered / open</td><td>ADOPT C14</td></tr><tr><td>Soft area cap at concept stage</td><td>ADOPT as metric row showing the gap; hardens at G2 (no Studio meter)</td></tr><tr><td>Hand sketch is the record</td><td>ADOPT C14</td></tr><tr><td>Eye-level view for "hidden" claims</td><td>MERGE C7</td></tr><tr><td>Variant page convention</td><td>ADOPT <code>study-conventions.md</code></td></tr><tr><td>Baseline locked state</td><td>ADOPT working/locked states (C16)</td></tr><tr><td>Standing rules section, wired into generators</td><td>ADOPT C16 + S7</td></tr><tr><td>Generators read brief version</td><td>ADOPT data model (study <code>brief_version</code>)</td></tr><tr><td>Argued vs solver</td><td>ADOPT C7, S7</td></tr><tr><td>Room squares feed massing, one loop</td><td>ADOPT C14</td></tr><tr><td>Fixed cluster in adjacency</td><td>ADOPT <code>schematic.md</code></td></tr><tr><td>Distributed services check</td><td>ADOPT <code>schematic.md</code></td></tr><tr><td>Walk time as adjacency measure</td><td>ADOPT <code>schematic.md</code></td></tr><tr><td>Kit-of-parts sheet; phase 5 from decided elements</td><td>ADOPT, behind S5</td></tr><tr><td>Site palette into materiality</td><td>ADOPT step 5</td></tr><tr><td><code>report_diff.py</code>; prompts record report version</td><td>ADOPT C17 (<code>dpt diff</code>)</td></tr><tr><td>Storyboard first in light HTML</td><td>ADOPT C6</td></tr><tr><td>Concept plan geometry saved to a standard file</td><td>ADOPT interchange schema (study <code>data/</code>)</td></tr><tr><td>Site extent as one switch</td><td>ADOPT <code>dpt.site</code> config</td></tr><tr><td>AI video "never repaint the building"</td><td>ADOPT <code>story-production.md</code></td></tr><tr><td>Mood references: films + diagrams</td><td>ADOPT PW7</td></tr><tr><td>Drawing style separate from geometry</td><td>ADOPT <code>dpt.draw</code></td></tr><tr><td>Ask target format first; Bluebeam default</td><td>ADOPT Frame</td></tr><tr><td><code>garbage=2</code> on deck builders</td><td>ADOPT <code>dpt bluebeam</code></td></tr><tr><td>Project HANDOFF in template</td><td>ADOPT C11 (with rollover)</td></tr><tr><td>Phase docs: index or drop</td><td>DECIDED: drop templates; generate indexes (C10)</td></tr><tr><td><code>state.json</code> drifts</td><td>DECIDED: killed; Frame block for inputs; derived status deferred (X3)</td></tr><tr><td><code>_drafts/</code> with naming rule</td><td>ADOPT template</td></tr><tr><td>Dream, then converge as a named method</td><td>ADOPT <code>study-conventions.md</code></td></tr><tr><td>Intake logs, doesn't act</td><td>ADOPT C18</td></tr><tr><td>Generators in <code>_scripts/</code> from the first run</td><td>ADOPT S1</td></tr><tr><td>Public repo hygiene checklist + scan</td><td>ADOPT C21, <code>dpt check</code></td></tr><tr><td>Roster reads parti status first</td><td>ADOPT C12</td></tr><tr><td>Per-project persona calibrates the critic; fold §3</td><td>ADOPT C12 (Layers 2-3; §3 seeded now)</td></tr><tr><td>Review intake template</td><td>ADOPT C12, C18</td></tr><tr><td>Subagents propose, never edit</td><td>ADOPT C12</td></tr><tr><td>Crit dates and limits recorded</td><td>ADOPT Frame block</td></tr><tr><td>Hall vault F: precedent image turned into a rule</td><td>MERGE C4 (rules-and-forces card)</td></tr><tr><td>Code claims state the governing number</td><td>MERGE C7</td></tr><tr><td>Derivative-risk line on cards</td><td>ADOPT C4</td></tr><tr><td>Hand-edited model gets a new variant name</td><td>ADOPT <code>study-conventions.md</code></td></tr><tr><td>Report exports roof footprint/slope</td><td>ADOPT C19 schema</td></tr><tr><td>Un-park Revit route</td><td>ADOPT C19, <code>revit-route.md</code></td></tr><tr><td>Freeze → JSON → family generator; "not run" marking</td><td>ADOPT <code>revit-route.md</code>, S6</td></tr><tr><td>Forces DXF export</td><td>ADOPT <code>dpt.site</code> (Tier 2)</td></tr><tr><td>Photo GPS onto plan</td><td>ADOPT <code>dpt photos</code> (Tier 2)</td></tr><tr><td>Bluebeam ink round-trip</td><td>ADOPT <code>dpt.markup</code> (Tier 2)</td></tr><tr><td>Studios bypassed: decide</td><td>DECIDED: page route is documented; Studios archived (C8)</td></tr><tr><td>Blender and Rhino routes</td><td>ADOPT Rhino pipe pattern (<code>rhino-route.md</code>); Blender dormant until a project needs it</td></tr><tr><td>Image generation not connected</td><td>ADOPT note in <code>story-production.md</code> (prompts as text)</td></tr><tr><td>Site analysis draped in 3D</td><td>ADOPT <code>dpt.site</code> (Tier 2)</td></tr><tr><td>Decks store their own fonts</td><td>ADOPT <code>dpt page</code> + network-blocked test</td></tr><tr><td>Concept-word rename sweep</td><td>ADOPT <code>dpt sweep</code>, L-Concept</td></tr><tr><td>Site sheets never show the building</td><td>ADOPT site pass 2 rule</td></tr><tr><td>Multi-site slides use words, not weights</td><td>ADOPT studio-mode default</td></tr><tr><td>Coursework mode flag</td><td>MERGE into Frame block mode</td></tr></tbody></table></div>
+<h3>J.3 "Tool change (after Dec 14)" entries</h3>
+<div class='tw'><table><thead><tr><th>Entry</th><th>Disposition</th></tr></thead><tbody><tr><td>Storyboard → Bluebeam as the standard last step</td><td>ADOPT C6</td></tr><tr><td>Jury profile for the critic</td><td>MERGE C12 (archetypes)</td></tr><tr><td>Pre-deck-lock prompts: day in the life, VE "what survives", takeaway consistency</td><td>ADOPT C5, C13, step 4 VE pass</td></tr><tr><td>Colour-blind check</td><td>ADOPT Coach + <code>dpt check</code> option</td></tr><tr><td>B/W site base, one colour per layer</td><td>ADOPT <code>dpt.site</code> style</td></tr><tr><td>All concepts on one site plan (small building)</td><td>ADOPT option in step 2</td></tr><tr><td>Phase 5 from sampled palette + board image</td><td>ADOPT step 5 (duplicate of the palette entry)</td></tr><tr><td>Render any .md as HTML</td><td>ADOPT <code>tools/md2html.py</code> (MVR)</td></tr><tr><td>Cross-domain precedent mode</td><td>MERGE PWx</td></tr><tr><td>Revision dream mode (comment → move, geometry deltas)</td><td>ADOPT <code>schematic.md</code>, G3</td></tr><tr><td>Report reader lists non-mass content + diff</td><td>ADOPT C19, C17</td></tr><tr><td>Structure × layout overlay</td><td>MERGE C15</td></tr><tr><td>Structure footprint auto-check against closed massing</td><td>ADOPT S7</td></tr><tr><td>Structure studies in 3D over massing by default</td><td>ADOPT C15 (where a model exists; HTML is the record)</td></tr><tr><td>Never quote clear height/area from memory</td><td>MERGE C7</td></tr><tr><td>Show both directions of a directional element</td><td>ADOPT S7</td></tr><tr><td>Structure fit reads walls, not only masses</td><td>ADOPT C19 contract</td></tr><tr><td>Receiver "structure" path</td><td>ADOPT <code>dpt.revit</code></td></tr><tr><td>Leg height as a bent-tree parameter</td><td>REJECT (project-specific; worked example)</td></tr><tr><td>Statics check + stated objective in structure generators</td><td>ADOPT S7 (objective); statics stays optional, design-side</td></tr><tr><td>Per-member serviceability check</td><td>REJECT as a tool rule (worked example)</td></tr><tr><td>DirectShapes + Object Styles; fallback chain; fit check + preview</td><td>ADOPT <code>revit-route.md</code>, S7</td></tr><tr><td>Gates where routes cross a kit line; head-height check</td><td>ADOPT C15 checklist</td></tr><tr><td>Kit roll-out: where experienced, simple everywhere, no default mirror, backup package, critic challenges locked kit</td><td>ADOPT C3, S5, S7, C12</td></tr><tr><td>Compass headings; same checks table; symmetry flag</td><td>ADOPT S7</td></tr><tr><td>View-zone primitive; user's sketch as an option; purge removed geometry</td><td>ADOPT <code>dpt.geo</code> (Tier 2) + S7</td></tr><tr><td>Report exports rooms, roof slopes, toposolid; native host elements first; tessellate curves</td><td>ADOPT C19, <code>revit-route.md</code></td></tr><tr><td>Light structure pass</td><td>ADOPT C15</td></tr><tr><td>LiDAR caches as planting mask</td><td>REJECT as a rule (worked example)</td></tr><tr><td>Generated structure checked against doors/routes; expressed vs hidden; family scripts tested; measure conventions</td><td>ADOPT C15, S7, S8</td></tr><tr><td>Curved plans: frame from curve normals</td><td>REJECT as a rule (worked example in <code>revit-route.md</code>)</td></tr><tr><td>Small elements on real levels; vehicle/accessibility check; verify kit precedent claims</td><td>ADOPT Critic technical checklist, C4</td></tr><tr><td>Plans from exports respect cut plane; diff against the user's print</td><td>ADOPT C19</td></tr><tr><td>Arrival first-view check; glazing line by default; flows-and-arrival site plan</td><td>ADOPT C5, <code>dpt.draw</code> default, C20</td></tr><tr><td>Locked rules re-tested against the parti; heated/sheltered/exposed scale</td><td>ADOPT gate checks, C14</td></tr><tr><td>Cross-study synthesis before materiality; survey pages</td><td>ADOPT C4 (window synthesis)</td></tr><tr><td>Roof faces in the report; agents state roof-form assumption; <code>defer-to-DD</code> OQ status</td><td>ADOPT C19, C11</td></tr><tr><td>Height rule per element; <code>supersedes</code> on every run</td><td>ADOPT C19</td></tr><tr><td>Replace/retire zones first-class</td><td>ADOPT C19</td></tr><tr><td>Storyboard gate (vignette list → pick → batch render); concept emphasis check</td><td>ADOPT C6, Coach + drawing checks</td></tr><tr><td>Night read check; lighting test families in the hand-off</td><td>ADOPT step 5, PW6</td></tr><tr><td>One-bay render check; host face named; unverified assumptions; matched fixture set; one change per round</td><td>ADOPT S6</td></tr><tr><td>12-04: plan before script; quarantine unverified; redirect machine paths; print the real artefact; mutant anchors; plain names</td><td>ADOPT S6, S8, <code>study-conventions.md</code></td></tr><tr><td>12-04: "extend an existing system" as the default for new site elements</td><td>ADOPT <strong>with a guard</strong>: only for systems that passed S5 (bollards tied to the questioned dissolve is the counter-example)</td></tr><tr><td>12-04: fixed grid with lux read-out for uniform briefs</td><td>ADOPT <code>revit-route.md</code> lighting note</td></tr><tr><td>Elevation from sheet export; overlay-check extracted geometry</td><td>ADOPT <code>dpt.revit.elevations</code></td></tr><tr><td>Final: time budget by section</td><td>ADOPT C6, C13</td></tr><tr><td>Final: precedent → move trace</td><td>ADOPT C4, C6</td></tr><tr><td>Final: hold the name loosely</td><td>ADOPT C2</td></tr><tr><td>Final: "does the concept carry this?" for every system</td><td>ADOPT C3</td></tr><tr><td>Final: "iterated away from this because…"</td><td>ADOPT C6, Critic script</td></tr><tr><td>Persona lesson: finals predict delivery and narrative</td><td>ADOPT C12 (stage quota)</td></tr></tbody></table></div>
+<h2>K. Build sequence (Rev B)</h2>
+<p><strong>Order:</strong> WP0 → WP1 → WP2 (skill) → WP3 (Current Design) → WP4 (tools as they are) → WP5 (replay) → <strong>alpha 2</strong>. The skill comes before the toolkit (RT4). The budget is about 10 sessions (decision B2), and the scripting mirror applies to the rebuild itself.</p>
+<h3>K.1 Minimum viable rebuild</h3>
+<div class='tw'><table><thead><tr><th>WP</th><th>Content</th><th>Verification</th><th>Est. sessions</th></tr></thead><tbody><tr><td><strong>WP0 Risk fixes (not done by this review)</strong></td><td>(a) Re-sync the installed skill from <code>_skill-source</code> and add a <code>version:</code> line. (b) <code>git init</code> the Revit/Dynamo folder as a <strong>private</strong> repo and commit it as-is. (c) Move RAIC400 and Nonimuss to private storage. Commit the 264 pending changes there, not in the public repo. (d) Write <code>tools/scan.py</code>; scan tracked files and this folder for the username, the practice's name, reviewer names and IDs. (e) Settle repo history (B3) before any public commit.</td><td>Installed SKILL.md matches the source by hash. <code>git status</code> is clean in the private repos. The scan returns zero hits on the public tree.</td><td>1-2</td></tr><tr><td>WP1 Archive</td><td>Move <code>_UI</code>, the Studios, dream docs, Concept Spec, Window plan and UI review to <code>archive/</code> with a post-mortem; delete <code>Repo/</code></td><td>Nothing outside <code>archive/</code> references Node; README points at v2</td><td>1</td></tr><tr><td>WP2 Skill rewrite (text)</td><td>Router SKILL.md with a version line, plus the references in §F. Roster prompt text (§H). Light templates (C10, C11): Frame block, decision entry, HANDOFF rollover, 4-field study header, <code>_inbox/</code>, intake note</td><td>Router under 12 KB. Each MVR change in E.1 maps to a named section (checklist). Installed version line = source.</td><td>3-4</td></tr><tr><td>WP3 Current Design</td><td><code>tools/current.py</code> (promote, retire, regenerate), page template, <code>_inbox/</code>, <code>current.yaml</code>, <code>_current/</code> copies. Backfill RAIC400 once, approved once.</td><td>Five tests, listed below the table.</td><td>2</td></tr><tr><td>WP4 Tools as they are</td><td>md2html, shoot, bluebeam copied into <code>tools/</code>, paths from arguments</td><td>Each one reproduces a RAIC400 output: a rendered draft, a study PNG, the 12-12 Bluebeam PDF</td><td>1</td></tr><tr><td>WP5 Replay, then alpha 2</td><td>Paper replay of the RAIC400 record through the new skill. Then start alpha 2, with a "skipped / not needed" section in its Tool-Learnings</td><td>R71-R78, R36 and R40-R43 each hit a step, gate check or Coach item, with the date it would have fired. The alpha-2 Tool-Learnings has the skipped list by G1.</td><td>1</td></tr></tbody></table></div>
+<p><strong>WP3 tests:</strong></p>
+<ol>
+<li>The page opens from <code>file://</code> with no network and shows the 12-12 state.
+</li>
+<li>The floor-plan arrows step test fit → concept layout → schematic → DD in date order.
+</li>
+<li><code>retire</code> keeps the retired version reachable and marked.
+</li>
+<li>No OQ, decision-table or metrics markup appears on the page.
+</li>
+<li>A phone photo dropped in <code>_inbox/</code> is promoted with one sentence in chat, and Ben can say where the design sits within 10 seconds.
+</li></ol>
+<h3>K.2 Deferred packages (only when the E.2 trigger fires)</h3>
+<div class='tw'><table><thead><tr><th>DWP</th><th>Content</th><th>Trigger (E.2)</th><th>Verification when built</th></tr></thead><tbody><tr><td>DWP1</td><td>Record page + derived status</td><td>Overview asked for twice, or a colleague</td><td>Shows newest studies, open OQs and recent decisions from the files, no hand edits</td></tr><tr><td>DWP2</td><td><code>dpt</code> package: page templating with local fonts, <code>doctor</code>, <code>skill build</code>, pytest sample project, CI, pre-commit scan</td><td>Second user, or 3 tools copied</td><td>Golden HTML; network-blocked font test; CI green on Windows</td></tr><tr><td>DWP3</td><td>Persona machinery (ledger, weights, scoring, cross-project ledger, context profiles)</td><td>3 scored events, recurring reviewers, or a practice project</td><td>Rescore the RAIC400 midterm and final; the generic-baseline comparison runs</td></tr><tr><td>DWP4</td><td>Interchange schema v1, model-report contract, <code>dpt.revit</code> port, <code>dpt diff</code></td><td>Revit/Dynamo round-trips in project 2</td><td>Ported suites pass; mutants fail on the old CRLF and supersede bugs; one live round-trip</td></tr><tr><td>DWP5</td><td>Tier-2 modules (draw, site, markup, elevations, photos, sweep)</td><td>Each when used twice</td><td>Each reproduces one RAIC400 sheet from config</td></tr><tr><td>DWP6</td><td>Capture automation into <code>_inbox/</code></td><td>Manual export is the bottleneck</td><td>One-sentence promote from Revit and Rhino with no manual export</td></tr><tr><td>DWP7</td><td>RAIC400 log migration; folder renumbering</td><td>Alpha 2 needs it</td><td>Migrated log parses with zero errors</td></tr><tr><td>DWP8</td><td>Colleague readiness (SETUP, init, sample project, pilot, history tooling)</td><td>After alpha 2</td><td>A colleague installs without admin rights</td></tr></tbody></table></div>
+<h2>L. Decision list for Ben (Rev B)</h2>
+<p><strong>Dropped as already answered:</strong></p>
+<ul>
+<li>A1 Q2 and Q3; A2 Q7; A3 Q1 and Q10; A1 Q4 (Ben answers 2, 3, 5, 6, 7);
+</li>
+<li>the precedent-pass questions (answer 8);
+</li>
+<li>Rev A D23, pilot timing (answer 1: colleagues later);
+</li>
+<li>Rev A D28, promotion trigger (the go-ahead rule);
+</li>
+<li>Rev A D26, one page or two (the Record page is deferred, so Current Design is the only page).
+</li></ul>
+<h3>L.1 Decide before the minimum viable rebuild</h3>
+<div class='tw'><table><thead><tr><th>#</th><th>Decision</th><th>Options (ranked)</th><th>Recommendation and reason</th></tr></thead><tbody><tr><td>B1</td><td><strong>Alpha-2 project and start date</strong> (new)</td><td>(a) The next RAIC studio project; (b) a competition or side project; (c) a small practice study</td><td><strong>(a) if it starts first.</strong> It has a review calendar, so every gate gets an external test. (b) tests concept and story fast but few gates. (c) adds confidentiality rules on day one. Set the MVR finish date a week before the start.</td></tr><tr><td>B2</td><td><strong>Rebuild budget</strong> (new)</td><td>(a) About 10 sessions for WP0-WP5, mirror applied, ship at the budget; (b) open-ended</td><td><strong>(a).</strong> It is RAIC400's lesson applied to the tool: Rev A's L-size packages had no budget (RT13).</td></tr><tr><td>B3</td><td><strong>Public repo history</strong></td><td>(a) Fresh public repo from v2, old repo made private; (b) history scrub; (c) fix files only</td><td><strong>(a).</strong> Scrubbing inside OneDrive is fiddly and easy to get wrong. Fixing files leaves user paths and the earlier ID incident in history (A3 §5).</td></tr><tr><td>B4</td><td><strong>Skill distribution</strong></td><td>(a) Versioned <code>.skill</code> upload + version-line check now; plugin from the repo later; (b) plugin now</td><td><strong>(a).</strong> It fixes the stale-copy risk immediately. Plugin mechanics need confirming first (A3 §4.4).</td></tr><tr><td>B5</td><td><strong>Name/metaphor rule</strong></td><td>(a) <code>from: name</code> on decisions + one name-test question at G2; client brand labelled "identity"; (b) neutral codename until G2; (c) no rule</td><td><strong>(a)</strong>, with (b) for competitions (name or motto last). It catches R78 without losing the graded client-identity sheet (R34).</td></tr><tr><td>B6</td><td><strong>Current Design default slots</strong></td><td>(a) 4: site, parti, floor plans, section; others on request; (b) 8</td><td><strong>(a).</strong> Ans. 9 says "strip all overkill"; RT11.</td></tr><tr><td>B7</td><td><strong>Design freeze</strong></td><td>(a) Final −10 days, warning + a list of stale outputs; (b) −7; (c) −14</td><td><strong>Decided 12-17: 6 days before final issuance</strong>, warning only. (The 12-08 remodel staled the 12-06 prompts six days before the final, right at this line.)</td></tr><tr><td>B8</td><td><strong>Scripting-mirror threshold</strong></td><td>(a) 3 or more sessions not visible in the deck or storyboard, unless <code>learning</code>; (b) 5; (c) report only</td><td><strong>(a).</strong> The lighting and dissolve streams would have surfaced about 2 weeks earlier. The <code>learning</code> tag protects deliberate skill-building.</td></tr></tbody></table></div>
+<h3>L.2 Defaults written into the skill unless Ben objects</h3>
+<div class='tw'><table><thead><tr><th>Topic</th><th>Default</th><th>Basis</th></tr></thead><tbody><tr><td>Driver lock</td><td>At G2; a practice project with a fixed brief may lock at G1</td><td>A2 D4</td></tr><tr><td>Concept at G2</td><td>One sentence expected; parti diagram optional; a warning if missing</td><td>R5, R24; TL 10-25</td></tr><tr><td>Sheet cap</td><td>From the brief; the Coach warns when over; extras go to a backup appendix</td><td>R31, R75, R77; DL 10-15</td></tr><tr><td>Challenge a locked decision</td><td>Once per gate, in the gate checklist</td><td>R40-R43, R73</td></tr><tr><td>Coach scope</td><td>Checklist + short rehearsal prompt (say the parti; say the precedent → move per decision slide)</td><td>A4 §2.8</td></tr><tr><td>Massing default</td><td>Program-first; box-first as a study page for tight infill</td><td>R15; TL 10-15</td></tr><tr><td>Which crits are gates</td><td>Only those mapped to G1-G5 in the Frame block; every review still gets intake</td><td>RT2</td></tr><tr><td>Client voice in studio</td><td>The Client seat carries "how will the grader read this client?"</td><td>R1, R2</td></tr><tr><td>Reviewer weighting</td><td>No formula; the Critic leads with concerns that recur across reviewers</td><td>A4 §1.2 (recurrence was the reliable signal)</td></tr></tbody></table></div>
+<h3>L.3 Later (decide when the trigger fires)</h3>
+<div class='tw'><table><thead><tr><th>#</th><th>Decision</th><th>Trigger</th><th>Current lean</th></tr></thead><tbody><tr><td>L1</td><td>Log format for RAIC400 migration</td><td>Alpha 2 needs to read RAIC400 logs</td><td>Heading-per-entry (same as new projects)</td></tr><tr><td>L2</td><td>Folder layout / renumbering</td><td>After alpha 2 shows how studies are browsed</td><td>Undecided; Rev A's Explorer argument was unevidenced (RT9)</td></tr><tr><td>L3</td><td>Private notes on recurring real reviewers</td><td>A known reviewer reviews project 2</td><td>Private notes in <code>_private/</code>, role labels in the project</td></tr><tr><td>L4</td><td>Python environment (<code>uv</code> vs Store alias)</td><td>Before colleagues or DWP2</td><td>Ask IT</td></tr><tr><td>L5</td><td>Generic Revit/Dynamo code in the public repo</td><td>DWP4 starts</td><td>Public after the scan; project graphs private</td></tr><tr><td>L6</td><td>Practice context: who is the "grader"; structure scope; consultant cards</td><td>First practice project</td><td>Client decider as grader; AHJ and consultants binding; structure = system + one bay</td></tr><tr><td>L7</td><td>Sharing pages</td><td>First time a page is shared</td><td>OneDrive by default; artifacts opt-in after the scan; never for client work without approval</td></tr><tr><td>L8</td><td>Obsidian mirror of Current Design</td><td>After alpha 2</td><td>No</td></tr><tr><td>L9</td><td>Cross-project ledger shape for colleagues</td><td>With DWP8</td><td>One shared sanitized ledger + private per-person notes</td></tr></tbody></table></div>
+<h2>M. Red-team responses</h2>
+<div class='tw'><table><thead><tr><th>RT</th><th>Finding (short)</th><th>Verdict</th><th>Response / evidence</th></tr></thead><tbody><tr><td>1</td><td>Large build before real use</td><td><strong>Accepted</strong></td><td>The MVR/deferred split (§E, §K). The rule of three now covers the tool itself (S9).</td></tr><tr><td>2</td><td>Per-gate and per-session ceremony will be skipped</td><td><strong>Accepted</strong></td><td>Session end is 2 steps. The gate is one page that Claude fills and Ben reads. The study header has 4 fields. Decisions get one <code>from:</code> line. Predictions only before juried/final reviews.</td></tr><tr><td>3</td><td>Current Design depends on bookkeeping</td><td><strong>Accepted</strong></td><td>Promote from chat is primary; <code>_inbox/</code> takes any source; the study header is optional. Added: images are copied, not pointed to, so re-exports can't rewrite history. Capture automation is deferred (C27).</td></tr><tr><td>4</td><td>Skill after toolkit</td><td><strong>Accepted</strong></td><td>WP2 skill → WP3 Current Design → WP4 tools.</td></tr><tr><td>5</td><td>Priority inversions</td><td><strong>Accepted</strong></td><td>E.1 now lists only MVR items, none depending on a deferred one.</td></tr><tr><td>6</td><td>Wrong dependency IDs (C20 vs C19)</td><td><strong>Accepted</strong></td><td>Corrected. C7's contract and C17's diff now sit with C19 in the deferred list.</td></tr><tr><td>7</td><td>"Never blocks" vs rules that block</td><td><strong>Accepted</strong></td><td>Everything warns. Earns-its-place is a declaration with "one review <strong>or</strong> Ben's override". The G2 modelling rule became a warning.</td></tr><tr><td>8</td><td>Double backfill</td><td><strong>Accepted</strong></td><td>Backfill once, approve once; <code>current.yaml</code> is the record.</td></tr><tr><td>9</td><td>Additions not traceable to use</td><td><strong>Mostly accepted</strong></td><td>Persona machinery, context profiles, the Record page, the status file and the interchange are deferred and labelled. The Explorer claim is withdrawn (L2). <strong>Partial disagreement:</strong> the mode-variant table stays in the skill as text, at no build cost, because Ans. 3 names practice and competition work as the next project types. Its practice and competition columns are labelled n=0, and the CHOP/AIA items are marked as coming from published frameworks, not use.</td></tr><tr><td>10</td><td>Precedent trace has no cheap carrier</td><td><strong>Accepted</strong></td><td>One <code>from:</code> line per decision, written in the decision entry; one question on phase entry; cards optional.</td></tr><tr><td>11</td><td>Current Design scope creep</td><td><strong>Accepted</strong></td><td>4 default slots; header is name/date/step; baseline and post-freeze marks removed; the stale badge stays.</td></tr><tr><td>12</td><td>Bookkeeping slips</td><td><strong>Accepted, except one</strong></td><td>Header now says items 1-10; X12/X13 and P12/P13 reordered; the command list matches the MVR (5 tool scripts). <strong>Not a gap:</strong> the Ans. 4 HTML requirement was met in Rev A. <code>Fold-Back-Plan.html</code> was rendered with the project's md2html (107 KB); the red team read only the <code>.md</code>.</td></tr><tr><td>13</td><td>Decision list mixes answered and missing items</td><td><strong>Accepted</strong></td><td>Rev A D23 and D28 dropped (D26 too). Added B1 (alpha-2 project) and B2 (rebuild budget).</td></tr><tr><td>Req. 10</td><td><code>--retire</code> semantics untested</td><td><strong>Accepted</strong></td><td>WP3 test 3.</td></tr></tbody></table></div></main></body></html>

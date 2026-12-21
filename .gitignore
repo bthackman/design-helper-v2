@@ -1,0 +1,85 @@
+# Project instances stay local by default — only the reusable tool ships in this repo.
+# Projects/README.md (the folder's own explainer) is kept; everything under an actual
+# project folder is not, EXCEPT explicit exceptions below.
+Projects/*/
+!Projects/README.md
+
+# EXCEPTION, 2026-09-09: Nonimuss-Residence is an academic/hypothetical RAIC Syllabus
+# studio project, not real client work. Ben explicitly chose to make it public so a
+# second Claude account (no shared OneDrive access) can pick up the Massing<->Test-Fit
+# architecture rework staged in HANDOFF.md's 2026-09-09 entries. See that discussion
+# before un-ignoring any OTHER project folder — this was a deliberate per-project call,
+# not a reversal of the general policy above.
+!Projects/Nonimuss-Residence/
+!Projects/Nonimuss-Residence/**
+
+# EXCEPTION, 2026-09-22: RAIC400-Youth-Science-Centre is also an academic/hypothetical
+# RAIC 400 studio project, not real client work. Ben chose to git-track it "for now" —
+# treat as a deliberate per-project call like Nonimuss above, not a reversal of the
+# general policy.
+!Projects/RAIC400-Youth-Science-Centre/
+!Projects/RAIC400-Youth-Science-Centre/**
+
+# Per-environment config (vault path, etc.) — differs per machine/user, never shared
+config.local.json
+
+# Python bytecode from the export receivers
+__pycache__/
+*.pyc
+
+# OS cruft
+.DS_Store
+Thumbs.db
+
+# Ad-hoc safety backups taken before a risky edit (*.pre-step1-backup etc.). Useful locally,
+# never worth publishing — and Nonimuss-Residence is un-ignored above, so without this rule a
+# `git add -A` would push them.
+*.pre-*-backup
+
+# Revit scratch, 2026-09-10 (first real Revit verification): a real .rvt test project and
+# Revit's own auto-numbered family backups (MassBox.0001.rfa etc.) are personal/local scratch,
+# not tool source — MassBox.rfa itself (the actual family, built once from the recipe) stays
+# tracked. Exported massing-interchange JSON test fixtures dropped in this folder for a Dynamo
+# test run are the same kind of ad-hoc, regenerate-on-demand artifact the Studio's own Export
+# button already produces elsewhere in this repo — never checked in.
+_Export-Receivers/Revit/*.rvt
+_Export-Receivers/Revit/*.[0-9][0-9][0-9][0-9].rfa
+_Export-Receivers/Revit/*.json
+
+# Local Windows shortcuts (contain absolute user paths)
+*.lnk
+
+# RAIC400 site-selection deck, 2026-10-02: map-tile cache, proof renders and the built PDFs stay local.
+# The template-filled PDF carries Ben's student ID and signature stamp (public repo); both PDFs are
+# rebuilt from the tracked scripts (make_slide_maps.py, make_terrain.py, build_*.py).
+Projects/*/2_Site/presentation/_tiles/
+Projects/*/2_Site/presentation/_check/
+Projects/*/2_Site/presentation/_check_tpl/
+Projects/*/2_Site/presentation/*.pdf
+# Board shortcuts (private artifact links) and raw API caches
+Projects/*/*.url
+Projects/*/2_Site/data/_cache_*.json
+# Site base pipeline (2026-10-05): tile cache and verification screenshots stay local
+Projects/*/2_Site/data/_tiles/
+Projects/*/2_Site/site-base-test/_shot*
+Projects/*/2_Site/site-base-test/_pf*
+Projects/*/2_Site/cad/_check_*
+
+# RAIC400, 2026-10-29: heavy or private outputs stay local. Commit the scripts, docs and small data;
+# every render, sheet and page here is rebuilt from them. web/ folders hold Ben's photos; the
+# analysis and greater-site caches are ~2 GB of downloaded rasters; Rhino files are sandbox scratch.
+Projects/*/**/_cache/
+Projects/*/**/web/
+Projects/*/_rhino-sandbox/**/*.3dm
+Projects/*/_rhino-sandbox/**/*.3dmbak
+Projects/*/_rhino-sandbox/**/*.rhl
+Projects/*/_rhino-sandbox/**/_*_log.txt
+*.npz
+*.npy
+
+# Private: real reviewer names (repo uses generic labels)
+_private/
+
+# 2026-12-17 (fold-back WP0): ALL project folders leave the public repo. They are versioned in a
+# private, local-only repo at Projects/.git. The exceptions above are void.
+Projects/
