@@ -112,6 +112,10 @@ WP0 status:
   `study-conventions.md` offers `massing` at step 4, elevation may replace the section on single-storey; router line;
   template 05_Close-Out gains §6 line + §8. Tool `.gitignore`: void RAIC400 exception removed. **Skill source has
   unreleased changes again (v2.2 → v2.3 when Ben wants a re-upload).**
+- **Pre-alpha-2 smoke test 12-21:** a project copied from `_templates/` showed the templates' example entries as a real
+  decision, question and driver. Fixed (`project.is_placeholder`), test `FreshProject` (27/27). **Tool frozen until alpha 2
+  (2027).** At alpha 2 start: decide B1, repack v2.3 + re-upload, run the test suite once (dependency drift), fill the
+  Frame block, start Tool-Learnings from the template.
   - Plan background (`_foldback-2026-12/WP6-Project-Page.md/.html`): Ben said Current
   Design was meant as one quick-view tab inside a full project UI (designs, decisions, open questions, drivers), not the
   whole page. Decided: read-only with copy-ask buttons (chat stays the only writer); tabs Quick view, Phases, Decisions,

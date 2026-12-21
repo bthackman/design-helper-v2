@@ -8,6 +8,7 @@ otherwise they are skipped and say so.
 """
 import os
 import re
+import shutil
 import sys
 import tempfile
 import unittest
@@ -342,6 +343,30 @@ class Thumbnails(unittest.TestCase):
         hinge = next(x for x in data["studies"] if "Hinge" in x["folder"])
         self.assertEqual(hinge["thumb"], "")  # no image and no --thumbs: no shot taken
         self.assertFalse(any(x["folder"].startswith("_project") for x in project.collect(f.root)["studies"]))
+
+
+class FreshProject(unittest.TestCase):
+    """A project copied straight from `_templates/` shows no decisions, questions or drivers: the templates'
+    example entries are not real ones (found by the pre-alpha-2 smoke test, 12-21)."""
+
+    def test_templates_give_an_empty_page(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name) / "New-Project"
+        shutil.copytree(REPO / "_templates", root)
+        data = project.collect(root)
+        self.assertEqual((len(data["decisions"]), len(data["questions"]), len(data["drivers"]["cards"])), (0, 0, 0))
+        self.assertEqual(data["studies"], [])
+        self.assertTrue(project.rebuild(root).exists())
+
+    def test_placeholder_rule(self):
+        for p in ("[Short title]", "YYYY-MM-DD", "raised YYYY-MM-DD", "", "[name]"):
+            self.assertTrue(project.is_placeholder(p), p)
+        for p in ("2027-03-01", "Hall moves north", "[TBD] hall", "raised 2027-03-01"):
+            self.assertFalse(project.is_placeholder(p), p)
+        # a real entry that still has one bracketed part is kept
+        e = project.heading_entries("### D-2 · 2027-03-01 · [Short title]\nwhy: x\n", "D")
+        self.assertEqual(len(e), 1)
 
 
 class FinalState(unittest.TestCase):

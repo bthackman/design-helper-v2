@@ -140,8 +140,15 @@ def col(head: list[str], *names: str) -> int | None:
     return None
 
 
+def is_placeholder(text: str) -> bool:
+    """A template example, not a real entry: `[Short title]`, `YYYY-MM-DD`, `raised YYYY-MM-DD`, or empty."""
+    t = re.sub(r"^raised\s+", "", text.strip())
+    return not t or "YYYY" in t or bool(re.fullmatch(r"\[[^\]]*\]", t))
+
+
 def heading_entries(text: str, prefix: str):
-    """v2 format: `### <prefix>-n · a · b` headings, each followed by `key: value` lines."""
+    """v2 format: `### <prefix>-n · a · b` headings, each followed by `key: value` lines.
+    The templates' example entries (every heading part a placeholder) are skipped, so a new project shows none."""
     out = []
     cur = None
     for line in text.splitlines():
@@ -149,7 +156,8 @@ def heading_entries(text: str, prefix: str):
         if m:
             parts = [p.strip() for p in m.group(2).split("·")]
             cur = {"id": m.group(1), "parts": parts, "fields": {}, "body": []}
-            out.append(cur)
+            if not all(is_placeholder(p) for p in parts):
+                out.append(cur)
             continue
         if cur is None:
             continue
@@ -346,6 +354,8 @@ def parse_drivers(text: str) -> dict:
     cards = []
     v2 = re.findall(r"^###\s+(W\d+)\s*·\s*(.+?)\s*·\s*status:\s*(.+)$((?:\n(?!#).*)*)", text, re.M)
     for wid, name, st, body in v2:
+        if is_placeholder(name):
+            continue  # the template's example driver
         f = dict(re.findall(r"^([a-z ]+):\s*(.*)$", body, re.M))
         cards.append({"id": wid, "name": inline(name), "status": st.strip(), "test": inline(f.get("test", "")),
                       "kills": inline(f.get("would kill", "")), "origin": inline(f.get("from", ""))})
