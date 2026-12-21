@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project — __TITLE__</title>
+<!-- Built by tools/project.py from the project's files. Read-only: never edit this page; rebuild it. -->
+<style>
+:root{--ink:#1d1d1b;--mute:#6b6b66;--line:#d9d6cf;--paper:#f6f4ef;--card:#fff;--warn:#b5541b;--ret:#8a2f2f;--ok:#3d6b3a;--soft:#efece5}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif}
+a{color:inherit}
+header{display:flex;gap:1.2em;align-items:baseline;flex-wrap:wrap;padding:12px 22px 0}
+header h1{font-size:20px;margin:0;font-weight:600}
+header .meta{color:var(--mute);font-size:13px}
+.boards{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.boards a{font-size:12px;text-decoration:none;border:1px solid var(--line);background:#fff;border-radius:12px;padding:2px 10px}
+.boards a:hover{border-color:var(--ink)}
+nav{display:flex;gap:2px;padding:10px 22px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav a{padding:7px 14px;text-decoration:none;color:var(--mute);border:1px solid transparent;border-bottom:0;border-radius:5px 5px 0 0;margin-bottom:-1px}
+nav a.on{color:var(--ink);background:var(--paper);border-color:var(--line);font-weight:600}
+nav .n{font-size:12px;color:var(--mute);font-weight:400;margin-left:4px}
+section.tab{display:none;padding:16px 22px 40px}
+section.tab.on{display:block}
+#t-quick{padding:0}
+#t-quick iframe{width:100%;height:calc(100vh - 92px);border:0;display:block}
+.empty{color:var(--mute);padding:30px 0}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.tools input[type=search]{font:inherit;padding:5px 9px;border:1px solid var(--line);border-radius:4px;min-width:260px;background:#fff}
+.tools select{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:4px;background:#fff}
+.tools .count{color:var(--mute);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin-bottom:10px}
+.card .top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.card .top .date{color:var(--ink);font-weight:600}
+.card .body{margin-top:4px}
+.card .why,.card .rej,.card .row{font-size:14px;margin-top:4px}
+.lab{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-right:6px}
+.chip{font-size:11px;padding:1px 8px;border-radius:9px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.chip.gate{background:var(--ink);color:#fff}
+.chip.gate.no{background:var(--soft);color:var(--mute)}
+.chip.open{background:var(--warn);color:#fff}
+.chip.parked{background:var(--line)}
+.chip.closed{background:var(--ok);color:#fff}
+.card.rev{opacity:.6}
+.copy{margin-left:auto;font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer;color:var(--mute)}
+.copy:hover{border-color:var(--ink);color:var(--ink)}
+details>summary{cursor:pointer;color:var(--mute);font-size:13px}
+code{font-size:.9em;background:var(--soft);padding:0 3px;border-radius:3px}
+del{color:var(--mute)}
+/* phases */
+.ph{display:grid;grid-template-columns:230px 1fr;gap:20px;align-items:start}
+.rail{position:sticky;top:10px;display:flex;flex-direction:column;gap:4px}
+.rail a{display:block;text-decoration:none;padding:8px 10px;border:1px solid var(--line);border-radius:5px;background:#fff}
+.rail a.on{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--ink)}
+.rail .nm{font-weight:600}
+.rail .sub{font-size:12px;color:var(--mute);display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.phead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px}
+.phead h2{margin:0;font-size:18px}
+.phead a{font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.study h3{font-size:15px;margin:2px 0 4px}
+.study .pages{display:flex;flex-direction:column;gap:2px;margin-top:6px;font-size:13px}
+.study .q{font-size:13px;margin-top:2px}
+/* drivers + brief */
+.db{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:20px;align-items:start}
+.db h2{font-size:16px;margin:0 0 8px}
+.quote{font-style:italic;margin:0 0 12px;padding-left:10px;border-left:3px solid var(--line)}
+.driver h3{margin:0 0 4px;font-size:16px}
+dl.frame{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:0 0 10px;font-size:14px}
+dl.frame dt{color:var(--mute)}
+dl.frame dd{margin:0}
+.doc{background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 16px;margin-top:8px;font-size:14px;max-height:70vh;overflow:auto}
+.doc table{border-collapse:collapse;margin:6px 0}
+.doc td,.doc th{border:1px solid var(--line);padding:3px 6px;vertical-align:top;font-size:13px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:7px 14px;border-radius:5px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:.92}
+@media (max-width:760px){.ph{grid-template-columns:1fr}.rail{position:static}}
+</style>
+</head>
+<body>
+<header>
+ <h1 id="proj"></h1>
+ <span class="meta" id="meta"></span>
+ <div class="boards" id="boards"></div>
+</header>
+<nav id="nav">
+ <a href="#quick" data-t="quick">Quick view</a>
+ <a href="#phases" data-t="phases">Phases</a>
+ <a href="#decisions" data-t="decisions">Decisions<span class="n" id="n-dec"></span></a>
+ <a href="#questions" data-t="questions">Open questions<span class="n" id="n-oq"></span></a>
+ <a href="#drivers" data-t="drivers">Drivers + brief</a>
+</nav>
+<section class="tab" id="t-quick"></section>
+<section class="tab" id="t-phases"><div class="ph"><div class="rail" id="rail"></div><div id="pmain"></div></div></section>
+<section class="tab" id="t-decisions">
+ <div class="tools">
+  <input type="search" id="dq" placeholder="Search decisions">
+  <select id="dstep"></select>
+  <span class="count" id="dcount"></span>
+ </div>
+ <div id="dlist"></div>
+</section>
+<section class="tab" id="t-questions">
+ <div class="tools">
+  <input type="search" id="qq" placeholder="Search questions">
+  <select id="qstate"><option value="open">Open</option><option value="parked">Parked</option><option value="closed">Closed</option><option value="">All</option></select>
+  <select id="qstep"></select>
+  <span class="count" id="qcount"></span>
+ </div>
+ <div id="qlist"></div>
+</section>
+<section class="tab" id="t-drivers"><div class="db"><div id="drv"></div><div id="brf"></div></div></section>
+<div id="toast"></div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(function(){
+ var D=JSON.parse(document.getElementById('data').textContent);
+ var STEP={};D.steps.forEach(function(s){STEP[s.key]=s;});
+ function $(id){return document.getElementById(id);}
+ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+ function rich(t,c,h){var e=el(t,c);e.innerHTML=h||'';return e;}
+ function chip(txt,c){return el('span','chip'+(c?' '+c:''),txt);}
+ function gateChip(s){if(!s.gate)return null;var c=chip(s.gate+(s.gate_date?' '+s.gate_date.slice(5):' not yet'),'gate'+(s.gate_date?'':' no'));c.title=s.gate_date?'Gate passed '+s.gate_date:'Gate date not set';return c;}
+
+ /* header */
+ $('proj').textContent=D.project;document.title='Project — '+D.project;
+ $('meta').textContent=(D.brief.version?'brief v'+D.brief.version+' · ':'')+'built '+D.built+' · read-only, rebuilt by project.py';
+ D.boards.forEach(function(b){var a=el('a',null,b.name);a.href=b.href;a.target='_blank';a.rel='noopener';$('boards').appendChild(a);});
+
+ /* copy-ask */
+ var toastT;
+ function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on');},1800);}
+ function copy(text){
+  function fallback(){var ta=el('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+   try{document.execCommand('copy');toast('Copied: paste it into chat');}catch(e){window.prompt('Copy this into chat:',text);}document.body.removeChild(ta);}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(function(){toast('Copied: paste it into chat');},fallback);}else fallback();
+ }
+ function copyBtn(text){var b=el('button','copy','Copy ask');b.title=text;b.onclick=function(){copy(text);};return b;}
+
+ /* step selects */
+ function fillSteps(sel){sel.appendChild(new Option('All steps',''));D.steps.forEach(function(s){sel.appendChild(new Option(s.label,s.key));});}
+ fillSteps($('dstep'));fillSteps($('qstep'));
+
+ /* quick view */
+ if(D.quick){var f=el('iframe');f.title='Current Design';f.dataset.src=D.quick;$('t-quick').appendChild(f);}
+ else $('t-quick').appendChild(el('p','empty','No Current-Design.html yet. Promote a drawing with tools/current.py and rebuild.')).style.padding='20px 22px';
+
+ /* decisions */
+ $('n-dec').textContent=D.decisions.length;
+ function drawDecisions(){
+  var q=$('dq').value.trim().toLowerCase(),st=$('dstep').value,list=$('dlist'),n=0;list.innerHTML='';
+  D.decisions.forEach(function(d){
+   if(st&&d.step!==st)return;if(q&&d.text.toLowerCase().indexOf(q)<0)return;n++;
+   var c=el('div','card'+(d.reversed?' rev':''));
+   var top=el('div','top');top.appendChild(el('span','date',d.date||'no date'));
+   if(d.note)top.appendChild(el('span',null,d.note));
+   top.appendChild(chip(STEP[d.step]?STEP[d.step].label:d.step));
+   if(d.phase)top.appendChild(el('span',null,d.phase));
+   top.appendChild(el('span',null,d.id));
+   if(d.status)top.appendChild(chip(d.status));
+   if(d.reversed)top.appendChild(chip('reversed / superseded'));
+   top.appendChild(copyBtn('About the decision of '+(d.date||'?')+' ('+d.id+'): "'+d.title+'". '));
+   c.appendChild(top);c.appendChild(rich('div','body',d.decision));
+   if(d.why){var w=rich('div','why',d.why);w.insertBefore(el('span','lab','Why'),w.firstChild);c.appendChild(w);}
+   if(d.from){var fr=rich('div','why',d.from);fr.insertBefore(el('span','lab','From'),fr.firstChild);c.appendChild(fr);}
+   if(d.rejected){var det=el('details','rej');det.appendChild(el('summary',null,'Rejected alternatives'));det.appendChild(rich('div',null,d.rejected));c.appendChild(det);}
+   list.appendChild(c);
+  });
+  $('dcount').textContent='showing '+n+' of '+D.decisions.length+', newest first';
+  if(!n)list.appendChild(el('p','empty','No decisions match.'));
+ }
+ $('dq').oninput=drawDecisions;$('dstep').onchange=drawDecisions;
+
+ /* open questions */
+ var nOpen=D.questions.filter(function(q){return q.state==='open';}).length;
+ $('n-oq').textContent=nOpen+' open';
+ function drawQuestions(){
+  var q=$('qq').value.trim().toLowerCase(),sv=$('qstate').value,st=$('qstep').value,list=$('qlist'),n=0;list.innerHTML='';
+  D.questions.forEach(function(o){
+   if(sv&&o.state!==sv)return;if(st&&o.step!==st)return;if(q&&o.text.toLowerCase().indexOf(q)<0)return;n++;
+   var c=el('div','card');var top=el('div','top');
+   top.appendChild(el('span','date',o.id));top.appendChild(chip(o.state,o.state));
+   if(o.raised)top.appendChild(el('span',null,'raised '+o.raised));
+   else if(o.raised_in)top.appendChild(el('span',null,'raised in '+o.raised_in));
+   top.appendChild(chip(STEP[o.step]?STEP[o.step].label:o.step));
+   top.appendChild(copyBtn((o.state==='open'?'Resolve ':'Reopen ')+o.id+': "'+o.title+'". '));
+   c.appendChild(top);c.appendChild(rich('div','body',o.question));
+   [['Blocks',o.blocks],['Next',o.next],['Status',o.status]].forEach(function(p){if(p[1]){var r=rich('div','row',p[1]);r.insertBefore(el('span','lab',p[0]),r.firstChild);c.appendChild(r);}});
+   list.appendChild(c);
+  });
+  $('qcount').textContent='showing '+n+' of '+D.questions.length;
+  if(!n)list.appendChild(el('p','empty','No questions match.'));
+ }
+ $('qq').oninput=drawQuestions;$('qstate').onchange=drawQuestions;$('qstep').onchange=drawQuestions;
+
+ /* phases */
+ function counts(k){return{st:D.studies.filter(function(s){return s.step===k;}).length,
+  dec:D.decisions.filter(function(d){return d.step===k;}).length,
+  oq:D.questions.filter(function(q){return q.step===k&&q.state==='open';}).length};}
+ var curStep=D.studies.length?D.studies[0].step:'frame';
+ function drawRail(){
+  var r=$('rail');r.innerHTML='';
+  D.steps.forEach(function(s){
+   var a=el('a',s.key===curStep?'on':'');a.href='#phases/'+s.key;
+   var top=el('div');top.appendChild(el('span','nm',s.label));var g=gateChip(s);if(g){top.appendChild(document.createTextNode(' '));top.appendChild(g);}
+   a.appendChild(top);var c=counts(s.key),sub=el('div','sub');
+   sub.appendChild(el('span',null,c.st+' studies'));sub.appendChild(el('span',null,c.dec+' decisions'));
+   if(c.oq)sub.appendChild(el('span',null,c.oq+' open'));
+   a.appendChild(sub);r.appendChild(a);
+  });
+ }
+ function drawPhase(){
+  var s=STEP[curStep],m=$('pmain'),c=counts(curStep);m.innerHTML='';
+  var h=el('div','phead');h.appendChild(el('h2',null,s.label));var g=gateChip(s);if(g)h.appendChild(g);
+  var ad=el('a',null,c.dec+' decisions');ad.href='#decisions/'+curStep;h.appendChild(ad);
+  var aq=el('a',null,c.oq+' open questions');aq.href='#questions/'+curStep;h.appendChild(aq);
+  m.appendChild(h);
+  var studies=D.studies.filter(function(x){return x.step===curStep;});
+  if(!studies.length){m.appendChild(el('p','empty','No study pages in this step.'));return;}
+  var grid=el('div','grid');
+  studies.forEach(function(x){
+   var cd=el('div','card study');var top=el('div','top');top.appendChild(el('span','date',x.date));
+   top.appendChild(el('span',null,x.phase_folder));if(x.status)top.appendChild(chip(x.status));
+   cd.appendChild(top);cd.appendChild(el('h3',null,x.title));
+   if(x.question)cd.appendChild(rich('div','q',x.question));
+   var pg=el('div','pages');
+   x.pages.forEach(function(p){var a=el('a',null,p.name);a.href=p.href;a.target='_blank';pg.appendChild(a);});
+   cd.appendChild(pg);grid.appendChild(cd);
+  });
+  m.appendChild(grid);
+ }
+
+ /* drivers + brief */
+ (function(){
+  var dv=$('drv'),dr=D.drivers;dv.appendChild(el('h2',null,'Drivers'));
+  if(dr.status)dv.appendChild(rich('p','row',dr.status));
+  if(dr.one_line)dv.appendChild(rich('p','quote',dr.one_line));
+  if(!dr.cards.length)dv.appendChild(el('p','empty','No drivers found in 01_Design-Drivers.md.'));
+  dr.cards.forEach(function(k){
+   var c=el('div','card driver');c.appendChild(rich('h3',null,(k.id?k.id+' · ':'')+k.name));
+   if(k.desc)c.appendChild(rich('div','body',k.desc));
+   [['Test',k.test],['Kills',k.kills],['Origin',k.origin]].forEach(function(p){if(p[1]){var r=rich('div','row',p[1]);r.insertBefore(el('span','lab',p[0]),r.firstChild);c.appendChild(r);}});
+   dv.appendChild(c);
+  });
+  var det=el('details');det.appendChild(el('summary',null,'Full drivers file'));det.appendChild(rich('div','doc',dr.html));dv.appendChild(det);
+  var b=$('brf'),br=D.brief;b.appendChild(el('h2',null,'Brief'+(br.version?' v'+br.version:'')));
+  var keys=Object.keys(br.frame);
+  if(keys.length){var dl=el('dl','frame');keys.forEach(function(k){dl.appendChild(el('dt',null,k));dl.appendChild(el('dd',null,br.frame[k]));});b.appendChild(dl);}
+  else b.appendChild(el('p','empty','No Frame block in 00_Brief.md.'));
+  if(br.summary)b.appendChild(rich('div','doc',br.summary));
+  var d2=el('details');d2.appendChild(el('summary',null,'Full brief'));d2.appendChild(rich('div','doc',br.html));b.appendChild(d2);
+ })();
+
+ /* routing: #tab or #tab/step */
+ function route(){
+  var h=(location.hash||'#quick').slice(1).split('/'),t=h[0],arg=h[1]||'';
+  if(!$('t-'+t))t='quick';
+  document.querySelectorAll('nav a').forEach(function(a){a.classList.toggle('on',a.dataset.t===t);});
+  document.querySelectorAll('section.tab').forEach(function(s){s.classList.toggle('on',s.id==='t-'+t);});
+  if(t==='quick'){var f=document.querySelector('#t-quick iframe');if(f&&!f.src)f.src=f.dataset.src;}
+  if(t==='phases'){if(STEP[arg])curStep=arg;drawRail();drawPhase();}
+  if(t==='decisions'){if(arg!==undefined&&(STEP[arg]||arg===''))$('dstep').value=arg;drawDecisions();}
+  if(t==='questions'){if(STEP[arg]){$('qstep').value=arg;$('qstate').value='open';}drawQuestions();}
+ }
+ window.addEventListener('hashchange',route);route();
+})();
+</script>
+</body>
+</html>

@@ -74,8 +74,23 @@ WP0 status:
   no-reply address, so the work email isn't published. Never push `main` to `v2`. Run `scan.py` before every push.
 - **Alpha 2 timing (Ben 12-21):** not soon. Finish the rebuild first, then test the new version during the library studio
   course (D1: March or September 2027). B1 stays open until that course is scheduled.
-- **WP6 Project page: plan APPROVED 12-21 (W1-W6, incl. gate dates, thumbnails, Boards strip); next session builds it
-  (session 1: parsers + Decisions + Open questions + Drivers on RAIC400, tests 1-4).** (`_foldback-2026-12/WP6-Project-Page.md/.html`). Ben: Current
+- **WP6 Project page: plan APPROVED 12-21 (W1-W6); build 1 DONE 12-21 (local).** `tools/project.py` (stdlib; imports
+  md2html) + `tools/project_page.html` (template) → `<project>/Project.html`. Tabs: Quick view (iframe of
+  Current-Design.html), Phases (step rail with gate chips + study cards linking pages), Decisions (search, step filter),
+  Open questions (state + step filters), Drivers + brief. Boards strip and copy-ask buttons already in. RAIC400: 108
+  decisions, 97 OQ (53 open), 4 drivers, 54 studies / 80 pages (scripts, backups, `_*`, `web` skipped), 5 gates.
+  - **Deviation from W4:** gate dates live in the brief's Frame block `reviews:` line, not `current.yaml` (current.py's
+    loader rejects unknown sections). RAIC400 brief got a partial Frame block (Projects repo commit).
+  - Step rules: v1 decision → first-named phase in its Phase cell, else date; v1 OQ → date (Raised-in names a
+    source), except client-discovery → Frame; v2 entries → date vs gates; studies → NOTES `phase:`, else the later of
+    folder default and date step. Known: v2 entries dated before G1 land in Context (Frame has no gate).
+  - Tests `tools/tests/test_project.py`: 8/8 (`RAIC400_CHECK=1` adds the real-project cases). test_current 8/8 when
+    run alone; running both modules in one process skips the second's browser tests (each starts Playwright).
+  - RAIC400's OQ file is stale (e.g. OQ 3 site choice still "in progress"); the page shows the file as is.
+  - **Build 2 next:** thumbnails (W5), rebuild hook in `current.py` + session-end line in `study-conventions.md`,
+    stale warning (test 5; client-side can't read file times, so `project.py --check` or rebuild-on-write), Ben's
+    30-second use test (test 6), router tool-table row for `project.py`, shared Playwright helper for the tests.
+  - Plan background (`_foldback-2026-12/WP6-Project-Page.md/.html`): Ben said Current
   Design was meant as one quick-view tab inside a full project UI (designs, decisions, open questions, drivers), not the
   whole page. Decided: read-only with copy-ask buttons (chat stays the only writer); tabs Quick view, Phases, Decisions,
   Open questions, Drivers + brief; plan before build. Pulls DWP1 forward. Generator `tools/project.py` (stdlib), parsers
