@@ -74,7 +74,7 @@ Don't read whole logs when the HANDOFF and grep will do.
 ## Current Design (the one page to bookmark)
 
 `Current-Design.html` at the project root answers one question: where does the design sit right now?
-- **Slots:** Site plan, Parti/concept diagram, Floor plan(s) (one per level) and Section. Add Massing/3D, Elevation, Materials or Key view only when the user asks.
+- **Slots:** Site plan, Parti/concept diagram, Floor plan(s) (one per level) and Section. Add Massing/3D (offer it at step 4), Elevation, Materials or Key view only when the user asks.
 - **Each slot** shows its latest version, with arrows back through every earlier one. Nothing else goes on the page.
 - **Promote from chat; this is the primary path.** The user says "promote this as the L1 plan; why: arrival moved". You run `python tools/current.py promote <file> --slot <slot> [--why "..."] [--decision D-n]`.
 - **Sources:** a page you generated, a Revit or Rhino export, a phone photo of a sketch, or a Miro export. Anything not already on disk lands in `_inbox/` first.

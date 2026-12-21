@@ -9,7 +9,7 @@ When to load: when a review mapped to a gate is near (check the Frame block), wh
 - **Nothing blocks.** A gate shows what is present and what is missing, then warns. The user's say-so always proceeds.
 - **Log every override.** When the user proceeds past a warning, write one line in the HANDOFF entry: `G-n passed with warnings: <what was missing>; user's call`.
 - **Only mapped reviews are gates.** The Frame block maps review dates to G1-G5. Every other review (class, mentor, practice, run-through) still gets an intake (see the roster skill) but no checklist page.
-- **Between gates, every intake ends with two short tables:** the scripting mirror (checklist section 2) and the open reviewer asks with their age (section 4). No new page; they go at the bottom of the intake note. (Alpha test: 36 days passed between the midterm and the freeze with no gate, and that is where effort drifted.)
+- **Between gates, every intake ends with two short tables:** the scripting mirror (checklist section 2) and the open reviewer asks with their age (section 4). No new page; they go at the bottom of the intake note. (Alpha test: 36 days passed between the midterm and the freeze with no gate, and that is where effort drifted. The same project ended with 61 of 97 open questions never closed.)
 - **Iterate freely inside a step.** Move forward through a gate; move back only through a named loop, and run its sweep.
 - Claude fills the checklist from the record. Never ask the user to fill it in.
 
@@ -45,6 +45,8 @@ Review: <event and date from the Frame block> · Step now: <step> · Brief v<x.y
 ## 4. Open reviewer asks
 | R-n | Ask (short) | From (role) | Raised | Age (days) | Answered by |
 |---|---|---|---|---|---|
+
+Open questions in `03_Open-Questions.md` raised before the last gate: <n>. Each one: resolved (D-n), parked (reason) or carried (why).
 
 ## 5. Critic's challenge
 Locked decision challenged: D-<n> <title>

@@ -54,6 +54,7 @@ Also list the steps, gates and tool parts the project **skipped or didn't need**
 
 - Leave `Current-Design.html` at its final state. Do not retire anything at close.
 - Each slot's arrow history is now the **"how it evolved"** record for the portfolio and for fold-back. Offer one pass: any slot with an obvious missing step (a drawing that changed but was never promoted)? Backfill only with the user's yes, dated to when the drawing was made.
+- Read the final deck's image list: renders and 3D views often never reached a slot. Offer `massing` and `key-view` backfill from it, and set the Frame block's `final:` line to the delivered deck.
 
 ### 7. Look-back (short)
 
@@ -61,6 +62,11 @@ Also list the steps, gates and tool parts the project **skipped or didn't need**
 - Predictions: hits, partials, misses, pre-empted.
 - Scripting mirror at the end: sessions per stream vs what showed.
 - One-line takeaway: if a future project reads one sentence from this file, what should it say?
+
+### 8. Open questions closed
+
+- Every row in `03_Open-Questions.md` that is still open, parked or in progress gets an outcome: resolved (cite the decision it was settled by), superseded (what made it moot), or closed (not resolved by the end; one clause on what was left).
+- Cite only decisions that are in the log. The Project page should then show 0 open.
 
 ## Dormant projects
 

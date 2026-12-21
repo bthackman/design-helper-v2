@@ -105,6 +105,13 @@ WP0 status:
     (poster current), `final:` = the 12-14 jury PDF. Tests 25/25.
   - **WP6 closed 12-21 (local `62d814b`):** skills v2.2 repacked (16 + 4 entries, byte-identical). Ben re-uploaded both
     .skill files 12-21; pushed to design-helper-v2 `aa04147` 12-21. **WP6 COMPLETE.**
+- **RAIC400 closed out 12-21 (step 7, first real run).** Ben's calls: old `design-helper` repo stays PUBLIC (don't
+  re-ask); alpha 2 not before 2027 (B1 open). Close-out filled (`Projects/RAIC400.../0_Spine/05_Close-Out.md`): all 97 OQs
+  closed (28 resolved, 6 superseded, 27 closed unresolved), Tool-Learnings marked CLOSED. Fold-back of the 12-18/12-21
+  lessons: `gates.md` §4 counts old open questions; `close-out.md` §6 reads the deck's image list, new §8 closes OQs;
+  `study-conventions.md` offers `massing` at step 4, elevation may replace the section on single-storey; router line;
+  template 05_Close-Out gains §6 line + §8. Tool `.gitignore`: void RAIC400 exception removed. **Skill source has
+  unreleased changes again (v2.2 → v2.3 when Ben wants a re-upload).**
   - Plan background (`_foldback-2026-12/WP6-Project-Page.md/.html`): Ben said Current
   Design was meant as one quick-view tab inside a full project UI (designs, decisions, open questions, drivers), not the
   whole page. Decided: read-only with copy-ask buttons (chat stays the only writer); tabs Quick view, Phases, Decisions,

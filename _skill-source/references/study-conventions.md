@@ -71,7 +71,7 @@ Never delete an OQ.
 
 `Current-Design.html` at the project root answers one question: where does the design sit right now? It is generated, read-only, and shows only the latest drawing per slot, with arrows back through dated versions. No OQs, decisions, metrics, scores or forms.
 
-**Default slots (4):** `site-plan`, `parti`, `plan-<level>` (one per level, added as levels appear, e.g. `plan-L1`), `section`. Add `massing`, `elevation`, `materials` or `key-view` only when the user asks.
+**Default slots (4):** `site-plan`, `parti`, `plan-<level>` (one per level, added as levels appear, e.g. `plan-L1`), `section`. Add `massing`, `elevation`, `materials` or `key-view` only when the user asks; offer `massing` when step 4 starts, so the form's history builds as it happens. Single-storey building: an `elevation` can take the section's place when the user says so. Multi-storey: keep the section and let it go stale visibly.
 
 **Promote from chat (primary path).** The user says "promote this as the L1 plan; why: arrival moved". Claude runs, from the project root:
 

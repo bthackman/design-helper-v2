@@ -33,6 +33,7 @@ Nothing is promoted into the tool or the roster without the user's yes.
 ## 6. Current Design final snapshot
 - [ ] Page left at its final state; slot histories kept as the "how it evolved" record
 - [ ] Missing steps backfilled (only with the user's yes):
+- [ ] Final deck's renders and 3D views offered for `massing` / `key-view`; Frame `final:` line set
 
 ## 7. Look-back
 | Gate | Planned (Frame block) | Actual | Note |
@@ -47,3 +48,6 @@ Predictions: hits · partials · misses · pre-empted
 Scripting mirror at the end (sessions per stream vs shown):
 
 **One-line takeaway:**
+
+## 8. Open questions closed
+- [ ] Every open, parked or in-progress question resolved (D-n), superseded or closed; Project page shows 0 open
