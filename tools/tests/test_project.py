@@ -381,7 +381,13 @@ class T1_OpensOfflineWithoutErrors(unittest.TestCase):
         page.select_option("#qstate", "open")
         self.assertEqual(page.locator("#qlist .card").count(), sum(q["state"] == "open" for q in d["questions"]))
         page.click('nav a[data-t="phases"]')
-        self.assertEqual(page.locator("#rail a").count(), len(project.STEPS))
+        self.assertEqual(page.locator("#rail a").count(), len(project.STEPS) + 1)  # + "All steps"
+        self.assertEqual(page.locator("#pmain .study").count(), len(d["studies"]))  # opens on All steps
+        # test 6 (a): "newest massing study" = Phases > All steps > Massing > first card
+        massing = [s for s in d["studies"] if s["phase_folder"] == "3_Massing"]
+        page.click('#pmain .topics a:has-text("Massing")')
+        page.wait_for_function(f"document.querySelectorAll('#pmain .study').length=={len(massing)}", timeout=3000)
+        self.assertEqual(page.locator("#pmain .study h3").first.inner_text(), massing[0]["title"])
 
     def test_fixture(self):
         f = Fixture("v1")

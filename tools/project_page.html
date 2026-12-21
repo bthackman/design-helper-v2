@@ -57,6 +57,10 @@ del{color:var(--mute)}
 .phead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px}
 .phead h2{margin:0;font-size:18px}
 .phead a{font-size:13px}
+.topics{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.topics a{font-size:13px;text-decoration:none;border:1px solid var(--line);background:#fff;border-radius:14px;padding:3px 11px}
+.topics a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.topics a.none{color:var(--mute);opacity:.6}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
 .study{padding-top:0;overflow:hidden}
 .study .thumb{display:flex;align-items:center;justify-content:center;height:170px;margin:0 -14px 8px;background:#fbfaf7;
@@ -198,13 +202,17 @@ dl.frame dd{margin:0}
  $('qq').oninput=drawQuestions;$('qstate').onchange=drawQuestions;$('qstep').onchange=drawQuestions;
 
  /* phases */
- function counts(k){return{st:D.studies.filter(function(s){return s.step===k;}).length,
-  dec:D.decisions.filter(function(d){return d.step===k;}).length,
-  oq:D.questions.filter(function(q){return q.step===k&&q.state==='open';}).length};}
- var curStep=D.studies.length?D.studies[0].step:'frame';
+ var ALL={key:'all',label:'All steps',gate:null,gate_date:''};STEP.all=ALL;
+ function inStep(x,k){return k==='all'||x.step===k;}
+ function counts(k){return{st:D.studies.filter(function(s){return inStep(s,k);}).length,
+  dec:D.decisions.filter(function(d){return inStep(d,k);}).length,
+  oq:D.questions.filter(function(q){return inStep(q,k)&&q.state==='open';}).length};}
+ function topicLabel(f){return f.replace(/^\d+_/,'').replace(/-/g,' ');}
+ var TOPICS=[];D.studies.forEach(function(s){if(TOPICS.indexOf(s.phase_folder)<0)TOPICS.push(s.phase_folder);});TOPICS.sort();
+ var curStep='all',curTopic='';
  function drawRail(){
   var r=$('rail');r.innerHTML='';
-  D.steps.forEach(function(s){
+  [ALL].concat(D.steps).forEach(function(s){
    var a=el('a',s.key===curStep?'on':'');a.href='#phases/'+s.key;
    var top=el('div');top.appendChild(el('span','nm',s.label));var g=gateChip(s);if(g){top.appendChild(document.createTextNode(' '));top.appendChild(g);}
    a.appendChild(top);var c=counts(s.key),sub=el('div','sub');
@@ -216,11 +224,20 @@ dl.frame dd{margin:0}
  function drawPhase(){
   var s=STEP[curStep],m=$('pmain'),c=counts(curStep);m.innerHTML='';
   var h=el('div','phead');h.appendChild(el('h2',null,s.label));var g=gateChip(s);if(g)h.appendChild(g);
-  var ad=el('a',null,c.dec+' decisions');ad.href='#decisions/'+curStep;h.appendChild(ad);
-  var aq=el('a',null,c.oq+' open questions');aq.href='#questions/'+curStep;h.appendChild(aq);
+  var sk=curStep==='all'?'':curStep;
+  var ad=el('a',null,c.dec+' decisions');ad.href='#decisions/'+sk;h.appendChild(ad);
+  var aq=el('a',null,c.oq+' open questions');aq.href='#questions/'+sk;h.appendChild(aq);
   m.appendChild(h);
-  var studies=D.studies.filter(function(x){return x.step===curStep;});
-  if(!studies.length){m.appendChild(el('p','empty','No study pages in this step.'));return;}
+  var inS=D.studies.filter(function(x){return inStep(x,curStep);});
+  var bar=el('div','topics');
+  [''].concat(TOPICS).forEach(function(t){
+   var n=inS.filter(function(x){return !t||x.phase_folder===t;}).length;
+   var a=el('a',(t===curTopic?'on':'')+(n?'':' none'),(t?topicLabel(t):'All topics')+' '+n);
+   a.href='#phases/'+curStep+'/'+t;bar.appendChild(a);
+  });
+  m.appendChild(bar);
+  var studies=inS.filter(function(x){return !curTopic||x.phase_folder===curTopic;});
+  if(!studies.length){m.appendChild(el('p','empty','No study pages here.'));return;}
   var grid=el('div','grid');
   studies.forEach(function(x){
    var cd=el('div','card study');
@@ -267,7 +284,7 @@ dl.frame dd{margin:0}
   document.querySelectorAll('nav a').forEach(function(a){a.classList.toggle('on',a.dataset.t===t);});
   document.querySelectorAll('section.tab').forEach(function(s){s.classList.toggle('on',s.id==='t-'+t);});
   if(t==='quick'){var f=document.querySelector('#t-quick iframe');if(f&&!f.src)f.src=f.dataset.src;}
-  if(t==='phases'){if(STEP[arg])curStep=arg;drawRail();drawPhase();}
+  if(t==='phases'){if(STEP[arg])curStep=arg;curTopic=TOPICS.indexOf(h[2]||'')>=0?h[2]:'';drawRail();drawPhase();}
   if(t==='decisions'){if(arg!==undefined&&(STEP[arg]||arg===''))$('dstep').value=arg;drawDecisions();}
   if(t==='questions'){if(STEP[arg]){$('qstep').value=arg;$('qstate').value='open';}drawQuestions();}
  }
