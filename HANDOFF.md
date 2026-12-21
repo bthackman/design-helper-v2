@@ -66,7 +66,15 @@ WP0 status:
   abutting, fewer posts / no faux fins, frames on glazing seams, options as pictures). Version lines bumped to v2.1
   (2026-12-21). Both `.skill` packages repacked (16 + 4 entries, byte-identical to source). **Ben re-uploaded both to
   claude.ai 12-21** (Plugins → Skills in his UI). B1 (alpha-2 project + date) still open; D1 says a library studio project, March or September 2027.
-- (e) **Waiting.** `design-helper-v2` (decision D3) is created when WP2 has content worth publishing. The old
+- **WP0e published 12-21 (Ben: "feel free to publish").** Tracked tree scrubbed (user paths from both machines → `<user>`,
+  private artifact links removed; `scan.py` now also catches `claude.ai/code/artifact` and any `Users\<name>\` path):
+  0 hits. **Public repo: `bthackman/design-helper-v2`**, one root commit, no old history. Locally: branch `v2-main`
+  tracks `v2/main` and is the working branch from now on; old `main` (full history) stays local and on the old
+  `origin` (`design-helper`, still PUBLIC until Ben decides archive vs private). Repo-local `user.email` is the GitHub
+  no-reply address, so the work email isn't published. Never push `main` to `v2`. Run `scan.py` before every push.
+- **Alpha 2 timing (Ben 12-21):** not soon. Finish the rebuild first, then test the new version during the library studio
+  course (D1: March or September 2027). B1 stays open until that course is scheduled.
+- (e) **Superseded by the entry above.** `design-helper-v2` (decision D3) is created when WP2 has content worth publishing. The old
   `design-helper` is then archived or made private.
 
 ## What's solid
