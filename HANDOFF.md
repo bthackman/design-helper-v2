@@ -103,7 +103,8 @@ WP0 status:
     the end state shows as a banner on the Quick view and a featured card in its step. RAIC400 backfill, Ben-approved:
     `massing` slot 10 versions (10-14 B1 Cairn to the two 12-11 illustrated axos), `key-view` 13 Day-in-the-Life renders
     (poster current), `final:` = the 12-14 jury PDF. Tests 25/25.
-  - **Next:** WP6 close: bump skills to v2.2, repack both, Ben re-uploads once. Push to design-helper-v2 still unasked.
+  - **WP6 closed 12-21 (local `62d814b`):** skills v2.2 repacked (16 + 4 entries, byte-identical). Waiting on Ben: re-upload
+    both .skill files (Plugins → Skills) and a yes/no on pushing v2-main to design-helper-v2 (7 commits ahead).
   - Plan background (`_foldback-2026-12/WP6-Project-Page.md/.html`): Ben said Current
   Design was meant as one quick-view tab inside a full project UI (designs, decisions, open questions, drivers), not the
   whole page. Decided: read-only with copy-ask buttons (chat stays the only writer); tabs Quick view, Phases, Decisions,
