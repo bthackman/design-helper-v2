@@ -74,7 +74,12 @@ WP0 status:
   no-reply address, so the work email isn't published. Never push `main` to `v2`. Run `scan.py` before every push.
 - **Alpha 2 timing (Ben 12-21):** not soon. Finish the rebuild first, then test the new version during the library studio
   course (D1: March or September 2027). B1 stays open until that course is scheduled.
-- (e) **Superseded by the entry above.** `design-helper-v2` (decision D3) is created when WP2 has content worth publishing. The old
+- **WP6 Project page: planned 12-21, awaiting Ben's review** (`_foldback-2026-12/WP6-Project-Page.md/.html`). Ben: Current
+  Design was meant as one quick-view tab inside a full project UI (designs, decisions, open questions, drivers), not the
+  whole page. Decided: read-only with copy-ask buttons (chat stays the only writer); tabs Quick view, Phases, Decisions,
+  Open questions, Drivers + brief; plan before build. Pulls DWP1 forward. Generator `tools/project.py` (stdlib), parsers
+  for both v1 tables and v2 headings. Open for Ben: RAIC400 gate dates, thumbnails, board shortcuts. Est. 2-3 sessions.
+- (e) **Superseded by the "WP0e published 12-21" entry above.** `design-helper-v2` (decision D3) is created when WP2 has content worth publishing. The old
   `design-helper` is then archived or made private.
 
 ## What's solid

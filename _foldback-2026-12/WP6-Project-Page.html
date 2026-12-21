@@ -1,0 +1,94 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>WP6 Project page: plan for review (2026-12-21)</title><style>
+:root{--bg:#f6f3ec;--fg:#22251f;--mute:#6b6f63;--line:#d9d4c7;--card:#fffdf8;
+--yes:#d8ead0;--yesf:#2f5d23;--mid:#f3e6c2;--midf:#7a5a12;--no:#f2d4cc;--nof:#8a2e1c;--grp:#ebe6da}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1d19;--fg:#e8e6df;--mute:#a3a69b;--line:#3a3d35;--card:#23261f;
+--yes:#2c4425;--yesf:#bfe3b0;--mid:#4a3f1f;--midf:#f0d590;--no:#4d2a22;--nof:#f3b7a8;--grp:#2c2f28}}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 "Segoe UI",system-ui,sans-serif;margin:0}
+main{max-width:1100px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:19px;margin:34px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+h3{font-size:16px;margin:22px 0 8px}p,li{max-width:80ch}code{background:var(--grp);padding:1px 5px;border-radius:4px;font-size:13px}
+a{color:inherit}.tw{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;background:var(--card);font-size:14px;min-width:100%}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--grp);font-weight:600}
+td.yes,td.mid,td.no,th.yes{text-align:center;font-weight:700;width:90px}
+td.yes{background:var(--yes);color:var(--yesf)}td.mid{background:var(--mid);color:var(--midf)}td.no{background:var(--no);color:var(--nof)}
+tr.grp td{background:var(--grp)}
+</style></head><body><main><h1>WP6 Project page: plan for review (2026-12-21)</h1>
+<p>Status: <strong>draft for Ben's review. Nothing built.</strong></p>
+<h2>1. Why, and what changed</h2>
+<p>Ben, 12-21: Current Design was meant to be <strong>one tab inside a larger project page</strong>, not the whole page. The goal is a project UI that tracks designs, decisions, open questions and drivers. This brings deferred package DWP1 (the Record page) forward by Ben's decision, and adds it as WP6 after WP5.</p>
+<p>Decisions already made (12-21):</p>
+<div class='tw'><table><thead><tr><th>#</th><th>Decision</th><th>Answer</th></tr></thead><tbody><tr><td>W1</td><td>Editing</td><td><strong>Read-only.</strong> Chat stays the only writer. Each item has a "copy ask" button that puts a ready prompt on the clipboard (e.g. <code>Resolve OQ-14: …</code>).</td></tr><tr><td>W2</td><td>First-build tabs</td><td>Quick view, Phases, Decisions, Open questions, Drivers + brief</td></tr><tr><td>W3</td><td>Process</td><td>Plan first, build after approval</td></tr></tbody></table></div>
+<h2>2. What v1 got wrong, and the v2 answer</h2>
+<p>From <code>archive/README.md</code> (post-mortem) and Ben's verdict: "never felt friendly enough or easy to use - mostly just became a record of information."</p>
+<div class='tw'><table><thead><tr><th>v1 failure</th><th>v2 rule</th></tr></thead><tbody><tr><td>Folder picker every session; needed Node</td><td><code>tools/project.py</code> (stdlib Python, like <code>current.py</code>) writes one static <code>Project.html</code>. Double-click, works offline.</td></tr><tr><td>A second writer competing with chat</td><td>Read-only. Copy-ask buttons hand the action back to chat.</td></tr><tr><td><code>state.json</code> froze on 10-18</td><td>No status file. Everything is derived from the files on each build. Header shows build time and warns if any source file is newer.</td></tr><tr><td>Could not see the ~100 HTML study pages</td><td>The Phases tab is built from the study folders and links every study page.</td></tr><tr><td>Spine tables of 50-100 KB unreadable in a panel</td><td>Search, filters, newest first, resolved items folded. Full text one click away, never dumped.</td></tr><tr><td>Polished on a pilot, frozen before use</td><td>Built and tested on RAIC400's real files from the first session; changes follow Ben's use.</td></tr></tbody></table></div>
+<h2>3. Data sources (RAIC400, measured 12-21)</h2>
+<div class='tw'><table><thead><tr><th>Source</th><th>RAIC400 today</th><th>v2 format</th><th>Parser must handle</th></tr></thead><tbody><tr><td><code>0_Spine/02_Decision-Log.md</code></td><td>110 table rows, 104 KB</td><td><code>### D-n · date · title</code> headings</td><td><strong>Both</strong> (v1 table and v2 headings)</td></tr><tr><td><code>0_Spine/03_Open-Questions.md</code></td><td>99 table rows, 51 KB, mostly resolved (<code>~~strike~~ RESOLVED</code>)</td><td><code>### OQ-n · raised date · question</code> + <code>status:</code> / <code>next:</code></td><td>Both; resolved = struck-through or <code>status: resolved</code></td></tr><tr><td><code>0_Spine/01_Design-Drivers.md</code></td><td>Driver table</td><td>Same file</td><td>Table rows → cards</td></tr><tr><td><code>0_Spine/00_Brief.md</code></td><td>47 KB</td><td>Frame block at top + version header</td><td>Frame block and <code>brief: v0.x</code> line only</td></tr><tr><td>Study folders (<code>1_</code> … <code>7_</code>)</td><td>~136 HTML pages, 15 <code>NOTES.md</code> (no front matter yet)</td><td><code>NOTES.md</code> front matter: phase, date, status</td><td>Front matter if present, else folder-name date (<code>Name-YYYY-MM-DD</code>), else newest file date</td></tr><tr><td>Current Design</td><td><code>current.yaml</code>, 4 slots, 21 versions</td><td>Same</td><td>Reuse <code>current.py</code>'s page as the Quick view tab</td></tr></tbody></table></div>
+<p>Phase of a study: front matter <code>phase:</code> if present, else the folder default below.</p>
+<div class='tw'><table><thead><tr><th>Folder</th><th>Default phase (v2 step)</th></tr></thead><tbody><tr><td><code>0_Spine</code>, <code>_drafts</code></td><td>Frame / Brief</td></tr><tr><td><code>1_Precedents</code></td><td>By precedent window (PW1-PW6) if tagged, else "Precedents" group shown in every phase it is linked from</td></tr><tr><td><code>2_Site</code></td><td>Context</td></tr><tr><td><code>3_Massing</code></td><td>Concept until G2, Schematic after (by study date vs G2 date)</td></tr><tr><td><code>4_Space-Planning</code></td><td>Schematic</td></tr><tr><td><code>5_Materiality</code></td><td>Resolution</td></tr><tr><td><code>6_Video</code>, <code>7_Presentation</code></td><td>Story</td></tr></tbody></table></div>
+<h2>4. The page</h2>
+<p>One file, <code>Project.html</code>, at the project root. Tabs across the top; the URL hash keeps the open tab (<code>#decisions</code>).</p>
+<ol>
+<li><strong>Quick view.</strong> The Current Design page as it is now (slots, arrows, stale marks). No change to <code>current.py</code>'s output;
+</li></ol>
+<p>   <code>project.py</code> embeds it.</p>
+<ol>
+<li><strong>Phases.</strong> A rail: Frame → Brief → Context → Concept → Schematic → Resolution → Story → Close-out. Per phase:
+<ul>
+<li>gate chip (G1-G5): date passed, or "not yet";
+</li>
+<li>study cards, newest first: title, date, status, thumbnail, link to the study page, the NOTES question line;
+</li>
+<li>the decisions and open questions raised in that phase (counts, click through to the filtered tab).
+</li></ul>
+</li>
+<li><strong>Decisions.</strong> Newest first; search box; filter by phase and date range; each entry shows decision, rationale,
+</li></ol>
+<p>   rejected alternatives (folded). Copy-ask: "Revisit D-n because …".</p>
+<ol>
+<li><strong>Open questions.</strong> Open on top with "blocks" and "next"; resolved folded with the resolution date. Copy-ask:
+</li></ol>
+<p>   "Resolve OQ-n: …".</p>
+<ol>
+<li><strong>Drivers + brief.</strong> Driver cards (name, test, origin); brief version and Frame block; link to the full brief.
+</li></ol>
+<p>Style: the Current Design page's look, so the tabs feel like one tool. System fonts, no CDN.</p>
+<h2>5. When it rebuilds</h2>
+<ul>
+<li><code>current.py</code> already regenerates Current Design on every promote; it will also call <code>project.py</code>.
+</li>
+<li>The session-end step in <code>study-conventions.md</code> gets one line: rebuild the Project page.
+</li>
+<li>Ben can run <code>python tools/project.py &lt;project&gt;</code> any time. A build takes seconds.
+</li></ul>
+<h2>6. Tests (<code>tools/tests/test_project.py</code>, Playwright, network blocked)</h2>
+<ol>
+<li>Opens from <code>file://</code> offline with zero console errors.
+</li>
+<li>Counts match the files: decisions = entries parsed (RAIC400: 110), open questions open/resolved = rows parsed (99 total).
+</li>
+<li>Every study link resolves to an existing file.
+</li>
+<li>A v2-format log and OQ file (fixture) parse the same as the v1 tables.
+</li>
+<li>The stale warning appears when a source file is touched after the build.
+</li>
+<li>Real use: Ben opens RAIC400's page and finds (a) the newest massing study, (b) why a decision was made, (c) what is
+</li></ol>
+<p>   still open, each in under 30 seconds.</p>
+<h2>7. Open items for Ben</h2>
+<ul>
+<li><strong>Gate dates for RAIC400.</strong> It has no gate pages. Proposal: take the WP5 replay mapping (G1 10-15, G2 10-21, G3 11-02,
+</li></ul>
+<p>  G4 12-08, G5 12-14) into a small <code>gates:</code> block in <code>current.yaml</code>. New projects get gate dates from their gate pages.</p>
+<ul>
+<li><strong>Thumbnails.</strong> Proposal: first image in the study folder; if none, a cached screenshot of the study page (<code>shoot.py</code>,
+</li></ul>
+<p>  one-off per study, saved to <code>_project/thumbs/</code>).</p>
+<ul>
+<li><strong>Board shortcuts</strong> (<code>.url</code> files at the project root: Client Discovery Board, Precedent Study Board, Site Search
+</li></ul>
+<p>  Scorecard). Proposal: a "Boards" strip in the header linking them. They are private artifact links, so the page stays   in the private project folder, never the public repo.</p>
+<h2>8. Effort and order</h2>
+<p>About 2-3 sessions: (1) parsers + Decisions + Open questions + Drivers on RAIC400, tests 1-4; (2) Phases tab, thumbnails, copy-ask, rebuild hook, tests 5-6; (3) fixes from Ben's use. Fold-Back-Plan K gets a WP6 row and DWP1 is marked "pulled forward 12-21 (Ben)" once this plan is approved.</p></main></body></html>
