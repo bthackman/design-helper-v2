@@ -3,7 +3,7 @@ name: design-process
 description: Guides an architect through a whole design project, from framing the brief and client through site, concept/parti, schematic design, resolution and the final presentation, with gates that warn (never block), precedent research windows in every phase, and a read-only Current Design page showing the latest drawings. Keeps a per-project spine (brief, drivers, decision log, open questions, client profile) plus a HANDOFF so thinking carries between sessions. Use whenever the user starts or resumes an architecture project, mentions any design step (client, brief, site, precedents, concept, parti, massing, test fit, space planning, structure, materiality, lighting, elevations, storyboard, deck, presentation, review), wants to log a decision, promote a drawing, prepare for or ingest a review, or opens a folder containing `0_Spine/`, even if they don't name the skill.
 ---
 
-> Skill version: v2.1 (2026-12-21). At session start, compare this line with the `Skill version:` line in the tool's `_skill-source/SKILL.md` if that folder is reachable. If they differ, tell the user the installed skill is stale before doing anything else.
+> Skill version: v2.2 (2026-12-21). At session start, compare this line with the `Skill version:` line in the tool's `_skill-source/SKILL.md` if that folder is reachable. If they differ, tell the user the installed skill is stale before doing anything else.
 
 # Design process (v2)
 

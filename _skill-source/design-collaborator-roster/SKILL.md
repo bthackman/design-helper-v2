@@ -3,7 +3,7 @@ name: design-collaborator-roster
 description: Runs a design review roster for any architecture or design scheme. A Design Collaborator turns critique into moves; a Client, a Critic that reads the spine first, the Archive (the designer's own record), a Presentation Coach and specialist lenses on request. Use whenever the user wants a design critiqued, reviewed, pressure-tested or pushed further; says "run the roster/panel/critic"; is preparing for a crit, jury or final review; pastes review notes or comments (run intake automatically); or says the deck is locked or a run-through is coming (run the Coach). Works in any phase, with or without a design-process spine.
 ---
 
-> Skill version: v2.1 (2026-12-21).
+> Skill version: v2.2 (2026-12-21).
 
 # Design collaborator roster
 
