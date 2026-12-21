@@ -122,8 +122,9 @@ A **study** is a dated folder with a 4-field `NOTES.md` header: phase, date, sta
 | Script | Use |
 |---|---|
 | `md2html.py <file.md>` | Render any spine file, draft or HANDOFF to HTML |
-| `current.py` | promote / retire / regenerate the Current Design page |
-| `shoot.py <page.html> <outdir> [--names ..] [--scale 2]` | Page → PNG per slide (`section.slide`; `--selector` for others) |
+| `current.py` | promote / retire / regenerate Current Design (+ Project page) |
+| `project.py` | Read-only Project page: quick view, phases, decisions, OQs, drivers; `--check` |
+| `shoot.py <page.html> <outdir> [--names ..] [--scale 2]` | Page → PNG per `section.slide` (or `--selector`) |
 | `bluebeam/layered.py <deck.html> <out.pdf>` | Deck → editable Bluebeam 11×17 PDF (`text_boxes.py` for picture + text only); fonts from `config.local.json` `fontsDir` |
 | `scan.py` | Privacy scan before any public commit |
 

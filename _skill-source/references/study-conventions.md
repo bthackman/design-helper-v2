@@ -32,7 +32,7 @@ promotes: {parti: parti-v2.png}   # optional; pre-fills the session-end prompt
 ## Session end (two steps only)
 
 1. Write the HANDOFF entry (with stream tags).
-2. List the drawings made or changed this session and ask: **"Promote anything to Current Design?"** Pre-fill from any study `promotes:` line. Promote nothing without a yes.
+2. List the drawings made or changed this session and ask: **"Promote anything to Current Design?"** Pre-fill from any study `promotes:` line. Promote nothing without a yes. A promote also rebuilds the Project page; if nothing was promoted, run `python tools/project.py --no-open` so the page shows today's decisions and studies (`--check` says whether it is out of date).
 
 ## Decision log (`0_Spine/02_Decision-Log.md`)
 

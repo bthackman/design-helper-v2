@@ -2,7 +2,11 @@
 """Project page: one read-only page per project, built from the project's own files (WP6).
 
     python project.py [--project <root>] [--no-open]     # build Project.html and open it
-    python project.py --check [--project <root>]          # print what was parsed, build nothing
+    python project.py --thumbs                            # also screenshot study pages with no image (cached)
+    python project.py --check [--project <root>]          # parsed counts + is the page out of date? (exit 1)
+
+current.py rebuilds this page after every promote / retire / stale / regen (no browser, cached thumbnails).
+Thumbnails: <project>/_project/thumbs/ (Pillow if installed; otherwise images are linked as they are).
 
 Tabs: Quick view (Current-Design.html), Phases (studies by step, gate chips), Decisions, Open questions,
 Drivers + brief. Chat stays the only writer: the page never edits a file. "Copy ask" buttons put a ready
@@ -421,6 +425,174 @@ def find_studies(root: Path, gates: dict) -> list[dict]:
     return studies
 
 
+# --------------------------------------------------------------------------- thumbnails (W5)
+
+THUMB_DIR = "_project/thumbs"
+IMAGE_EXT = (".png", ".jpg", ".jpeg", ".webp", ".gif")
+THUMB_W = 480
+
+
+def _slug(text: str) -> str:
+    return re.sub(r"[^A-Za-z0-9]+", "-", text).strip("-")[:90] or "study"
+
+
+def study_image(root: Path, study: dict) -> Path | None:
+    """Newest image in the study folder; else in its sub-folders (not `_*`, `.*` or `web`). Studies that are a
+    single page at a phase folder's top level have no folder of their own, so no image."""
+    folder = root / study["folder"]
+    if "/" not in study["folder"]:
+        return None
+    direct = [p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_EXT]
+    if not direct:
+        for sub, dirs, files in os.walk(folder):
+            dirs[:] = [d for d in dirs if not _skip(d)]
+            direct += [Path(sub) / f for f in files if f.lower().endswith(IMAGE_EXT)]
+    return max(direct, key=lambda p: p.stat().st_mtime) if direct else None
+
+
+class Thumbs:
+    """Cached 480 px JPEG thumbnails in <project>/_project/thumbs/, keyed by source file and its mtime.
+    Without Pillow, a study image is linked as is (lazy-loaded). Page screenshots (for studies with no image)
+    are made only with --thumbs, since they need a headless browser; once made they are reused."""
+
+    def __init__(self, root: Path, shots: bool = False):
+        self.root, self.dir, self.shots = root, root / THUMB_DIR, shots
+        self.index_path = self.dir / "index.json"
+        try:
+            self.index = json.loads(self.index_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            self.index = {}
+        try:
+            from PIL import Image  # noqa: F401
+            self.pil = True
+        except ImportError:
+            self.pil = False
+        self.browser = self._pw = None
+        self.made = 0
+
+    def _save(self, img_path: Path, name: str) -> str:
+        from PIL import Image
+        self.dir.mkdir(parents=True, exist_ok=True)
+        out = self.dir / f"{name}.jpg"
+        with Image.open(img_path) as im:
+            im.thumbnail((THUMB_W, THUMB_W * 2))
+            if im.mode not in ("RGB", "L"):
+                bg = Image.new("RGB", im.size, (255, 255, 255))
+                bg.paste(im, mask=im.convert("RGBA").split()[-1])
+                im = bg
+            im.convert("RGB").save(out, "JPEG", quality=80, optimize=True)
+        self.made += 1
+        return out.relative_to(self.root).as_posix()
+
+    def _shot(self, page: Path, name: str) -> str | None:
+        if self.browser is None:
+            try:
+                from playwright.sync_api import sync_playwright
+                self._pw = sync_playwright().start()
+                self.browser = self._pw.chromium.launch()
+            except Exception as e:  # noqa: BLE001
+                print(f"  thumbnails: no headless browser ({e.__class__.__name__}); page shots skipped")
+                self.shots = False
+                return None
+        self.dir.mkdir(parents=True, exist_ok=True)
+        raw = self.dir / f"{name}.shot.png"
+        ctx = self.browser.new_context(viewport={"width": 1280, "height": 800})
+        try:
+            pg = ctx.new_page()
+            pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith("file:") else r.abort())
+            pg.goto(page.as_uri(), timeout=15000)
+            pg.wait_for_timeout(800)
+            pg.screenshot(path=str(raw))
+        except Exception as e:  # noqa: BLE001
+            print(f"  thumbnails: could not shoot {page.name} ({e.__class__.__name__})")
+            return None
+        finally:
+            ctx.close()
+        try:
+            return self._save(raw, name)
+        finally:
+            raw.unlink(missing_ok=True)
+
+    def get(self, study: dict) -> str:
+        key = study["folder"] if "/" in study["folder"] else study["pages"][0]["href"]
+        name = _slug(key)
+        img = study_image(self.root, study)
+        if img is not None:
+            if not self.pil:
+                return img.relative_to(self.root).as_posix()
+            src, mtime = img.relative_to(self.root).as_posix(), img.stat().st_mtime
+        else:
+            page = self.root / study["pages"][0]["href"]
+            src, mtime = page.relative_to(self.root).as_posix(), page.stat().st_mtime
+        hit = self.index.get(key)
+        if hit and hit["src"] == src and hit["mtime"] == mtime and (self.root / hit["file"]).exists():
+            return hit["file"]
+        if img is None and not (self.shots and self.pil):
+            # keep an older page shot rather than nothing; it is refreshed on the next --thumbs run
+            return hit["file"] if hit and (self.root / hit["file"]).exists() else ""
+        try:
+            out = self._save(img, name) if img is not None else self._shot(self.root / src, name)
+        except Exception as e:  # noqa: BLE001  (a broken image must not stop the build)
+            print(f"  thumbnails: skipped {src} ({e.__class__.__name__})")
+            out = None
+        if not out:
+            return ""
+        self.index[key] = {"src": src, "mtime": mtime, "file": out}
+        return out
+
+    def close(self):
+        if self.made:
+            self.dir.mkdir(parents=True, exist_ok=True)
+            self.index_path.write_text(json.dumps(self.index, indent=1, ensure_ascii=False), encoding="utf-8")
+        if self.browser:
+            self.browser.close()
+            self._pw.stop()
+
+
+def add_thumbs(root: Path, studies: list[dict], shots: bool = False) -> int:
+    t = Thumbs(root, shots)
+    try:
+        for s in studies:
+            s["thumb"] = t.get(s)
+    finally:
+        t.close()
+    return t.made
+
+
+# --------------------------------------------------------------------------- stale check (test 5)
+
+def sources(root: Path, data: dict) -> list[Path]:
+    """Every file the page is built from."""
+    out = sorted((root / SPINE).glob("*.md"))
+    for name in ("current.yaml", "Current-Design.html"):
+        if (root / name).exists():
+            out.append(root / name)
+    for s in data["studies"]:
+        out += [root / p["href"] for p in s["pages"]]
+        notes = root / s["folder"] / "NOTES.md"
+        if "/" in s["folder"] and notes.exists():
+            out.append(notes)
+    return out
+
+
+def stale(root: Path, data: dict) -> list[Path]:
+    """Source files changed after the page was built (empty list = up to date). A missing page is stale."""
+    page = root / PAGE_NAME
+    if not page.exists():
+        return [page]
+    built = page.stat().st_mtime
+    return [p for p in sources(root, data) if p.exists() and p.stat().st_mtime > built + 1]
+
+
+def rebuild(root: Path) -> Path | None:
+    """Quiet rebuild for other tools (current.py calls this after every write). No browser, no shots."""
+    if not (root / SPINE).is_dir():
+        return None
+    data = collect(root)
+    add_thumbs(root, data["studies"])
+    return render(root, data)
+
+
 # --------------------------------------------------------------------------- boards
 
 def find_boards(root: Path) -> list[dict]:
@@ -493,7 +665,10 @@ def summary(data: dict) -> str:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--project", default=".", help="project root (default: current folder)")
-    ap.add_argument("--check", action="store_true", help="print what was parsed; write nothing")
+    ap.add_argument("--check", action="store_true",
+                    help="print what was parsed and whether the page is out of date (exit 1 if stale); write nothing")
+    ap.add_argument("--thumbs", action="store_true",
+                    help="also screenshot study pages that have no image (headless browser; cached)")
     ap.add_argument("--no-open", action="store_true", help="build without opening the browser")
     a = ap.parse_args(argv)
     try:
@@ -507,7 +682,18 @@ def main(argv=None) -> int:
     data = collect(root)
     print(summary(data))
     if a.check:
-        return 0
+        old = stale(root, data)
+        if not old:
+            print(f"  page: up to date ({PAGE_NAME})")
+            return 0
+        print(f"  page: OUT OF DATE, {len(old)} file(s) changed since the build; run project.py to rebuild")
+        for p in old[:8]:
+            print(f"    {p.relative_to(root).as_posix() if p.is_relative_to(root) else p}")
+        return 1
+    made = add_thumbs(root, data["studies"], shots=a.thumbs)
+    have = sum(1 for s in data["studies"] if s.get("thumb"))
+    print(f"  thumbnails: {have} of {len(data['studies'])} studies ({made} made this run)"
+          + ("" if a.thumbs else "; --thumbs shoots the pages that have no image"))
     page = render(root, data)
     print(f"  wrote {page}")
     if not a.no_open:

@@ -524,6 +524,13 @@ def main(argv=None) -> int:
     dump(data, ypath)
     page = render(root, data)
     print(page.as_uri())
+    try:  # WP6: keep the Project page (Quick view tab = this page) in step; never fail a promote over it
+        import project
+        proj = project.rebuild(root)
+        if proj:
+            print(proj.as_uri())
+    except Exception as e:  # noqa: BLE001
+        print(f"note: Project page not rebuilt ({e.__class__.__name__}: {e}); run tools/project.py", file=sys.stderr)
     return 0
 
 

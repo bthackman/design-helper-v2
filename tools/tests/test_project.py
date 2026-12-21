@@ -21,18 +21,10 @@ import project  # noqa: E402
 RAIC400 = REPO / "Projects" / "RAIC400-Youth-Science-Centre"
 CHECK_REAL = os.environ.get("RAIC400_CHECK") == "1" and RAIC400.exists()
 
-try:
-    from playwright.sync_api import sync_playwright
-    _pw = sync_playwright().start()
-    _browser = _pw.chromium.launch()
-except Exception as e:  # noqa: BLE001
-    _browser, _pw_err = None, e
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _pwshared  # noqa: E402  one browser per process, shared with test_current
 
-
-def tearDownModule():
-    if _browser:
-        _browser.close()
-        _pw.stop()
+_browser, _pw_err = _pwshared.browser, _pwshared.error
 
 
 FRAME = """# Brief — Fixture
@@ -266,6 +258,90 @@ class T3_StudyLinksResolve(unittest.TestCase):
     @unittest.skipUnless(CHECK_REAL, "set RAIC400_CHECK=1 to run on the real RAIC400 project")
     def test_raic400(self):
         self.check(RAIC400)
+
+
+def png(path: Path, rgb=(90, 140, 200), w=60, h=40) -> Path:
+    import struct
+    import zlib
+    raw = b"".join(b"\x00" + bytes(rgb) * w for _ in range(h))
+
+    def chunk(t, d):
+        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+                     + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+    return path
+
+
+def bump(path: Path, seconds: float = 5):
+    t = path.stat().st_mtime + seconds
+    os.utime(path, (t, t))
+
+
+class T5_StaleWarning(unittest.TestCase):
+    def test_check_says_out_of_date_after_a_source_changes(self):
+        f = Fixture("v2")
+        self.addCleanup(f.close)
+        self.assertEqual(project.main(["--project", str(f.root), "--check"]), 1)  # no page yet
+        self.assertEqual(project.main(["--project", str(f.root), "--no-open"]), 0)
+        self.assertEqual(project.main(["--project", str(f.root), "--check"]), 0)
+        log = f.root / "0_Spine" / "02_Decision-Log.md"
+        bump(log)
+        data = project.collect(f.root)
+        self.assertEqual([p.name for p in project.stale(f.root, data)], ["02_Decision-Log.md"])
+        self.assertEqual(project.main(["--project", str(f.root), "--check"]), 1)
+        project.main(["--project", str(f.root), "--no-open"])
+        bump(f.root / project.PAGE_NAME, 10)
+        self.assertEqual(project.main(["--project", str(f.root), "--check"]), 0)
+        bump(f.root / "5_Materiality" / "Palette-2026-11-29" / "board.html", 30)  # a study page counts too
+        self.assertEqual(project.main(["--project", str(f.root), "--check"]), 1)
+
+
+class PromoteRebuildsProjectPage(unittest.TestCase):
+    def test_current_promote_rebuilds_project_page(self):
+        import current
+        f = Fixture("v1")
+        self.addCleanup(f.close)
+        page = f.root / project.PAGE_NAME
+        self.assertFalse(page.exists())
+        img = png(f.root / "plan.png")
+        current.main(["--project", str(f.root), "promote", str(img), "--slot", "plan-L1", "--why", "test"])
+        self.assertTrue(page.exists())
+        self.assertIn("Current-Design.html", page.read_text(encoding="utf-8"))  # Quick view points at it
+
+    def test_promote_without_spine_still_works(self):
+        import current
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            img = png(root / "plan.png")
+            self.assertEqual(current.main(["--project", str(root), "promote", str(img), "--slot", "plan-L1"]), 0)
+            self.assertFalse((root / project.PAGE_NAME).exists())
+
+
+class Thumbnails(unittest.TestCase):
+    def test_study_image_becomes_a_cached_thumbnail(self):
+        f = Fixture("v1")
+        self.addCleanup(f.close)
+        pal = f.root / "5_Materiality" / "Palette-2026-11-29"
+        png(pal / "a-older.png", (200, 30, 30))
+        bump(png(pal / "b-newer.png", (30, 200, 30)), 5)
+        png(pal / "_scripts" / "ignored.png")
+        data = project.collect(f.root)
+        made = project.add_thumbs(f.root, data["studies"])
+        s = next(x for x in data["studies"] if "Palette" in x["folder"])
+        try:
+            import PIL  # noqa: F401
+        except ImportError:
+            self.assertEqual(s["thumb"], "5_Materiality/Palette-2026-11-29/b-newer.png")  # linked as is
+            return
+        self.assertTrue(s["thumb"].startswith(project.THUMB_DIR))
+        self.assertTrue((f.root / s["thumb"]).exists())
+        idx = (f.root / project.THUMB_DIR / "index.json").read_text(encoding="utf-8")
+        self.assertIn("b-newer.png", idx)  # newest image wins
+        self.assertEqual(made, 1)
+        self.assertEqual(project.add_thumbs(f.root, project.collect(f.root)["studies"]), 0)  # cached
+        hinge = next(x for x in data["studies"] if "Hinge" in x["folder"])
+        self.assertEqual(hinge["thumb"], "")  # no image and no --thumbs: no shot taken
+        self.assertFalse(any(x["folder"].startswith("_project") for x in project.collect(f.root)["studies"]))
 
 
 class T1_OpensOfflineWithoutErrors(unittest.TestCase):

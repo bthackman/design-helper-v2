@@ -21,18 +21,10 @@ REPO = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 import current  # noqa: E402
 
-try:
-    from playwright.sync_api import sync_playwright
-    _pw = sync_playwright().start()
-    _browser = _pw.chromium.launch()
-except Exception as e:  # noqa: BLE001
-    _browser, _pw_err = None, e
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _pwshared  # noqa: E402  one browser per process, shared with test_project
 
-
-def tearDownModule():
-    if _browser:
-        _browser.close()
-        _pw.stop()
+_browser, _pw_err = _pwshared.browser, _pwshared.error
 
 
 def png(path: Path, rgb, w=40, h=30):

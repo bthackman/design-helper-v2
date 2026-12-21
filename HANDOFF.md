@@ -87,9 +87,17 @@ WP0 status:
   - Tests `tools/tests/test_project.py`: 8/8 (`RAIC400_CHECK=1` adds the real-project cases). test_current 8/8 when
     run alone; running both modules in one process skips the second's browser tests (each starts Playwright).
   - RAIC400's OQ file is stale (e.g. OQ 3 site choice still "in progress"); the page shows the file as is.
-  - **Build 2 next:** thumbnails (W5), rebuild hook in `current.py` + session-end line in `study-conventions.md`,
-    stale warning (test 5; client-side can't read file times, so `project.py --check` or rebuild-on-write), Ben's
-    30-second use test (test 6), router tool-table row for `project.py`, shared Playwright helper for the tests.
+  - **Build 2 DONE 12-21 (local).** Thumbnails: newest image in the study folder (else its non-`_` sub-folders) →
+    480 px JPEG in `<project>/_project/thumbs/` (Pillow; cached by source + mtime; without Pillow the image is linked
+    as is). `--thumbs` screenshots pages with no image (Playwright, file:// only, cached). RAIC400: 54/54 thumbs,
+    1.5 MB, first run 37 s, cached rebuild < 1 s. `current.py` rebuilds the Project page after every write (guarded;
+    no spine = skipped). `project.py --check` = stale check (exit 1 if any spine file, study page, NOTES,
+    current.yaml or Current-Design.html is newer than the page). Session-end line in `study-conventions.md`; router
+    tool rows for current/project.py (router 11,993 bytes). Tests share one browser (`tests/_pwshared.py`): both
+    suites in one run, 20/20, none skipped. Projects repo ignores `**/_project/`.
+  - **Skill source has unreleased changes** (router rows, study-conventions line). Bump to v2.2 and repack at WP6
+    close (build 3), then Ben re-uploads once.
+  - **Next (build 3):** Ben's 30-second use test (test 6) and fixes from his use.
   - Plan background (`_foldback-2026-12/WP6-Project-Page.md/.html`): Ben said Current
   Design was meant as one quick-view tab inside a full project UI (designs, decisions, open questions, drivers), not the
   whole page. Decided: read-only with copy-ask buttons (chat stays the only writer); tabs Quick view, Phases, Decisions,

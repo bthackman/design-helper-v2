@@ -58,6 +58,10 @@ del{color:var(--mute)}
 .phead h2{margin:0;font-size:18px}
 .phead a{font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.study{padding-top:0;overflow:hidden}
+.study .thumb{display:flex;align-items:center;justify-content:center;height:170px;margin:0 -14px 8px;background:#fbfaf7;
+ border-bottom:1px solid var(--line);text-decoration:none;color:var(--mute);font-size:12px}
+.study .thumb img{width:100%;height:100%;object-fit:contain;display:block}
 .study h3{font-size:15px;margin:2px 0 4px}
 .study .pages{display:flex;flex-direction:column;gap:2px;margin-top:6px;font-size:13px}
 .study .q{font-size:13px;margin-top:2px}
@@ -219,7 +223,12 @@ dl.frame dd{margin:0}
   if(!studies.length){m.appendChild(el('p','empty','No study pages in this step.'));return;}
   var grid=el('div','grid');
   studies.forEach(function(x){
-   var cd=el('div','card study');var top=el('div','top');top.appendChild(el('span','date',x.date));
+   var cd=el('div','card study');
+   var th=el('a','thumb');th.href=x.pages[0].href;th.target='_blank';th.title='Open '+x.pages[0].name;
+   if(x.thumb){var im=el('img');im.loading='lazy';im.alt=x.title;im.src=x.thumb;th.appendChild(im);}
+   else th.appendChild(el('span',null,'no preview'));
+   cd.appendChild(th);
+   var top=el('div','top');top.appendChild(el('span','date',x.date));
    top.appendChild(el('span',null,x.phase_folder));if(x.status)top.appendChild(chip(x.status));
    cd.appendChild(top);cd.appendChild(el('h3',null,x.title));
    if(x.question)cd.appendChild(rich('div','q',x.question));
