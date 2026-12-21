@@ -1,6 +1,6 @@
 # WP6 Project page: plan for review (2026-12-21)
 
-Status: **draft for Ben's review. Nothing built.**
+Status: **approved by Ben 12-21 (section 7 items accepted as proposed). Nothing built yet.**
 
 ## 1. Why, and what changed
 
@@ -15,6 +15,9 @@ Decisions already made (12-21):
 | W1 | Editing | **Read-only.** Chat stays the only writer. Each item has a "copy ask" button that puts a ready prompt on the clipboard (e.g. `Resolve OQ-14: …`). |
 | W2 | First-build tabs | Quick view, Phases, Decisions, Open questions, Drivers + brief |
 | W3 | Process | Plan first, build after approval |
+| W4 | RAIC400 gate dates | Replay mapping in a `gates:` block in `current.yaml` (G1 10-15, G2 10-21, G3 11-02, G4 12-08, G5 12-14) |
+| W5 | Thumbnails | First image in the study folder, else a cached one-off `shoot.py` screenshot in `_project/thumbs/` |
+| W6 | Board shortcuts | "Boards" strip in the header linking the project's `.url` boards; page stays in the private project folder |
 
 ## 2. What v1 got wrong, and the v2 answer
 
@@ -87,7 +90,7 @@ Style: the Current Design page's look, so the tabs feel like one tool. System fo
 6. Real use: Ben opens RAIC400's page and finds (a) the newest massing study, (b) why a decision was made, (c) what is
    still open, each in under 30 seconds.
 
-## 7. Open items for Ben
+## 7. Open items for Ben (all accepted as proposed 12-21: W4-W6)
 
 - **Gate dates for RAIC400.** It has no gate pages. Proposal: take the WP5 replay mapping (G1 10-15, G2 10-21, G3 11-02,
   G4 12-08, G5 12-14) into a small `gates:` block in `current.yaml`. New projects get gate dates from their gate pages.

@@ -74,7 +74,8 @@ WP0 status:
   no-reply address, so the work email isn't published. Never push `main` to `v2`. Run `scan.py` before every push.
 - **Alpha 2 timing (Ben 12-21):** not soon. Finish the rebuild first, then test the new version during the library studio
   course (D1: March or September 2027). B1 stays open until that course is scheduled.
-- **WP6 Project page: planned 12-21, awaiting Ben's review** (`_foldback-2026-12/WP6-Project-Page.md/.html`). Ben: Current
+- **WP6 Project page: plan APPROVED 12-21 (W1-W6, incl. gate dates, thumbnails, Boards strip); next session builds it
+  (session 1: parsers + Decisions + Open questions + Drivers on RAIC400, tests 1-4).** (`_foldback-2026-12/WP6-Project-Page.md/.html`). Ben: Current
   Design was meant as one quick-view tab inside a full project UI (designs, decisions, open questions, drivers), not the
   whole page. Decided: read-only with copy-ask buttons (chat stays the only writer); tabs Quick view, Phases, Decisions,
   Open questions, Drivers + brief; plan before build. Pulls DWP1 forward. Generator `tools/project.py` (stdlib), parsers

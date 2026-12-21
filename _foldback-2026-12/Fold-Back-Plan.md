@@ -774,6 +774,7 @@ Disposition codes: **ADOPT** (into the named change or package), **MERGE** (abso
 | WP3 Current Design | `tools/current.py` (promote, retire, regenerate), page template, `_inbox/`, `current.yaml`, `_current/` copies. Backfill RAIC400 once, approved once. | Five tests, listed below the table. | 2 |
 | WP4 Tools as they are | md2html, shoot, bluebeam copied into `tools/`, paths from arguments | Each one reproduces a RAIC400 output: a rendered draft, a study PNG, the 12-12 Bluebeam PDF | 1 |
 | WP5 Replay, then alpha 2 | Paper replay of the RAIC400 record through the new skill. Then start alpha 2, with a "skipped / not needed" section in its Tool-Learnings | R71-R78, R36 and R40-R43 each hit a step, gate check or Coach item, with the date it would have fired. The alpha-2 Tool-Learnings has the skipped list by G1. | 1 |
+| WP6 Project page (added 12-21, Ben) | Read-only `Project.html` from `tools/project.py`: Quick view (Current Design), Phases, Decisions, Open questions, Drivers + brief; copy-ask buttons. Plan: `WP6-Project-Page.md` | Tests 1-6 in that plan, incl. Ben finds newest study / a decision's why / what's open in under 30 s on RAIC400 | 2-3 |
 
 **WP3 tests:**
 1. The page opens from `file://` with no network and shows the final state (12-13, corrected from 12-12 on 12-18).
@@ -786,7 +787,7 @@ Disposition codes: **ADOPT** (into the named change or package), **MERGE** (abso
 
 | DWP | Content | Trigger (E.2) | Verification when built |
 |---|---|---|---|
-| DWP1 | Record page + derived status | Overview asked for twice, or a colleague | Shows newest studies, open OQs and recent decisions from the files, no hand edits |
+| DWP1 | Record page + derived status. **Pulled forward 12-21 by Ben as WP6** (K.1) | Overview asked for twice, or a colleague | Shows newest studies, open OQs and recent decisions from the files, no hand edits |
 | DWP2 | `dpt` package: page templating with local fonts, `doctor`, `skill build`, pytest sample project, CI, pre-commit scan | Second user, or 3 tools copied | Golden HTML; network-blocked font test; CI green on Windows |
 | DWP3 | Persona machinery (ledger, weights, scoring, cross-project ledger, context profiles) | 3 scored events, recurring reviewers, or a practice project | Rescore the RAIC400 midterm and final; the generic-baseline comparison runs |
 | DWP4 | Interchange schema v1, model-report contract, `dpt.revit` port, `dpt diff` | Revit/Dynamo round-trips in project 2 | Ported suites pass; mutants fail on the old CRLF and supersede bugs; one live round-trip |

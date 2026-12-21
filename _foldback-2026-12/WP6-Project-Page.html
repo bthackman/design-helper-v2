@@ -15,11 +15,11 @@ td.yes,td.mid,td.no,th.yes{text-align:center;font-weight:700;width:90px}
 td.yes{background:var(--yes);color:var(--yesf)}td.mid{background:var(--mid);color:var(--midf)}td.no{background:var(--no);color:var(--nof)}
 tr.grp td{background:var(--grp)}
 </style></head><body><main><h1>WP6 Project page: plan for review (2026-12-21)</h1>
-<p>Status: <strong>draft for Ben's review. Nothing built.</strong></p>
+<p>Status: <strong>approved by Ben 12-21 (section 7 items accepted as proposed). Nothing built yet.</strong></p>
 <h2>1. Why, and what changed</h2>
 <p>Ben, 12-21: Current Design was meant to be <strong>one tab inside a larger project page</strong>, not the whole page. The goal is a project UI that tracks designs, decisions, open questions and drivers. This brings deferred package DWP1 (the Record page) forward by Ben's decision, and adds it as WP6 after WP5.</p>
 <p>Decisions already made (12-21):</p>
-<div class='tw'><table><thead><tr><th>#</th><th>Decision</th><th>Answer</th></tr></thead><tbody><tr><td>W1</td><td>Editing</td><td><strong>Read-only.</strong> Chat stays the only writer. Each item has a "copy ask" button that puts a ready prompt on the clipboard (e.g. <code>Resolve OQ-14: …</code>).</td></tr><tr><td>W2</td><td>First-build tabs</td><td>Quick view, Phases, Decisions, Open questions, Drivers + brief</td></tr><tr><td>W3</td><td>Process</td><td>Plan first, build after approval</td></tr></tbody></table></div>
+<div class='tw'><table><thead><tr><th>#</th><th>Decision</th><th>Answer</th></tr></thead><tbody><tr><td>W1</td><td>Editing</td><td><strong>Read-only.</strong> Chat stays the only writer. Each item has a "copy ask" button that puts a ready prompt on the clipboard (e.g. <code>Resolve OQ-14: …</code>).</td></tr><tr><td>W2</td><td>First-build tabs</td><td>Quick view, Phases, Decisions, Open questions, Drivers + brief</td></tr><tr><td>W3</td><td>Process</td><td>Plan first, build after approval</td></tr><tr><td>W4</td><td>RAIC400 gate dates</td><td>Replay mapping in a <code>gates:</code> block in <code>current.yaml</code> (G1 10-15, G2 10-21, G3 11-02, G4 12-08, G5 12-14)</td></tr><tr><td>W5</td><td>Thumbnails</td><td>First image in the study folder, else a cached one-off <code>shoot.py</code> screenshot in <code>_project/thumbs/</code></td></tr><tr><td>W6</td><td>Board shortcuts</td><td>"Boards" strip in the header linking the project's <code>.url</code> boards; page stays in the private project folder</td></tr></tbody></table></div>
 <h2>2. What v1 got wrong, and the v2 answer</h2>
 <p>From <code>archive/README.md</code> (post-mortem) and Ben's verdict: "never felt friendly enough or easy to use - mostly just became a record of information."</p>
 <div class='tw'><table><thead><tr><th>v1 failure</th><th>v2 rule</th></tr></thead><tbody><tr><td>Folder picker every session; needed Node</td><td><code>tools/project.py</code> (stdlib Python, like <code>current.py</code>) writes one static <code>Project.html</code>. Double-click, works offline.</td></tr><tr><td>A second writer competing with chat</td><td>Read-only. Copy-ask buttons hand the action back to chat.</td></tr><tr><td><code>state.json</code> froze on 10-18</td><td>No status file. Everything is derived from the files on each build. Header shows build time and warns if any source file is newer.</td></tr><tr><td>Could not see the ~100 HTML study pages</td><td>The Phases tab is built from the study folders and links every study page.</td></tr><tr><td>Spine tables of 50-100 KB unreadable in a panel</td><td>Search, filters, newest first, resolved items folded. Full text one click away, never dumped.</td></tr><tr><td>Polished on a pilot, frozen before use</td><td>Built and tested on RAIC400's real files from the first session; changes follow Ben's use.</td></tr></tbody></table></div>
@@ -77,7 +77,7 @@ tr.grp td{background:var(--grp)}
 <li>Real use: Ben opens RAIC400's page and finds (a) the newest massing study, (b) why a decision was made, (c) what is
 </li></ol>
 <p>   still open, each in under 30 seconds.</p>
-<h2>7. Open items for Ben</h2>
+<h2>7. Open items for Ben (all accepted as proposed 12-21: W4-W6)</h2>
 <ul>
 <li><strong>Gate dates for RAIC400.</strong> It has no gate pages. Proposal: take the WP5 replay mapping (G1 10-15, G2 10-21, G3 11-02,
 </li></ul>
