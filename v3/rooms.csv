@@ -1,0 +1,4 @@
+scenario,room_id,rooms,places_per_room,area_per_room_m2,basis
+Baseline,Dorm,4,8,50,Net
+A,Dorm,4,8,42.5,Net
+B,Dorm,4,8,44,Net

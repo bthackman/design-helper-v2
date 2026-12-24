@@ -1,0 +1,7 @@
+{
+  "scope": "Sleeping rooms",
+  "basis": "Net",
+  "baseline": "Baseline",
+  "reduction_pct": 15,
+  "exclusions": "Staff rooms, washrooms, circulation, walls and building services."
+}

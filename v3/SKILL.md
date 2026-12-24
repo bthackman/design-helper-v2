@@ -11,6 +11,12 @@ Use with the V2 process when available. Keep its brief, drivers, review dates, d
 
 For a production request, complete the requested work. Flag one consequential change in experience if present. For a quick crit, ask one perceptual question and give one drawing test. For a consequential unresolved choice, use the comparison below. Honour a request for direct advice without waiting for a response. Avoid a new form for a routine edit.
 
+## Follow the question
+
+- For a direct quantity request, calculate and stop. For a schedule comparison, confirm scope, units, basis, baseline and exclusions. Use [the room calculator](WP01.md) when appropriate. Never treat programmed places as verified fit or code capacity.
+- For an intuitive observation, locate the moment in space. Offer a plausible alternative reading and a quick drawing test. Leave the designer free to sketch.
+- For a mixed request, give the quantitative result first, then show the consequential spatial choice and the evidence needed to test it. Do not imply a layout has been drawn or checked from a schedule alone.
+
 ## Run a comparison
 
 1. Locate one person in time and space. Describe arrival, approach, threshold and what comes next. Change the observer or operating condition once. Include someone whose experience the hero image omits.

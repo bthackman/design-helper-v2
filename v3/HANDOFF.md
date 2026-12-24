@@ -1,18 +1,18 @@
 # Design Helper V3 · Current handoff
 
-23 December 2026 · `v3-studio` · **WP00 complete · WP01 next**
+23 December 2026 · `v3-studio` · **WP01 complete · WP02 next**
 
-[Roadmap](ROADMAP.md) · [Session instructions](../AGENTS.md) · [Prototype](README.md)
+[Roadmap](ROADMAP.md) · [WP01 results](WP01.md) · [Session instructions](../AGENTS.md)
 
-**Next action.** Start [WP01](ROADMAP.md#wp01-build-brief) by checking V2 for reusable area and program calculations. Then write the fictional room schedule and expected totals before implementing the CSV and HTML comparison. Keep the scope to sleeping-room net area. Four eight-place rooms give 200 m² at baseline, 170 m² for A and 176 m² for B. B exceeds the target by 6 m².
+**Next action.** WP02 · Draw A and B at the same scale. Establish explicit room dimensions, bed footprints, window and door locations and a common eye point. Label invented assumptions. Check area, furniture fit and privacy sightlines before pairing the plans with a section or eye-level study. Reuse studio.py. Flag missing viewpoints and scale mismatches.
 
-**Verified baseline.** [dc96dc0](https://github.com/bthackman/design-helper-v2/commit/dc96dc07481395401d686bb051d09edf69a0d27a) plus documentation only. Python 3.12.16, temporary copy of the three prototype files.
+**Verified** · Base a7472e8 plus this checkpoint. Python 3.12.16, isolated working copy.
 
-- `python -m unittest discover -s v3` passed all 7 tests.
-- `python v3/studio.py v3/example.json` produced a nonempty local board.
+- `python -m unittest discover -s v3` passed 15 tests including all 7 original tests.
+- `python v3/studio.py v3/example.json` built the comparison board.
+- `python v3/schedule.py v3/rooms.csv v3/brief.json` produced CSV and HTML. Baseline 200 m², A 170 m², B 176 m². All program 32 places. B exceeds target by 6 m².
+- Reviewed a one-page A4 landscape rendering with MuPDF and three manual response trials. Chromium print behaviour and live practice remain unverified.
 
-**Limits.** The board shows prepared critique. Export notes before refreshing. Browser interaction, drawing integration and live practice remain unverified. WP01 implementation has not started.
-
-**Direction.** Deliver the practical output first. Explore freely when the question calls for it. Test the handoff between the two with one design change across WP01–03. Keep real project evidence private.
+**Limits.** The schedule tests declared inputs. It cannot establish physical fit, privacy or compliance. No model connection yet. Keep generated outputs private.
 
 At session end follow [the handoff procedure](../AGENTS.md#handoff). [Previous checkpoints](https://github.com/bthackman/design-helper-v2/commits/v3-studio/v3/HANDOFF.md).

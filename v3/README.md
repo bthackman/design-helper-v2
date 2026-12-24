@@ -6,7 +6,13 @@
 
 The design question and the production task share a study. A change to a detail can trigger a fresh look at the room. A discovery about the room can change the detail.
 
-## Try it
+## Area programming
+
+[WP01 instructions, example results and response trials](WP01.md)
+
+Run `python v3/schedule.py v3/rooms.csv v3/brief.json` from the repository root for an offline CSV and printable HTML comparison.
+
+## Try the design board
 
 From the repository root with Python 3.10 or later, run `python v3/studio.py v3/example.json`. Open `v3/example.studio.html` locally. Record a first impression, reveal the prepared critique, choose a test and download the working notes. The library brief is fictional and has no drawings. To compare real views, add an optional `"image": "view-a.png"` to each option in a private copy of the JSON. Images are embedded in the page. Keep the page and exports private.
 
