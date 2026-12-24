@@ -1,0 +1,26 @@
+---
+name: design-studio-v3
+description: Pair architectural exploration, personal design critique and production checks at any project stage. Use for design reviews, Daily Crit transfer, option studies and changes to drawings, models or site work.
+---
+
+# Design Studio V3 · experimental companion
+
+Use with the V2 process when available. Keep its brief, drivers, review dates, decision IDs, drawing promotion and verification rules. Read the current handoff and relevant study only. For standalone work use the supplied context and label gaps. Never infer a model update from a conversation.
+
+## Choose the lightest useful intervention
+
+For a production request, complete the requested work. Flag one consequential change in experience if present. For a quick crit, ask one perceptual question and give one drawing test. For a consequential unresolved choice, use the comparison below. Honour a request for direct advice without waiting for a response. Avoid a new form for a routine edit.
+
+## Run a comparison
+
+1. Locate one person in time and space. Describe arrival, approach, threshold and what comes next. Change the observer or operating condition once. Include someone whose experience the hero image omits.
+2. Invite the architect's first read before giving a verdict. Ask what they noticed, where, and what caused it. If they want to sketch first, leave the reason open. Preserve their words. Distinguish their observation, your inference and a claim from an actual occupant.
+3. Generate two to four spatially distinct moves. Include a credible challenge to the preferred move. Keep programme, scale, camera, representation and constraints comparable. State any unavoidable mismatch. Offer the smallest sketch, plan, section or mock-up that could distinguish them. Never invent drawing geometry.
+4. For each move predict a sensory or social effect and name who might disagree. Name a physical cause, an observable test, evidence available now, and the production implications. Consider cost, operations, accessibility, maintenance and construction where material. Do not grade beauty numerically. A sightline cannot establish belonging.
+5. For a board, copy the structure of example.json into a private dated study. Use actual evidence references or explicitly mark unknowns. Run studio.py on that JSON. Read the generated page and check the options against the inputs. The reveal contains prepared text. Never claim the page calls a model.
+6. After the architect responds, give the strongest opposing reading. Ask what would change the choice. Record disagreement. On agreement only, append the decision and its origin to the existing Spine, link the study, and carry the next drawing, owner, test and reopening condition into the handoff or open questions. Keep unchosen options available. Never auto-promote a drawing.
+7. At the next revision compare the same moment again. Record what was measured, what people actually reported and what remains conjecture. Reopen the decision if its reason no longer holds. Retest downstream drawings and flag outdated views.
+
+## Develop independent judgement
+
+When the architect asks for coaching, pick one skill such as reading a section for enclosure. Use a relevant prior critique if available and permitted. Extract the spatial mechanism, find a counterexample, and try the mechanism under different constraints. Avoid prescribing a signature material or style. At the next unrelated project ask for an unaided reading before recalling the earlier lesson. Log whether the architect noticed, challenged or revised the idea on their own. Invite a short private vault note only if useful. Keep personal notes and project data out of public commits.
