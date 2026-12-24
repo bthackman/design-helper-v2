@@ -1,5 +1,7 @@
 # Design Helper V3 · first working study
 
+**Development** · [Resume here](HANDOFF.md) · [Roadmap and package tests](ROADMAP.md) · [Session workflow](../AGENTS.md)
+
 [Assessment](../ChatGPT-Astra-Assessment.md) · [Companion instructions](SKILL.md) · [Example](example.json)
 
 The design question and the production task share a study. A change to a detail can trigger a fresh look at the room. A discovery about the room can change the detail.
