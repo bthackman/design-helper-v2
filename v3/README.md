@@ -6,6 +6,10 @@
 
 The design question and the production task share a study. A change to a detail can trigger a fresh look at the room. A discovery about the room can change the detail.
 
+## Studio dashboard
+
+[WP04 setup and adoption](WP04.md) · Run `python v3/workspace_demo.py ../Studio-trial` with the drawing dependencies installed and a new destination. Open Studio.html to compare revisions, find studies and recover the next task.
+
 ## Study memory
 
 [WP03 · Resume a study and compare affected drawing revisions](WP03.md). With the drawing dependencies installed, run `python v3/memory_demo.py ../Room-study` in a new destination. Open Project.html and choose Study review.

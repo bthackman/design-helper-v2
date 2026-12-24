@@ -7,6 +7,10 @@ description: Pair architectural exploration, personal design critique and produc
 
 Use with the V2 process when available. Keep its brief, drivers, review dates, decision IDs, drawing promotion and verification rules. Read the current handoff and relevant study only. For standalone work use the supplied context and label gaps. Never infer a model update from a conversation.
 
+## Project workspace
+
+For [WP04 projects](WP04.md), check the live sources first. Use the active drawing and task to find relevant decisions, then verify the rationale in the original log. A keyword match is a retrieval aid. Keep a discarded option accessible without treating it as current. Refresh registered study pages after changes, then rebuild Studio with `python v3/workspace.py PROJECT`. Keep generated pages private.
+
 ## Resume a linked study
 
 For projects using [study memory](WP03.md), run `python v3/memory.py PROJECT resume` before relying on cached notes. Retrieve the relevant study and affected outputs only. Preserve the architect's decision and distinguish it from drawing promotion and verified model work. Keep working and declined studies discoverable. After a source revision run refresh. Rebind a flagged output only after checking it against the current evidence. Avoid adding a registration task to routine edits.

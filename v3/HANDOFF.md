@@ -1,13 +1,11 @@
 # Design Helper V3 · Current handoff
 
-23 December 2026 · v3-studio · **WP03 complete · WP04 next**
+23 December 2026 · v3-studio · **WP04 complete · WP05 next**
 
-[Roadmap](ROADMAP.md) · [WP03 workflow](WP03.md) · [Session instructions](../AGENTS.md)
+[Roadmap](ROADMAP.md) · [Studio review](ROADMAP.md#studio-review-01) · [WP04 setup](WP04.md) · [Session instructions](../AGENTS.md)
 
-**Next action.** WP04 · Test both a blank project and a copy of an existing V2 project. Surface the active drawing, next task and consequential discrepancies. Combine phase studies and registered studies without duplicates. Test whether an older governing decision outranks five recent script edits. Leave native drawing history intact.
+**Next action.** Begin WP05 with two separate briefs. First explore two to four different eight-bed organizations, then fit beds within a fixed room. Keep the room exercise distinct from the site-to-scheme trial. Identify a verified site constraint for the latter, compare plan, section, massing and program, and document a redraw driven by experience. WP02 only varied the entrance.
 
-**Verified** · Base 3a547e5 plus WP03. Python 3.12 with v3/requirements-wp02.txt. All 29 tests passed. The sample board and the WP01–03 synthetic project built. A new Python process recovered the accepted study, next task and one flagged view. Working, accepted and declined states left the drawing register unchanged.
+**Verified** · Base ffac1b9 plus this checkpoint. Python 3.12 with v3/requirements-wp02.txt. All 35 tests passed. Blank creation, V2 adoption, drawing history preservation, duplicate suppression and retrieval of an older governing decision were checked. JavaScript controls were exercised in a Node DOM simulation. Live browser layout remains unverified.
 
-**Reproduce.** Run `python v3/memory_demo.py ../Room-study` in a new destination, then `python v3/memory.py ../Room-study resume`. Only Bed 01 should flag. The fake selection does not approve any actual design.
-
-**Limits.** Refresh explicitly after changes. Dependencies are declared at drawing slot level. The Project page link was checked in generated data. Browser interaction, cloud sync and Revit remain unverified. Keep project data private. [Session close](../AGENTS.md#handoff).
+**Reproduce.** Run `python v3/workspace_demo.py ../Studio-trial` with a new folder. Open Studio.html. Compare sill revisions and filter declined studies. The example is fictional. Run WP03 refresh and then rebuild Studio after source changes. No live model sync. [Session close](../AGENTS.md#handoff).

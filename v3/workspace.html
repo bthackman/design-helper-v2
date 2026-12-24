@@ -1,0 +1,133 @@
+<!-- Design Helper V3 Studio --><!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio</title>
+<style>
+:root{--ink:#163e38;--muted:#556d66;--rule:#d1dbd3;--rust:#a14220;--paper:#fffefa}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f4f4ef;font:15px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+header{background:var(--ink);color:white}main,.top{max-width:1440px;margin:auto;padding:0 4vw}
+.top,.row,.tools,.links{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.row{justify-content:space-between}
+.top{min-height:60px;padding-block:12px}.brand,small,.cap,dt{font:600 11px/1.5 ui-monospace,monospace;letter-spacing:1.5px;text-transform:uppercase}
+.brand{letter-spacing:2px;margin-right:auto}.brand span{color:#b6d1bf}header a{color:white;font-size:13px}
+h1,h2,h3,p,dl,dd,figure{margin:0}h1,h2,.task{font-family:Georgia,serif;font-weight:400;line-height:1.12}
+h1{font-size:clamp(32px,4vw,52px)}h2{font-size:28px}.mast{padding:28px 0 22px}.mast p{margin-top:7px;color:var(--muted)}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}a:hover{color:#b78557}
+button,input,select{font:inherit;color:inherit;border:1px solid #c2cec6;background:var(--paper);border-radius:5px;padding:8px 12px;max-width:100%}
+button,summary,select{cursor:pointer}button:hover{background:#e3ece4}button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}small,.cap,dt{color:var(--muted)}
+.panel,.file{border:1px solid var(--rule);border-radius:9px;background:var(--paper);min-width:0}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:18px}
+.pad{padding:21px}.tools{gap:6px;font-size:13px}.tools button{padding:6px 10px}
+figure{display:flex;flex-direction:column;overflow:hidden}.sheet{position:relative;background:#faf8f0;flex:1;display:grid;align-items:center;justify-items:center;min-height:240px}
+.sheet img{display:block;width:100%;height:auto;max-height:54vh;object-fit:contain}
+#canvas{width:100%;display:block}.empty{padding:50px;text-align:center;color:var(--muted)}
+.caption{padding:13px 18px;font-size:13px;border-top:1px solid var(--rule)}
+.side{display:grid;gap:16px}.task{font-size:25px;margin:10px 0 14px}
+.action{border-top:3px solid var(--ink)}.warning{color:var(--rust);background:#fcf0e6;padding:12px 14px;border-radius:5px;margin-top:10px}
+.warning p{font-size:14px;margin-top:5px}.decision{padding-top:11px}.decision p,.sub{font-size:13px;color:var(--muted);margin-top:6px}
+.decision b{display:block;font-size:16px}.decision+.decision{border-top:1px solid var(--rule);margin-top:11px}
+#drawer{margin:0 0 22px}dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:19px}dd{margin-top:5px}
+#library{padding:30px 0 18px}.files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.file{display:flex;flex-direction:column;padding:19px;gap:11px}.file h3{font-size:18px;line-height:1.35}.file p{font-size:14px;color:var(--muted);flex:1}
+.links{font-size:14px}.tag{color:#1e6651}.declined{color:#8e4e39}.working{color:#89621f}
+footer{margin:26px 0;color:var(--muted);border-top:1px solid var(--rule);padding-top:18px;font-size:12px}
+[hidden]{display:none!important}.top a:hover{color:#ffd2aa}
+@media(max-width:950px){.grid{grid-template-columns:1fr}.files,dl,.side{grid-template-columns:1fr 1fr}}
+@media(max-width:590px){.files,dl,.side{grid-template-columns:1fr}.pad{padding:15px}.sheet{min-height:150px}.top{gap:10px}.tools{width:100%}#query{width:100%}.mast{padding-top:20px}}
+</style>
+<header><div class="top"><div class="brand">Design Helper &nbsp; <span>/ &nbsp; Studio</span></div>
+<a href="#library">Studies</a><a id="review" href="_studio/Review.html">Study review</a><a id="project" href="Project.html">Project page ↗</a></div></header>
+<main>
+<div class="row mast"><div><h1 id="name"></h1><p id="scope"></p></div>
+<button id="details" aria-expanded="false" aria-controls="drawer">Project brief +</button></div>
+<dl id="drawer" class="panel pad" hidden></dl>
+<div class="grid">
+<figure class="panel">
+<div class="row pad"><select id="slot" aria-label="Drawing"></select>
+<div class="tools"><button id="previous">Previous</button><button id="current">Current</button><button id="compare">Compare</button></div></div>
+<div class="sheet"><div id="canvas"></div></div>
+<figcaption class="row caption"><span id="revision"></span><a id="open" target="_blank" rel="noopener">Open drawing ↗</a></figcaption>
+</figure>
+<div class="side">
+<section class="panel pad action"><div class="cap">Next task</div><p id="task" class="task"></p>
+<div id="issues"></div></section>
+<section class="panel pad"><div class="cap">Relevant decisions</div><div id="decisions"></div></section>
+</div></div>
+<div id="library" class="row"><h2>Study index <small id="count"></small></h2>
+<div class="tools"><input id="query" type="search" placeholder="Find a study" aria-label="Search studies">
+<select id="filter" aria-label="Filter by status"><option value="">All statuses</option></select></div></div>
+<div id="files" class="files"></div>
+<footer id="foot"></footer>
+</main>
+<script type="application/json" id="model">__MODEL__</script>
+<script>
+const $=id=>document.getElementById(id), M=JSON.parse($('model').textContent);
+function add(parent,tag,text='',cls=''){
+ const el=document.createElement(tag); el.textContent=text;el.className=cls;parent.appendChild(el);return el
+}
+function link(parent,text,url){
+ if(!url)return add(parent,'span',text+' · missing');
+ const a=add(parent,'a',text+' ↗');a.href=url;a.target='_blank';a.rel='noopener';return a
+}
+document.title=M.name+' / Studio';$('name').textContent=M.name;
+$('scope').textContent=M.context.scope||'Project brief in progress';
+$('task').textContent=M.task||'Set the next task in the project settings.';
+$('review').hidden=!M.review;$('project').hidden=!!M.preview;
+$('foot').textContent='Snapshot · '+M.built+'  /  '+(M.preview?'Portable demonstration. ':'Rebuild after source changes. ')+'Study acceptance does not confirm model implementation.';
+for(const key of ['scope','dates','units','people','deliverables','evidence']){
+ const cell=add($('drawer'),'div');add(cell,'dt',key);add(cell,'dd',M.context[key]||'Unspecified');
+}
+$('details').onclick=()=>{
+ const hide=!$('drawer').hidden;$('drawer').hidden=hide;
+ $('details').setAttribute('aria-expanded',String(!hide));$('details').textContent=hide?'Project brief +':'Project brief −'
+};
+for(const issue of M.issues){
+ const box=add($('issues'),'div','','warning');add(box,'b',issue.title+' · '+issue.text);
+ if(issue.url)link(add(box,'p'),'Inspect reference',issue.url)
+}
+if(!M.issues.length)add($('issues'),'p',M.drawings.length?'No changes flagged in tracked sources.':'No drawings promoted yet.','sub');
+for(const d of M.drawings)add($('slot'),'option',d.label).value=d.slot;
+$('slot').value=M.active;
+function show(mode){
+ const d=M.drawings.find(item=>item.slot===$('slot').value);
+ const view=d&&(mode==='previous'?d.previous:d);
+ $('slot').hidden=!d;
+ for(const key of ['previous','current','compare']){
+   $(key).hidden=!d;$(key).disabled=!d||(!d.previous&&key!=='current');
+   $(key).setAttribute('aria-pressed',String(key===mode))
+ }
+ const canvas=$('canvas');canvas.textContent='';
+ $('open').hidden=!view||!view.url;
+ if(view&&view.url)$('open').href=view.url;else $('open').removeAttribute('href');
+ $('revision').textContent=view?(mode==='previous'?'Previous · ':'Current · ')+view.date+'  /  '+view.name:'Current design';
+ if(!view)add(canvas,'p','Promote a drawing through Current Design to display it here.','empty');
+ else for(const v of mode==='compare'?[d.previous,d]:[view]){
+   if(mode==='compare')add(canvas,'div',(v===d?'Current':'Previous')+' · '+v.date,'cap caption');
+   if(v.image){const im=add(canvas,'img');im.alt=v.name;im.src=v.image}
+   else if(v.url)link(add(canvas,'div','','empty'),'Open '+v.name,v.url);
+   else add(canvas,'p','Drawing file missing','empty')
+ }
+ const els=$('decisions');els.textContent='';
+ const reasons=d?d.reasons:M.reasons;
+ if(!reasons.length)add(els,'p','No matching decisions recorded.','sub');
+ for(const item of reasons){
+   const card=add(els,'div','','decision');add(card,'b',item.title);
+   if(item.why)add(card,'p',item.why);
+   add(card,'p',[item.id,item.date,item.reason].filter(Boolean).join(' · '))
+ }
+}
+$('slot').onchange=()=>show('current');
+for(const key of ['previous','current','compare'])$(key).onclick=()=>show(key);
+for(const state of new Set(M.studies.map(s=>s.state)))add($('filter'),'option',state).value=state;
+function search(){
+ const q=$('query').value.trim().toLowerCase(),state=$('filter').value,files=$('files');files.textContent='';
+ const list=M.studies.filter(s=>(!state||s.state===state)&&[s.title,s.note,...s.pages.map(p=>p.label)].join(' ').toLowerCase().includes(q));
+ $('count').textContent=list.length+' / '+M.studies.length;
+ if(!list.length)add(files,'p',M.studies.length?'No results. Try another search.':'Phase studies and registered boards will appear here.');
+ for(const s of list){
+  const item=add(files,'article','','file');add(item,'small',s.state,'tag '+s.state);
+  add(item,'h3',s.title);add(item,'p',s.note);const links=add(item,'div','','links');
+  for(const p of s.pages)link(links,p.label,p.url);
+ }
+}
+$('query').oninput=search;$('filter').onchange=search;show('current');search();
+</script></html>
