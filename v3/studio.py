@@ -31,6 +31,17 @@ def render(study, folder):
     options = study.get("options")
     if not isinstance(options, list) or not 2 <= len(options) <= 4:
         raise ValueError("Compare two to four alternatives")
+    warning = ""
+    if any("eye" in o or "scale" in o or "analysis_image" in o for o in options):
+        errors = []
+        for key, label in (("scale", "scale"), ("eye", "eye point")):
+            values = [o.get(key) for o in options]
+            if not all(values):
+                errors.append(f"Missing {label}")
+            elif any(v != values[0] for v in values):
+                errors.append(f"Mismatched {label}")
+        if errors:
+            warning = '<p role="alert"><b>Check comparison · ' + " · ".join(errors) + '</b></p>'
     cards, reviews = [], []
     for letter, option in zip("ABCD", options):
         move = field(option, "move")
@@ -39,10 +50,11 @@ def render(study, folder):
             ("prediction", "Experience · hypothesis"), ("challenge", "Who might disagree?"),
             ("test", "Draw or measure"), ("evidence", "Available evidence"),
             ("production", "Affected work")])
-        reviews.append(f'<article><h3>{letter} · {move}</h3><dl>{items}</dl></article>')
+        analysis = drawing(folder, option["analysis_image"]) if option.get("analysis_image") else ""
+        reviews.append(f'<article><h3>{letter} · {move}</h3>{analysis}<dl>{items}</dl></article>')
     return (HEAD + f'<title>{title}</title><main><header>DESIGN HELPER &nbsp; / &nbsp; V3 &nbsp; + &nbsp; STUDY</header>'
             f'<h1>{title}</h1><p>{field(study,"moment")}</p><p><b>Hold constant</b> &nbsp; {field(study,"control")}</p>'
-            f'<div class="grid">{"".join(cards)}</div>' + FIRST +
+            + warning + f'<div class="grid">{"".join(cards)}</div>' + FIRST +
             f'<section hidden id="crit"><h2>02 &nbsp; Compare readings</h2><p>{field(study,"counter")}</p>'
             f'<div class="grid">{"".join(reviews)}</div></section>' + END)
 
@@ -56,7 +68,7 @@ main{width:min(1100px,92%);margin:3rem auto}header,dt{font:bold .83rem monospace
 h1,h2{font:normal clamp(2rem,4vw,3.9rem)/1.08 Georgia;margin:1.4rem 0}h2{font-size:2rem;border-top:1px solid;padding-top:1rem}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 article{background:white;padding:1rem;overflow-wrap:anywhere}h3{margin:0 0 1rem}
-img{width:100%;height:auto}.empty{background:#eeeee7;padding:2rem;text-align:center}
+img{width:100%;height:auto}[role=alert]{padding:1rem;background:#ffdfbd}.empty{background:#eeeee7;padding:2rem;text-align:center}
 dd{margin:.3rem 0 1rem}label{display:block;margin:1rem 0}
 textarea{width:100%;padding:.7rem;font:inherit;border:1px solid #7b8986;display:block;margin-top:.35rem}
 button{background:#19483c;color:white;font:inherit;padding:.6rem 1rem;border:0;cursor:pointer}

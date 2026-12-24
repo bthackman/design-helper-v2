@@ -1,18 +1,15 @@
 # Design Helper V3 · Current handoff
 
-23 December 2026 · `v3-studio` · **WP01 complete · WP02 next**
+23 December 2026 · v3-studio · **WP02 complete · WP03 next**
 
-[Roadmap](ROADMAP.md) · [WP01 results](WP01.md) · [Session instructions](../AGENTS.md)
+[Roadmap](ROADMAP.md) · [Drawing study](WP02.md) · [Session instructions](../AGENTS.md)
 
-**Next action.** WP02 · Draw A and B at the same scale. Establish explicit room dimensions, bed footprints, window and door locations and a common eye point. Label invented assumptions. Check area, furniture fit and privacy sightlines before pairing the plans with a section or eye-level study. Reuse studio.py. Flag missing viewpoints and scale mismatches.
+**Next action.** WP03 · Inspect tools/current.py and tools/project.py. In a disposable project, link a deliberately accepted synthetic study to a drawing revision, change the window, and flag the dependent bed view alone. Test that declining a study leaves the current drawing untouched. Add a read-only link and verify fresh-session recovery. No real option has been approved.
 
-**Verified** · Base a7472e8 plus this checkpoint. Python 3.12.16, isolated working copy.
+**Baseline** · 4e2bacc plus this checkpoint. Python 3.12, reportlab 4.4.10 and PyMuPDF 1.26.6. Install v3/requirements-wp02.txt before full discovery.
 
-- `python -m unittest discover -s v3` passed 15 tests including all 7 original tests.
-- `python v3/studio.py v3/example.json` built the comparison board.
-- `python v3/schedule.py v3/rooms.csv v3/brief.json` produced CSV and HTML. Baseline 200 m², A 170 m², B 176 m². All program 32 places. B exceeds target by 6 m².
-- Reviewed a one-page A4 landscape rendering with MuPDF and three manual response trials. Chromium print behaviour and live practice remain unverified.
+- `python -m unittest discover -s v3` passed 21 tests. Original sample still builds.
+- `python v3/dorms.py private-study` builds offline plates and board. Checked both A3 pages, reveal separation and comparison warnings. Browser interactions remain unverified.
+- A and B show 8 and 4 target points at centre. With 1650 mm screens, A matches B there but exposes one more at 50 mm offset. Trial 1700 before accepting extra area.
 
-**Limits.** The schedule tests declared inputs. It cannot establish physical fit, privacy or compliance. No model connection yet. Keep generated outputs private.
-
-At session end follow [the handoff procedure](../AGENTS.md#handoff). [Previous checkpoints](https://github.com/bthackman/design-helper-v2/commits/v3-studio/v3/HANDOFF.md).
+**Limits.** Fixed synthetic fixtures, idealized doorway, empty beds. Room use and compliance unverified. Keep generated files private. [Session close](../AGENTS.md#handoff).

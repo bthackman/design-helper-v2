@@ -17,6 +17,10 @@ For a production request, complete the requested work. Flag one consequential ch
 - For an intuitive observation, locate the moment in space. Offer a plausible alternative reading and a quick drawing test. Leave the designer free to sketch.
 - For a mixed request, give the quantitative result first, then show the consequential spatial choice and the evidence needed to test it. Do not imply a layout has been drawn or checked from a schedule alone.
 
+## Compare drawings
+
+For the [WP02 fixture](WP02.md), check WP01 inputs before building and show the same crop for each scheme. For other measured studies, supply scale and eye on each option in common units and axes, and place annotated overlays in analysis_image. Call out mismatches before interpreting. Give direct advice immediately when requested. A clear ray tests a single point. State what remains unknown about use.
+
 ## Run a comparison
 
 1. Locate one person in time and space. Describe arrival, approach, threshold and what comes next. Change the observer or operating condition once. Include someone whose experience the hero image omits.
