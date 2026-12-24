@@ -6,6 +6,10 @@
 
 The design question and the production task share a study. A change to a detail can trigger a fresh look at the room. A discovery about the room can change the detail.
 
+## Study memory
+
+[WP03 · Resume a study and compare affected drawing revisions](WP03.md). With the drawing dependencies installed, run `python v3/memory_demo.py ../Room-study` in a new destination. Open Project.html and choose Study review.
+
 ## Room comparison
 
 [WP02 instructions and assumptions](WP02.md) · Install `python -m pip install -r v3/requirements-wp02.txt` for the full test suite and drawing generator. Run `python v3/dorms.py private-study` to create the two-sheet PDF and self-contained board. Keep generated files outside Git.

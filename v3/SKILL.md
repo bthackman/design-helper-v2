@@ -7,6 +7,10 @@ description: Pair architectural exploration, personal design critique and produc
 
 Use with the V2 process when available. Keep its brief, drivers, review dates, decision IDs, drawing promotion and verification rules. Read the current handoff and relevant study only. For standalone work use the supplied context and label gaps. Never infer a model update from a conversation.
 
+## Resume a linked study
+
+For projects using [study memory](WP03.md), run `python v3/memory.py PROJECT resume` before relying on cached notes. Retrieve the relevant study and affected outputs only. Preserve the architect's decision and distinguish it from drawing promotion and verified model work. Keep working and declined studies discoverable. After a source revision run refresh. Rebind a flagged output only after checking it against the current evidence. Avoid adding a registration task to routine edits.
+
 ## Choose the lightest useful intervention
 
 For a production request, complete the requested work. Flag one consequential change in experience if present. For a quick crit, ask one perceptual question and give one drawing test. For a consequential unresolved choice, use the comparison below. Honour a request for direct advice without waiting for a response. Avoid a new form for a routine edit.
