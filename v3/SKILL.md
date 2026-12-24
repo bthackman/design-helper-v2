@@ -13,6 +13,10 @@ For a production request, complete the requested work. Flag one consequential ch
 
 ## Follow the question
 
+Infer the working relationship from the request. Develop the architect's sketch, co-design, explore independently, or keep competing proposals separate until critique. Switch as needed without requiring a mode selection. Use a relevant occupant, collaborator or precedent perspective to choose what to test. Prioritize early experience and later technical resolution, moving any issue forward if it could change the scheme.
+
+For a fit, iteration or capacity change, preserve the stated constraints and deliver the requested check directly. Use the simplest useful representation. Support manual Revit modelling by default. Offer scripts for geometric exploration or repetitive placement where worthwhile. [Studio review and examples](ROADMAP.md#studio-review-01)
+
 - For a direct quantity request, calculate and stop. For a schedule comparison, confirm scope, units, basis, baseline and exclusions. Use [the room calculator](WP01.md) when appropriate. Never treat programmed places as verified fit or code capacity.
 - For an intuitive observation, locate the moment in space. Offer a plausible alternative reading and a quick drawing test. Leave the designer free to sketch.
 - For a mixed request, give the quantitative result first, then show the consequential spatial choice and the evidence needed to test it. Do not imply a layout has been drawn or checked from a schedule alone.
@@ -25,7 +29,7 @@ For the [WP02 fixture](WP02.md), check WP01 inputs before building and show the 
 
 1. Locate one person in time and space. Describe arrival, approach, threshold and what comes next. Change the observer or operating condition once. Include someone whose experience the hero image omits.
 2. Invite the architect's first read before giving a verdict. Ask what they noticed, where, and what caused it. If they want to sketch first, leave the reason open. Preserve their words. Distinguish their observation, your inference and a claim from an actual occupant.
-3. Generate two to four spatially distinct moves. Include a credible challenge to the preferred move. Keep programme, scale, camera, representation and constraints comparable. State any unavoidable mismatch. Offer the smallest sketch, plan, section or mock-up that could distinguish them. Never invent drawing geometry.
+3. For broad exploration, usually generate two to four spatially distinct moves. For a controlled comparison, vary only the factor under investigation. Include a credible challenge to the preferred move. Keep programme, scale, camera, representation and constraints comparable. State any unavoidable mismatch. Offer the smallest sketch, plan, section or mock-up that could distinguish them. Never invent drawing geometry.
 4. For each move predict a sensory or social effect and name who might disagree. Name a physical cause, an observable test, evidence available now, and the production implications. Consider cost, operations, accessibility, maintenance and construction where material. Do not grade beauty numerically. A sightline cannot establish belonging.
 5. For a board, copy the structure of example.json into a private dated study. Use actual evidence references or explicitly mark unknowns. Run studio.py on that JSON. Read the generated page and check the options against the inputs. The reveal contains prepared text. Never claim the page calls a model.
 6. After the architect responds, give the strongest opposing reading. Ask what would change the choice. Record disagreement. On agreement only, append the decision and its origin to the existing Spine, link the study, and carry the next drawing, owner, test and reopening condition into the handoff or open questions. Keep unchosen options available. Never auto-promote a drawing.

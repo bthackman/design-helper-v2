@@ -72,6 +72,34 @@ Each row is a releasable outcome. Split a row into smaller sessions at the liste
 | “Update the family script.” | Deliver the change, test a representative input and explain any remaining in-app check. | Avoid unrelated design critique. |
 | “Send this to issue.” | Check the intended set, revision, outstanding exceptions and approval route. | Keep draft, approved and distributed states distinct. |
 
+## Studio review 01
+
+23 December 2026
+
+WP02 tested a screen within one room arrangement. It demonstrated a useful detail iteration. Broad schematic exploration still needs a trial. These are working preferences to revisit after a live project.
+
+| Design question | What the tool should do |
+|---|---|
+| How might eight people sleep here? | Explore two to four different organizations, such as bunks around a shared space, beds arranged radially, or individual niches. Identify what each makes possible. |
+| Can eight beds fit this irregular room? | Preserve the perimeter and openings. Test furniture and access against the supplied geometry. One good answer may suffice. |
+| What happens with ten beds? | Retain the current plan as a reference. Show the changed capacity and where space, access or privacy is lost. |
+| Can this entrance offer more privacy? | Hold the layout steady. Vary the screen or threshold and check the consequence. |
+
+**Collaboration.** Follow the architect's sketch, design together, explore independently from a brief, or develop separate proposals for a later critique. Switch within a study. Keep competing work independent until comparison. A precedent or an occupant's perspective can seed an alternative when relevant.
+
+**Attention.** Start with the decision that could change the next drawing. Early on, favour experience, spatial relationships and site. Later, check technical performance and assemblies in greater depth. Bring a concern forward when it could invalidate an early move. For example, separate a noisy common room from sleeping spaces while testing adjacency, then investigate acoustic assemblies during resolution. Treat simulated perspectives as hypotheses.
+
+**Representation.** Quick room plans can be enough. Use sections for vertical questions and contextual axonometrics or perspectives to judge massing on a complex site. Reserve presentation graphics for selected work. Keep standalone HTML studies accessible from the central dashboard. Add overlays, zoom, toggles or markup selectively when the benefit justifies time, tokens and maintenance.
+
+**Modelling.** Default to testing ideas together and letting the architect build the chosen scheme in Revit. Scripts can generate exploratory geometry such as radial massing, or handle repeatable production such as column and light placement. Use Rhino or Blender where useful. Verify the available tools each session and distinguish proposed geometry, a prepared script and a checked model result.
+
+### Implications for upcoming packages
+
+- WP03 · A study can be found and resumed without promoting its geometry. Verify that approval of a study never implies a Revit change.
+- WP04 · Link independent studies from one project index. A designer should find both a discarded experiment and the accepted drawing without confusing them.
+- WP05 · Trial a broad eight-bed brief and a fixed-room fit back to back. Check that the first yields distinct spatial ideas and the second respects the supplied boundary.
+- WP06 · Test an exploratory geometry script separately from a repeated placement script. Keep manual modelling available and verify the first instance before scaling up.
+
 ## Technical direction
 
 [Current V3 branch](https://github.com/bthackman/design-helper-v2/tree/v3-studio/v3) · [V2 project generator](https://github.com/bthackman/design-helper-v2/blob/main/tools/project.py) · [V2 drawing history](https://github.com/bthackman/design-helper-v2/blob/main/tools/current.py)
