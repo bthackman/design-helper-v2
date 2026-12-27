@@ -75,7 +75,10 @@ $('task').textContent=M.task||'Set the next task in the project settings.';
 $('review').hidden=!M.review;$('project').hidden=!!M.preview;
 $('foot').textContent='Snapshot · '+M.built+'  /  '+(M.preview?'Portable demonstration. ':'Rebuild after source changes. ')+'Study acceptance does not confirm model implementation.';
 for(const key of ['scope','dates','units','people','deliverables','evidence']){
- const cell=add($('drawer'),'div');add(cell,'dt',key);add(cell,'dd',M.context[key]||'Unspecified');
+ const cell=add($('drawer'),'div');add(cell,'dt',key==='dates'?'Studio dates':key);add(cell,'dd',M.context[key]||'Unspecified');
+}
+if(M.reviews){
+ const cell=add($('drawer'),'div');add(cell,'dt','Formal reviews · brief');add(cell,'dd',M.reviews);
 }
 $('details').onclick=()=>{
  const hide=!$('drawer').hidden;$('drawer').hidden=hide;

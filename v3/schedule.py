@@ -31,6 +31,37 @@ def fmt(x):
 
 
 def compare(source, brief):
+    return _read_schedule(source, brief)[0]
+
+
+def check_instances(source, brief, scenario, instances):
+    """Check one scenario against an explicit list of drawn room instances."""
+    _, mappings = _read_schedule(source, brief)
+    if scenario not in mappings:
+        raise ValueError(f"Missing schedule for {scenario}")
+    expected = mappings[scenario]
+    counts = dict.fromkeys(expected, 0)
+    seen = set()
+    for item in instances:
+        ident = label(item.get("instance_id"), "instance_id")
+        if ident in seen:
+            raise ValueError(f"Duplicate instance {ident}")
+        seen.add(ident)
+        kind = label(item.get("room_id"), f"room_id for {ident}")
+        if kind not in expected:
+            raise ValueError(f"No schedule mapping for {ident} ({kind})")
+        _, places, area = expected[kind]
+        if number(item.get("places"), "places", True) != places:
+            raise ValueError(f"{ident} ({kind}) requires {places} places")
+        if number(item.get("area_m2"), "area_m2") != area:
+            raise ValueError(f"{ident} ({kind}) requires {fmt(area)} m²")
+        counts[kind] += 1
+    for kind, (count, _, _) in expected.items():
+        if counts[kind] != count:
+            raise ValueError(f"{kind} requires {count} drawn instances, found {counts[kind]}")
+
+
+def _read_schedule(source, brief):
     config = json.loads(brief.read_text(encoding="utf-8-sig"), parse_float=str)
     if not isinstance(config, dict):
         raise ValueError("Expected a brief object")
@@ -39,7 +70,7 @@ def compare(source, brief):
     pct = number(config.get("reduction_pct"), "reduction_pct")
     if pct > 100:
         raise ValueError("Reduction must be between 0 and 100 percent")
-    totals, seen = {}, set()
+    totals, seen, mappings = {}, set(), {}
     with source.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream, strict=True)
         if sorted(reader.fieldnames or []) != sorted(FIELDS):
@@ -60,6 +91,7 @@ def compare(source, brief):
                 area = number(area, "area_per_room_m2")
                 if not count or not area:
                     raise ValueError("Rooms and area must be positive")
+                mappings.setdefault(name, {})[room] = (count, places, area)
                 t = totals.setdefault(name, dict(rooms=0, places=0, area=Decimal(0), types=set()))
                 t["types"].add((places, area))
                 t["rooms"] += count
@@ -93,7 +125,7 @@ def compare(source, brief):
                            target_reduction_pct=fmt(pct), exclusions=exclusions,
                            uniform_places_per_room=places,
                            uniform_area_m2=fmt(area) if area is not None else None))
-    return result
+    return result, mappings
 
 
 def render(rows):

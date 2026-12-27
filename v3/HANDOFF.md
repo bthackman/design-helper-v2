@@ -1,6 +1,6 @@
 # Design Helper V3 · Current handoff
 
-27 December 2026 · `v3-studio` · **WP04 reliability checks passed · WP05 next**
+27 December 2026 · `v3-studio` · **WP04 follow-up · WP05 room study next**
 
 [Roadmap](ROADMAP.md) · [Studio review 01](ROADMAP.md#studio-review-01) · [WP04 setup](WP04.md) · [Session instructions](../AGENTS.md)
 
@@ -14,15 +14,18 @@ Use production support to free time for design study and independent judgment. I
 - Keep project records readable independently. Separate project history, optional personal learning and the reusable core. Preserve opposing critique and its provenance.
 - WP05 trial after reliability checks: follow one occupant journey through comparable schemes. Test a site constraint and an experiential change. WP06–08 should preserve layered graphics through model updates and check HTML-to-PDF fidelity against a frozen milestone. Immersive creation and multidisciplinary simulation remain longer-term ideas.
 
-## Checkpoint
+## Checkpoint · issue review
 
-Tested base `fd3fd1d` plus this change. Reproduced the failures in disposable projects. See [regressions](test_continuity.py) and [recovery](WP04.md#recovery-checks).
+Start with the [live issues](https://github.com/bthackman/design-helper-v2/issues) and any private research index provided by the designer. The ten issues (#2–11) have 34 acceptance checks. Passing automated tests alone does not complete the backlog.
 
-- Backdated imports preserve current warnings and block acceptance. Missing or empty history with surviving review files blocks resume and refresh. Studio warns. Empty projects still work.
-- The schedule reports uniform room capacity and area. A mixed schedule can meet totals but cannot justify the repeated drawing. Studio flags conflicting Frame fields and skips declined tasks.
-- The shared importer and Project template changed only on this branch. Project and Studio switch in the same tab. Rebuild snapshots to see changes.
-- Python 3.12 passed 40 tests with `python -m unittest discover -s v3`. Built the example board and workspace demo. Local Chromium at 1440 px and 390 px with simulated touch exercised switching, comparison, previous, plan, brief, declined filter and corridor search. Physical device downloads, SharePoint execution and live project adoption remain untested.
+Tested base `216eaaa` plus this change. See [regressions](test_continuity.py) and [recovery](WP04.md#recovery-checks).
+
+- #2 · Historical import preserves the warning in live resume and Studio. A real replacement still requires review.
+- #3 · Tested automatic and explicit selection with orphaned pages and restored history. Blank and unregistered V2 projects remain supported.
+- #4 · A rejected schedule preserves prior exports and records failure in WP02-STATUS.txt. Status stays in the folder. Publication is per file, so interrupted builds require a fresh successful run. Mixed room instance checks use supplied records. Connect them to drawn instances in WP05.
+- #5 · Declined tasks, explicit overrides, matching and conflicting Frame fields tested. Formal reviews appear separately from descriptive dates.
+- Python 3.12 passed 43 tests with `python -m unittest discover -s v3`. Built example board and workspace demo. Chromium at 1440 px and 390 px with simulated touch exercised switching, comparison, plan, brief, filtering and search. #9 remains open for device downloads, note export, fallback and refresh checks. No live time or learning gains verified.
 
 ## Next action · WP05
 
-Start a paired test using the same eight-place brief. First leave the footprint open for an independent sketch and distinct spatial ideas. Then supply a fixed boundary and verify fit. Keep this separate from the real site trial. For the site trial, verify a constraint against a dated source, follow one occupant through both schemes and record a redraw prompted by an observed problem. Compare plan, section, massing and area. Retain the previous scheme and any quality lost. [Acceptance criteria](ROADMAP.md).
+Follow #6 and #8. Offer a neutral first view or immediate advice. Start a paired test using the same eight-place brief. First leave the footprint open for an independent sketch and distinct spatial ideas. Then supply a fixed boundary and verify fit. Include storage and occupied approaches. Test moving viewpoints and outlook before recommending screens. Keep this separate from the real site trial (#7). For the site trial, verify a constraint against a dated source, follow one occupant through both schemes and record a redraw prompted by an observed problem. Compare plan, section, massing and area. Retain the previous scheme and any quality lost. [Acceptance criteria](ROADMAP.md).

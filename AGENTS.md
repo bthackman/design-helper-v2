@@ -4,7 +4,7 @@ Applies to V3 tool development on `v3-studio`. Keep project-specific design reco
 
 ## Resume
 
-Read [v3/HANDOFF.md](v3/HANDOFF.md) at the latest remote branch tip, then the relevant package in [v3/ROADMAP.md](v3/ROADMAP.md). Check for newer commits, local work and conflicting changes before editing. Resume at the first unfinished test. Read only the files needed for that step. The architect may redirect the work.
+Read [v3/HANDOFF.md](v3/HANDOFF.md) at the latest remote branch tip, then the relevant package in [v3/ROADMAP.md](v3/ROADMAP.md). Check for newer commits, local work and conflicting changes before editing. Check the [live issues](https://github.com/bthackman/design-helper-v2/issues) and any designer-provided private research index against the handoff. Resume at the first unfinished acceptance check. Read only the files needed for that step. The architect may redirect the work.
 
 ## /handoff
 

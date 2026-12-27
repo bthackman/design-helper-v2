@@ -2,7 +2,9 @@
 import argparse
 import json
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from decimal import Decimal
+from tempfile import TemporaryDirectory
 from itertools import combinations
 from pathlib import Path
 
@@ -117,6 +119,31 @@ def controls(eye):
 
 
 def build(folder, output):
+    """Validate and render separately so a rejected schedule leaves old drawings intact."""
+    output.mkdir(parents=True, exist_ok=True)
+    status = output / "WP02-STATUS.txt"
+    if status.is_symlink() or (status.exists() and not status.read_text().startswith("WP02 · ")):
+        raise ValueError("Existing status file belongs to another tool")
+
+    def report(message):
+        status.write_text(f"WP02 · {datetime.now(timezone.utc).isoformat()} · {message}\n",
+                          encoding="utf8")
+
+    report("IN PROGRESS · Treat all drawings as unverified.")
+    try:
+        with TemporaryDirectory(dir=output) as tmp:
+            stage = Path(tmp)
+            board = _render(folder, stage)
+            for file in stage.iterdir():
+                file.replace(output / file.name)
+    except Exception as exc:
+        report(f"FAILED · {exc}\nAny existing drawings are unverified. Do not use as a current export.")
+        raise
+    report("SUCCESS · WP02-Rooms.pdf and " + board.name)
+    return output / board.name
+
+
+def _render(folder, output):
     from plates import plate
     specs = json.loads((folder / "dorms.json").read_text(encoding="utf8"))
     rows = schedule.compare(folder / "rooms.csv", folder / "brief.json")

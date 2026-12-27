@@ -158,6 +158,7 @@ def collect(root, config):
     for d in drawings:
         d["reasons"] = rank(info["decisions"],task+" "+d["label"]+" "+d["why"],d["decision"])[:3]
     return dict(name=info["project"], built=info["built"], context=cfg, drawings=drawings,
+                reviews=info["brief"]["frame"].get("reviews", ""),
                 active=active, task=task, studies=studies, issues=issues,
                 review=available(root,memory.PAGE), reasons=rank(info["decisions"],task,"")[:3])
 
