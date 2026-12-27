@@ -113,9 +113,18 @@ def register(root, data, spec):
     return record
 
 
+class HistoryError(ValueError):
+    """Review files cannot establish the original decisions."""
+
+
 def read(root):
     path = local(root, STORE)
-    events = json.loads(path.read_text(encoding="utf8")) if path.exists() else []
+    try:
+        events = json.loads(path.read_text(encoding="utf8")) if path.exists() else []
+    except (ValueError, OSError) as exc:
+        raise HistoryError(f"Unreadable {STORE}. Restore the history first.") from exc
+    if not isinstance(events, list) or (not events and any(local(root, n).exists() for n in (PAGE, NOTE, LINK))):
+        raise HistoryError(f"Missing or invalid {STORE}. Restore the history before refreshing.")
     records = {}
     for event in events:
         r = event["record"]
@@ -136,13 +145,11 @@ def checkpoint(root, args):
     events, records = read(root)
     data = current.load(root / current.YAML_NAME)
     action = args.action
-    if action == "resume":
+    if action == "resume" or (action == "refresh" and not records):
         return summary(root, data, records)
     shortcut = local(root, LINK)
     if shortcut.exists() and shortcut.read_text(encoding="utf8") != SHORTCUT:
         raise ValueError(f"Existing {LINK} belongs to another page")
-    if not local(root, STORE).exists() and any(local(root,n).exists() for n in (PAGE, NOTE)):
-        raise ValueError("Existing study pages without history. Restore the history first")
     if action == "register":
         spec = json.loads(local(root, args.spec).read_text(encoding="utf-8-sig"))
         r = register(root, data, spec)

@@ -60,7 +60,8 @@ def compare(source, brief):
                 area = number(area, "area_per_room_m2")
                 if not count or not area:
                     raise ValueError("Rooms and area must be positive")
-                t = totals.setdefault(name, dict(rooms=0, places=0, area=Decimal(0)))
+                t = totals.setdefault(name, dict(rooms=0, places=0, area=Decimal(0), types=set()))
+                t["types"].add((places, area))
                 t["rooms"] += count
                 t["places"] += count * places
                 t["area"] += count * area
@@ -83,11 +84,15 @@ def compare(source, brief):
             status = "Capacity changed"
         else:
             status = "Over target" if delta > 0 else "Meets target"
+        # Aggregate capacity and area alone cannot certify a repeated room drawing.
+        places, area = next(iter(t["types"])) if len(t["types"]) == 1 else (None, None)
         result.append(dict(scenario=name, rooms=t["rooms"], places=t["places"],
                            area_m2=fmt(t["area"]), target_m2=fmt(target), delta_m2=fmt(delta),
                            reduction_pct=fmt(reduction.quantize(Decimal("0.01"), ROUND_HALF_UP)),
                            status=status, basis=basis, scope=scope, baseline=base,
-                           target_reduction_pct=fmt(pct), exclusions=exclusions))
+                           target_reduction_pct=fmt(pct), exclusions=exclusions,
+                           uniform_places_per_room=places,
+                           uniform_area_m2=fmt(area) if area is not None else None))
     return result
 
 

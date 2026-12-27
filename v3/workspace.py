@@ -122,16 +122,29 @@ def index(root, phases, records, data):
 def collect(root, config):
     info = project.collect(root)
     data = current.load(root / "current.yaml")
-    _, records = memory.read(root)
+    warnings = []
+    try:
+        _, records = memory.read(root)
+    except memory.HistoryError as exc:
+        records = {}
+        warnings.append(dict(title="Study history", text=str(exc), url=""))
     cfg = settings(config)
     for k in FIELDS[:6]:
-        cfg[k] = cfg[k] or info["brief"]["frame"].get(k,"")
+        original = info["brief"]["frame"].get(k, "")
+        if original and cfg[k] and original != cfg[k]:
+            warnings.append(dict(title=k.title(), text=f"Brief lists {original}. Studio displays {cfg[k]}.",
+                                 url=available(root, "0_Spine/00_Brief.md")))
+        cfg[k] = cfg[k] or original
     studies, issues = index(root,info["studies"],records,data)
+    issues[:0] = warnings
     drawings = drawing_set(root,data)
     selected = records.get(cfg["active_study"])
     if cfg["active_study"] and not selected:
         issues.append(dict(title=cfg["active_study"], text="Selected study missing",url=""))
-    if not cfg["active_study"]:
+    if selected and selected["status"] == "declined":
+        issues.append(dict(title=selected["title"], text="Declined study excluded from next task", url=""))
+        selected = None
+    if not selected:
         selected = next((r for r in memory.ordered(records) if r["status"] != "declined"),None)
     active = cfg["active_slot"]
     if active and not any(d["slot"]==active for d in drawings):

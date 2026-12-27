@@ -101,6 +101,8 @@ def validate(specs, rows):
         row = next((r for r in rows if r["scenario"] == name), None)
         if not row or row["rooms"] != 4 or row["places"] != 32 or row["basis"] != "Net":
             raise ValueError("Expected the WP01 net schedule for four eight-place rooms")
+        if row.get("uniform_places_per_room") != 8 or not row.get("uniform_area_m2"):
+            raise ValueError(f"{name} requires uniform eight-place rooms with identical area")
         if Decimal(row["area_m2"]) * 1000000 != s["length"] * WIDTH * 4:
             raise ValueError(f"{name} disagrees with WP01 area")
     if [(s["length"], s["screen"]) for s in specs] != [(8500, 0), (8800, 1600)]:

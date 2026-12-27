@@ -15,6 +15,8 @@ header h1{font-size:20px;margin:0;font-weight:600}
 header .meta{color:var(--mute);font-size:13px}
 .boards{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
 .boards a{font-size:12px;text-decoration:none;border:1px solid var(--line);background:#fff;border-radius:12px;padding:2px 10px}
+.boards a[href="Studio.html"]{background:var(--ink);color:white;border-radius:5px;padding:7px 12px;font-weight:600}
+.boards{align-items:center}
 .boards a:hover{border-color:var(--ink)}
 nav{display:flex;gap:2px;padding:10px 22px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 nav a{padding:7px 14px;text-decoration:none;color:var(--mute);border:1px solid transparent;border-bottom:0;border-radius:5px 5px 0 0;margin-bottom:-1px}
@@ -145,7 +147,9 @@ dl.frame dd{margin:0}
  /* header */
  $('proj').textContent=D.project;document.title='Project — '+D.project;
  $('meta').textContent=(D.brief.version?'brief v'+D.brief.version+' · ':'')+'built '+D.built+' · read-only, rebuilt by project.py';
- D.boards.forEach(function(b){var a=el('a',null,b.name);a.href=b.href;a.target='_blank';a.rel='noopener';$('boards').appendChild(a);});
+ D.boards.forEach(function(b){var a=el('a',null,b.name);a.href=b.href;
+   if(b.href==='Studio.html'){a.textContent='Switch to Studio';$('boards').prepend(a);return;}
+   a.target='_blank';a.rel='noopener';$('boards').appendChild(a);});
 
  /* copy-ask */
  var toastT;
