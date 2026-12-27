@@ -6,6 +6,10 @@
 
 The design question and the production task share a study. A change to a detail can trigger a fresh look at the room. A discovery about the room can change the detail.
 
+## Room study
+
+[WP05 · Eight beds](WP05.md) · Sketch first, compare three organizations and test a fixed shell.
+
 ## Studio dashboard
 
 [WP04 setup and adoption](WP04.md) · Run `python v3/workspace_demo.py ../Studio-trial` with the drawing dependencies installed and a new destination. Open Studio.html to compare revisions, find studies and recover the next task.

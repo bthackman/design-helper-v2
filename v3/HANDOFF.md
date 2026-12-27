@@ -1,6 +1,6 @@
 # Design Helper V3 · Current handoff
 
-27 December 2026 · `v3-studio` · **WP04 follow-up · WP05 room study next**
+27 December 2026 · `v3-studio` · **WP05 in progress · first room board**
 
 [Roadmap](ROADMAP.md) · [Studio review 01](ROADMAP.md#studio-review-01) · [WP04 setup](WP04.md) · [Session instructions](../AGENTS.md)
 
@@ -14,18 +14,15 @@ Use production support to free time for design study and independent judgment. I
 - Keep project records readable independently. Separate project history, optional personal learning and the reusable core. Preserve opposing critique and its provenance.
 - WP05 trial after reliability checks: follow one occupant journey through comparable schemes. Test a site constraint and an experiential change. WP06–08 should preserve layered graphics through model updates and check HTML-to-PDF fidelity against a frozen milestone. Immersive creation and multidisciplinary simulation remain longer-term ideas.
 
-## Checkpoint · issue review
+## Checkpoint · #6 and #8
 
-Start with the [live issues](https://github.com/bthackman/design-helper-v2/issues) and any private research index provided by the designer. The ten issues (#2–11) have 34 acceptance checks. Passing automated tests alone does not complete the backlog.
+Read the [live issues](https://github.com/bthackman/design-helper-v2/issues) and designer-provided private research index before continuing. Ten issues cover 34 acceptance checks. Prior reliability work on #2–5 is documented in [WP04](WP04.md).
 
-Tested base `216eaaa` plus this change. See [regressions](test_continuity.py) and [recovery](WP04.md#recovery-checks).
+Built [Eight beds](WP05.md) on ad9198b plus this change. Open and fixed briefs share a programme. Separate local traces, optional immediate alternatives, decision notes and saved working copies support a first critique. The repeated-room schedule is checked against plan area and bed count. No automatic model or project-history integration.
 
-- #2 · Historical import preserves the warning in live resume and Studio. A real replacement still requires review.
-- #3 · Tested automatic and explicit selection with orphaned pages and restored history. Blank and unregistered V2 projects remain supported.
-- #4 · A rejected schedule preserves prior exports and records failure in WP02-STATUS.txt. Status stays in the folder. Publication is per file, so interrupted builds require a fresh successful run. Mixed room instance checks use supplied records. Connect them to drawn instances in WP05.
-- #5 · Declined tasks, explicit overrides, matching and conflicting Frame fields tested. Formal reviews appear separately from descriptive dates.
-- Python 3.12 passed 43 tests with `python -m unittest discover -s v3`. Built example board and workspace demo. Chromium at 1440 px and 390 px with simulated touch exercised switching, comparison, plan, brief, filtering and search. #9 remains open for device downloads, note export, fallback and refresh checks. No live time or learning gains verified.
+- Python 3.12 passed 47 tests with `python -m unittest discover -s v3`. Built sample board, workspace demo and WP05 board. Chromium at 1440 and 390 px exercised sketch input, navigation, bag, screen comparison, Markdown download and HTML save/reopen with a declined option. Touch controls simulated at 390 px. Physical downloads remain untested.
+- Synthetic 800 and 650 mm wall gaps reproduced centred peaks 2/2 and varied peaks 4/2. Occupied Bed 2 outlook fell from 39 to 24 of 46 samples. Results do not select a winner.
 
-## Next action · WP05
+## Next action
 
-Follow #6 and #8. Offer a neutral first view or immediate advice. Start a paired test using the same eight-place brief. First leave the footprint open for an independent sketch and distinct spatial ideas. Then supply a fixed boundary and verify fit. Include storage and occupied approaches. Test moving viewpoints and outlook before recommending screens. Keep this separate from the real site trial (#7). For the site trial, verify a constraint against a dated source, follow one occupant through both schemes and record a redraw prompted by an observed problem. Compare plan, section, massing and area. Retain the previous scheme and any quality lost. [Acceptance criteria](ROADMAP.md).
+Run the optional independent sketch and furnished observation in WP05.md. Check whether the under-bed storage works while passing and what the supervisor loses. Save the first response separately, preserve the rejected option and redraw from observation. No live critique, delayed learning or time gains established. Keep #7 separate. Verify a dated site constraint, compare three shelter conditions on the same base, follow the same route and document an experiential redraw with plan, section, massing and area. Keep real evidence private.
