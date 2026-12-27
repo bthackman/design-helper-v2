@@ -23,6 +23,12 @@ Built [Eight beds](WP05.md) on ad9198b plus this change. Open and fixed briefs s
 - Python 3.12 passed 47 tests with `python -m unittest discover -s v3`. Built sample board, workspace demo and WP05 board. Chromium at 1440 and 390 px exercised sketch input, navigation, bag, screen comparison, Markdown download and HTML save/reopen with a declined option. Touch controls simulated at 390 px. Physical downloads remain untested.
 - Synthetic 800 and 650 mm wall gaps reproduced centred peaks 2/2 and varied peaks 4/2. Occupied Bed 2 outlook fell from 39 to 24 of 46 samples. Results do not select a winner.
 
+## Touch checkpoint · 27 December 2026
+
+Base 5aa8569 plus v3/rooms05.html. Kept the layout. Added direct touch drawing, tap marks, minimum pen width and a static warning for inactive previews. All 47 unit tests passed. Built the WP05 board. Chromium simulated taps, interrupted gestures, undo and drags at 360 and 390 px in all three modes. Desktop mouse at 1440 px and working-copy reopen passed. Physical phone and embedded preview still unverified.
+
 ## Next action
+
+Check one finger stroke and Undo on a physical phone. If blocked, distinguish an inactive preview from a drawing failure.
 
 Run the optional independent sketch and furnished observation in WP05.md. Check whether the under-bed storage works while passing and what the supervisor loses. Save the first response separately, preserve the rejected option and redraw from observation. No live critique, delayed learning or time gains established. Keep #7 separate. Verify a dated site constraint, compare three shelter conditions on the same base, follow the same route and document an experiential redraw with plan, section, massing and area. Keep real evidence private.
