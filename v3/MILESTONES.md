@@ -1,10 +1,10 @@
-# Design Helper V3 · first working study
+# Design Helper V3 · earlier studies
 
-**Release 9 · v3-studio** — [Current handoff](HANDOFF.md) · [Portable Studio](studio.html) · [Verification](checks/README.md). The earlier milestones below remain available.
+The separate studies and Python tools that came before the current Studio. To use the Studio, start with the [README](../README.md).
 
 **Development** · [Resume here](HANDOFF.md) · [Roadmap and package tests](ROADMAP.md) · [Session workflow](../AGENTS.md)
 
-[Assessment](../ChatGPT-Astra-Assessment.md) · [Companion instructions](SKILL.md) · [Example](example.json)
+[Assessment](../archive/v2/ChatGPT-Astra-Assessment.md) · [Companion instructions](SKILL.md) · [Example](example.json)
 
 The design question and the production task share a study. A change to a detail can trigger a fresh look at the room. A discovery about the room can change the detail.
 

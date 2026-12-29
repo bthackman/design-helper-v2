@@ -30,7 +30,9 @@ ret=val()['task']['intent'];btn('Test repeat and rollback');assert '0 on repeat'
 ret['objects'][0]['sill']=950;p.fill('[data-return]',json.dumps(ret));btn('Compare against frozen request')
 assert '+150 mm' in p.inner_text('[data-msg]')
 p.fill('[data-k=decision]','Return to architect for review.');btn('Record decision')
-p.fill('#tr-note','Review sightlines');btn('Compare against frozen request');assert 'Stale' in p.inner_text('[data-msg]')
+p.fill('#tr-note','Review sightlines');btn('Compare against frozen request');assert '+150 mm' in p.inner_text('[data-msg]'),'a note must not make the task stale'
+c=p.locator('#tr-canvas');c.scroll_into_view_if_needed();r=c.bounding_box();p.mouse.move(r['x']+60,r['y']+60);p.mouse.down();p.mouse.move(r['x']+120,r['y']+90,steps=4);p.mouse.up()
+btn('Compare against frozen request');assert 'Stale' in p.inner_text('[data-msg]')
 go('flow');assert 'Return to architect' in p.inner_text('#moduleRoot')
 print('PASS task, stable repeat, discrepancy, decision, stale rejection')
 go('delivery');btn('Trial log');btn('Add trial')

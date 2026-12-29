@@ -1,6 +1,6 @@
 # Design Helper V3
 
-**Release 9 · v3-studio** — [Current handoff](HANDOFF.md) · [Portable Studio](studio.html) · [Verification](checks/README.md). The earlier milestones below remain available.
+**Release 10 · v3-studio** — [Current handoff](HANDOFF.md) · [Portable Studio](studio.html) · [Verification](checks/README.md). The earlier milestones below remain available.
 ## A studio that follows the work
 
 23 December 2026 · Development plan 01 · Development branch · v3-studio
@@ -104,7 +104,7 @@ WP02 tested a screen within one room arrangement. It demonstrated a useful detai
 
 ## Technical direction
 
-[Current V3 branch](https://github.com/bthackman/design-helper-v2/tree/v3-studio/v3) · [V2 project generator](https://github.com/bthackman/design-helper-v2/blob/main/tools/project.py) · [V2 drawing history](https://github.com/bthackman/design-helper-v2/blob/main/tools/current.py)
+[Current V3 branch](https://github.com/bthackman/design-helper-v2/tree/v3-studio/v3) · [V2 project generator](https://github.com/bthackman/design-helper-v2/blob/v3-studio/tools/project.py) · [V2 drawing history](https://github.com/bthackman/design-helper-v2/blob/v3-studio/tools/current.py)
 
 - Keep Markdown, current.yaml, dated studies and native design files authoritative in their respective roles. Continue generating portable HTML with Python. Never require an AI call to open a saved study.
 - Store a study beside its inputs. Reference the source drawing, revision, units, assumptions, evidence, output and affected views. Start with relative paths and small JSON files. Add a rebuildable SQLite index only if measured retrieval problems warrant it.

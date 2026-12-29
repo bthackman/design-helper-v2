@@ -42,7 +42,7 @@ class Project:
         self.root = Path(self.tmp.name) / "Fixture-Project"
         self.root.mkdir()
         (self.root / "_inbox").mkdir()
-        (self.root / "current.yaml").write_text((REPO / "_templates" / "current.yaml").read_text(encoding="utf-8"),
+        (self.root / "current.yaml").write_text((REPO / "archive" / "v2" / "_templates" / "current.yaml").read_text(encoding="utf-8"),
                                                 encoding="utf-8")
         self.n = 0
 
