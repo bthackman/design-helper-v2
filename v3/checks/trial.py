@@ -69,6 +69,8 @@ for k,width in [('weather',1280),('ridge',390)]:
  q.close()
  if not isW:
   go('trace');click('single');p.fill('#tr-note','Changed plan');go('flow')
+  assert p.locator('.desk-cards strong').last.inner_text()!='Source changed','a note is not a drawing change'
+  go('trace');click('single');draw((.2,.2),(.3,.3));go('flow')
   assert p.locator('.desk-cards strong').last.inner_text()=='Source changed'
  p.close()
  print('PASS recovery',k,errors,flush=True)

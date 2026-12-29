@@ -45,7 +45,7 @@ svg{display:block;width:100%}#board{touch-action:none;cursor:crosshair;user-sele
 .desk button{font-size:14px;min-height:42px}
 .dd-panel{overflow-wrap:anywhere}
 </style>
-<header><small>Design Helper &nbsp; / &nbsp; Studio &nbsp; V3</small><div class="row"><button id="versions">Saved versions</button><button id="save">Export all projects</button><button id="notes">Room notes</button></div></header>
+<header><small>Design Helper &nbsp; / &nbsp; Studio &nbsp; V3</small><div class="row"><button id="versions">Saved versions</button><button id="save">Export all projects</button><button id="openExport">Open an export</button><input type="file" id="exportFile" accept=".html,text/html" hidden><button id="notes">Room notes</button></div></header>
 <style>
 #switcher{display:flex;gap:6px;flex-wrap:wrap;padding:12px 4%;background:#e4ebe5}
 #switcher button{font-size:15px;min-height:42px}
@@ -76,8 +76,9 @@ svg{display:block;width:100%}#board{touch-action:none;cursor:crosshair;user-sele
 .caBoard h2{margin:14px 0}.caLinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.caLinks a{display:block;text-decoration:none;background:#edf2ee;padding:10px;color:#16463c;border-radius:4px}
 .caLinks a:hover{background:#d7e6dc}
 @media(max-width:680px){.caBoard{grid-template-columns:1fr;padding:16px}#projectBar{gap:8px}#projectPicker{width:100%;order:3}#newproj{margin-left:auto}#switcher button{flex:1 1 auto}header button{font-size:13px}}
-@media print{#projectBar{display:none}}
-</style><div id="projectBar"><label for="projectPicker"><small id="projectType">Project</small></label><select id="projectPicker" aria-label="Select project"></select><button id="newproj">+ New project</button></div><div hidden id="exampleTitle"></div><div id="switcher"><button data-page="flow">Process</button><button data-page="project">Brief & precedents</button><button data-page="scheme">Site & massing</button><button data-page="trace">Trace plans</button><button data-page="delivery">Review & delivery</button><button data-page="room" aria-pressed="true">Eight beds</button><button data-page="study">Breezeway</button><button data-page="model">Bay example</button></div>
+#saveNote{font:13px system-ui;letter-spacing:0;text-transform:none;color:#536b65}#saveState{position:sticky;top:0;z-index:9;display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 4%;background:#7f2f17;color:white}#saveState p{margin:0;flex:1 1 320px}#saveState button{color:#163934}
+@media print{#projectBar,#saveState{display:none}}
+</style><div id="projectBar"><label for="projectPicker"><small id="projectType">Project</small></label><select id="projectPicker" aria-label="Select project"></select><button id="newproj">+ New project</button><button id="dupproj">Duplicate</button><button id="delproj">Delete</button><small id="saveNote" role="status"></small></div><div id="saveState" role="alert" hidden></div><div hidden id="exampleTitle"></div><div id="switcher"><button data-page="flow">Process</button><button data-page="project">Brief & precedents</button><button data-page="scheme">Site & massing</button><button data-page="trace">Trace plans</button><button data-page="delivery">Review & delivery</button><button data-page="room" aria-pressed="true">Eight beds</button><button data-page="study">Breezeway</button><button data-page="model">Bay example</button></div>
 <section hidden id="cloud"><h2>All-project versions</h2>
 <p>Versions include all projects and test sketches. Opening one restores the whole workspace after saving a backup. Local edits stay on this device until you save another version.</p>
 <div class="fields"><label>Version name<input id="versionName" maxlength="80" placeholder="e.g. Evening arrival"></label></div>
@@ -155,7 +156,7 @@ except Exception as err:
 </pre><button id="pyfile">Download Python node</button></details>
 <label for="returned">Dynamo OUT · paste returned JSON for this session only</label><textarea id="returned" rows="5"></textarea>
 <button id="check" class="primary">Compare return</button><p id="result" role="status">Unverified · awaiting a return.</p></div></section>
-<div id="localNotice" role="status"></div><section id="pilot" hidden style="width:min(1300px,94%);margin:24px auto"><div class="row"><h2 id="projectname" style="margin-right:auto"></h2><button id="newreading">Study a precedent here</button></div><p>Export or save a version to keep all projects together. Project backups include task inputs and comparison summaries. Private trial logs and raw model returns are excluded.</p><div id="moduleRoot"></div></section><main><h1>Eight beds, one room</h1>
+<div id="localNotice" role="status"></div><section id="pilot" hidden style="width:min(1300px,94%);margin:24px auto"><div class="row"><h2 id="projectname" style="margin-right:auto"></h2><button id="checkpoint">Save checkpoint</button><button id="newreading">Study a precedent here</button></div><p>Export or save a version to keep all projects together. Project backups include task inputs and comparison summaries. Private trial logs and raw model returns are excluded.</p><div id="moduleRoot"></div></section><main><h1>Eight beds, one room</h1>
 <p>Give eight young people a place to sleep, keep their bags and see the forest. Allow 42.5 m² net and eight 900 × 2,000 mm single beds.</p>
 <nav><button data-mode="sketch">01 &nbsp; Sketch</button><button data-mode="open">02 &nbsp; Explore</button><button data-mode="fixed">03 &nbsp; Test fit</button></nav>
 <div id="choices" class="row"></div>
@@ -189,29 +190,125 @@ except Exception as err:
 </aside></div>
 <footer>Fictional study · 500 mm grid · Dimensions in mm · <span id="storage">Session only. Export a copy to keep your work.</span></footer>
 </main>
-<script type="application/json" id="savedStudy">{}</script><script id="saved" type="application/json">{}</script>
+<script type="application/json" id="savedStudy">{}</script><script id="saved" type="application/json">{}</script><script id="savedImages" type="application/json">{}</script>
+<script>/* Design Helper V3 | local saving. The workspace text lives in localStorage and images in IndexedDB.
+   Text holds only references (img:<sha-256>), so every save and saved version stays small. */
+const DHStore=(()=>{
+ const $=id=>document.getElementById(id);
+ // An exported copy has its own ID, so it never opens or overwrites another workspace in this browser.
+ const copy=document.documentElement.dataset.copy||'',suffix=copy?':'+copy:'';
+ let ok=false,note='',atRisk=false;
+ try{const k='dh-probe';localStorage.setItem(k,'1');ok=localStorage.getItem(k)==='1';localStorage.removeItem(k)}catch{}
+ const read=k=>{try{return localStorage.getItem(k+suffix)}catch{return null}};
+ const write=(k,v)=>{try{localStorage.setItem(k+suffix,v);return true}catch{return false}};
+ function banner(text='',actions=[]){
+  const box=$('saveState');box.hidden=!text;box.replaceChildren();if(!text)return;
+  const p=document.createElement('p');p.textContent=text;box.append(p);
+  for(const [label,run] of actions){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=run;box.append(b)}
+ }
+ // Every save reports here. A failure stays on screen and warns before the page closes.
+ function report(saved,why=''){
+  atRisk=!saved;
+  if(saved){if(note)banner();note='';$('saveNote').textContent='Saved in this browser only'}
+  else{$('saveNote').textContent='Not saved';if(note!==why){note=why;banner(why,[['Export all projects',()=>$('save').click()]])}}
+ }
+ const blocked='Not saved. This browser is blocking storage for this page, so closing or refreshing loses your work. Export all projects before you leave.';
+ const full='Not saved. This browser has no room left for the workspace. Export all projects, then delete projects you no longer need.';
+ const risk=v=>atRisk=v;
+ window.addEventListener('beforeunload',e=>{if(atRisk&&!window.restoringStudy){e.preventDefault();e.returnValue=''}});
+
+ /* Images */
+ const memory=new Map(),isRef=v=>typeof v==='string'&&v.startsWith('img:');
+ const missing='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="900" height="600" fill="#eeeee9"/><text x="450" y="305" text-anchor="middle" font-family="sans-serif" font-size="28" fill="#984329">This image is not stored in this browser</text></svg>');
+ let opening;
+ const open=()=>opening??=new Promise(done=>{
+  try{
+   const r=indexedDB.open('dh-images'+suffix,1);
+   r.onupgradeneeded=()=>r.result.createObjectStore('images');
+   r.onsuccess=()=>done(r.result);r.onerror=r.onblocked=()=>done(null)
+  }catch{done(null)}
+ });
+ async function tx(mode,work){
+  const db=await open();if(!db)return null;
+  return new Promise(done=>{
+   try{
+    const t=db.transaction('images',mode),out=work(t.objectStore('images'));
+    t.oncomplete=()=>done({value:out?.result});t.onerror=t.onabort=()=>done(null)
+   }catch{done(null)}
+  })
+ }
+ async function hash(data){
+  const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(data));
+  return 'img:'+[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')
+ }
+ // Adding an image again must not clear its keep mark.
+ const add=(s,id,data)=>{const r=s.get(id);r.onsuccess=()=>{if(!r.result)s.put({data},id)}};
+ // Returns a reference once the image is safely stored. Without IndexedDB it returns the image itself.
+ async function put(data){
+  try{
+   const id=await hash(data);
+   if(!await tx('readwrite',s=>add(s,id,data)))return data;
+   memory.set(id,data);return id
+  }catch{return data}
+ }
+ const pic=v=>isRef(v)?memory.get(v)||missing:typeof v==='string'&&v.startsWith('data:image/')?v:'';
+ function walk(o,fn){
+  if(!o||typeof o!=='object')return;
+  for(const [k,v] of Object.entries(o)){if(k==='image'&&typeof v==='string')fn(o,v);else walk(v,fn)}
+ }
+ function refs(o){const ids=new Set();walk(o,(_,v)=>{if(isRef(v))ids.add(v)});return [...ids]}
+ async function load(ids){
+  const need=ids.filter(id=>!memory.has(id));
+  await Promise.all(need.map(async id=>{const r=await tx('readonly',s=>s.get(id));if(r?.value)memory.set(id,r.value.data)}))
+  return need.filter(id=>!memory.has(id))
+ }
+ // Moves images saved inside the text by Release 9 into IndexedDB.
+ async function migrate(o){
+  const found=[];walk(o,(at,v)=>{if(v.startsWith('data:'))found.push([at,v])});let moved=0;
+  for(const [at,v] of found){const id=await put(v);if(id!==v&&at.image===v){at.image=id;moved++}}
+  return moved
+ }
+ const pack=o=>Object.fromEntries(refs(o).filter(id=>memory.has(id)).map(id=>[id,memory.get(id)]));
+ async function unpack(images){const good=Object.entries(images||{}).filter(([id,data])=>isRef(id)&&typeof data==='string'&&data.startsWith('data:image/'));for(const [id,data] of good){memory.set(id,data);await tx('readwrite',s=>add(s,id,data))}}
+ const inline=o=>{const c=structuredClone(o);walk(c,(at,v)=>{if(isRef(v)&&memory.has(v))at.image=memory.get(v)});return c};
+ // Kept images belong to a saved version, so deleting a project leaves them alone.
+ const keep=async ids=>{for(const id of ids)if(memory.has(id))await tx('readwrite',s=>{s.put({data:memory.get(id),keep:true},id)})};
+ const remove=async ids=>{for(const id of ids){const r=await tx('readonly',s=>s.get(id));if(r?.value&&!r.value.keep){await tx('readwrite',s=>{s.delete(id)});memory.delete(id)}}};
+ return {ok,copy,suffix,read,write,banner,report,blocked,full,risk,images:{put,pic,refs,load,migrate,pack,unpack,inline,keep,remove,memory}}
+})();
+const pic=DHStore.images.pic;
+</script>
 <script>
 const data={"open": [{"key": "court", "title": "Facing pairs", "question": "Where can two people sit together without occupying the route?", "w": 6800, "h": 6250, "area": 42.5, "beds": [[250, 0, 900, 2000, 500], [2050, 0, 900, 2000, 500], [3850, 0, 900, 2000, 500], [5650, 0, 900, 2000, 500], [250, 4250, 900, 2000, 500], [2050, 4250, 900, 2000, 500], [3850, 4250, 900, 2000, 500], [5650, 4250, 900, 2000, 500]], "panels": [], "heads": [[700, 350, 750], [2500, 350, 750], [4300, 350, 750], [6100, 350, 750], [700, 5900, 750], [2500, 5900, 750], [4300, 5900, 750], [6100, 5900, 750]], "door": [2625, 3625], "window": [825, 5425]}, {"key": "hall", "title": "Common floor", "question": "Does a wide shared floor invite gathering or leave the beds on display?", "w": 8500, "h": 5000, "area": 42.5, "beds": [[100, 0, 2000, 900, 500], [2200, 0, 2000, 900, 500], [4300, 0, 2000, 900, 500], [6400, 0, 2000, 900, 500], [100, 4100, 2000, 900, 500], [2200, 4100, 2000, 900, 500], [4300, 4100, 2000, 900, 500], [6400, 4100, 2000, 900, 500]], "panels": [], "heads": [[450, 450, 750], [2550, 450, 750], [4650, 450, 750], [6750, 450, 750], [450, 4550, 750], [2550, 4550, 750], [4650, 4550, 750], [6750, 4550, 750]], "door": [2000, 3000], "window": [200, 4800], "clear": [1, 2, 3, 4, 5, 6, 7, 8], "bag": [1, 2, 3, 4, 5, 6, 7, 8], "outlook": [35, 37, 39, 46, 35, 37, 39, 46], "metrics": null}, {"key": "pairs", "title": "Two territories", "question": "Can the back four withdraw without losing a connection to the group?", "w": 8500, "h": 5000, "area": 42.5, "beds": [[200, 0, 900, 2000, 500], [2300, 0, 900, 2000, 500], [200, 3000, 900, 2000, 500], [2300, 3000, 900, 2000, 500], [4300, 0, 2000, 900, 500], [6400, 0, 2000, 900, 500], [4300, 4100, 2000, 900, 500], [6400, 4100, 2000, 900, 500]], "panels": [[4000, 0, 50, 1700, 1500], [4000, 3300, 50, 1700, 1500]], "heads": [[650, 350, 750], [2750, 350, 750], [650, 4650, 750], [2750, 4650, 750], [4650, 450, 750], [6750, 450, 750], [4650, 4550, 750], [6750, 4550, 750]], "door": [2000, 3000], "window": [200, 4800], "clear": [1, 2, 3, 4, 5, 6, 7, 8], "bag": [], "outlook": [13, 0, 13, 0, 39, 46, 39, 46], "metrics": null}], "fixed": [{"key": "base", "title": "Across", "question": "What changes if the first bag is put away?", "w": 8500, "h": 5000, "area": 42.5, "beds": [[1250, 0, 900, 2000, 500], [3150, 0, 900, 2000, 500], [5050, 0, 900, 2000, 500], [6950, 0, 900, 2000, 500], [1250, 3000, 900, 2000, 500], [3150, 3000, 900, 2000, 500], [5050, 3000, 900, 2000, 500], [6950, 3000, 900, 2000, 500]], "panels": [], "heads": [[1700, 350, 750], [3600, 350, 750], [5500, 350, 750], [7400, 350, 750], [1700, 4650, 750], [3600, 4650, 750], [5500, 4650, 750], [7400, 4650, 750]], "door": [2000, 3000], "window": [200, 4800], "clear": [1, 2, 3, 4, 5, 6, 7, 8], "bag": [1, 5], "outlook": [36, 39, 41, 46, 36, 39, 41, 46], "metrics": null}, {"key": "hall", "title": "Common floor", "question": "Does a wide shared floor invite gathering or leave the beds on display?", "w": 8500, "h": 5000, "area": 42.5, "beds": [[100, 0, 2000, 900, 500], [2200, 0, 2000, 900, 500], [4300, 0, 2000, 900, 500], [6400, 0, 2000, 900, 500], [100, 4100, 2000, 900, 500], [2200, 4100, 2000, 900, 500], [4300, 4100, 2000, 900, 500], [6400, 4100, 2000, 900, 500]], "panels": [], "heads": [[450, 450, 750], [2550, 450, 750], [4650, 450, 750], [6750, 450, 750], [450, 4550, 750], [2550, 4550, 750], [4650, 4550, 750], [6750, 4550, 750]], "door": [2000, 3000], "window": [200, 4800], "clear": [1, 2, 3, 4, 5, 6, 7, 8], "bag": [1, 2, 3, 4, 5, 6, 7, 8], "outlook": [35, 37, 39, 46, 35, 37, 39, 46], "metrics": null}, {"key": "pairs", "title": "Two territories", "question": "Can the back four withdraw without losing a connection to the group?", "w": 8500, "h": 5000, "area": 42.5, "beds": [[200, 0, 900, 2000, 500], [2300, 0, 900, 2000, 500], [200, 3000, 900, 2000, 500], [2300, 3000, 900, 2000, 500], [4300, 0, 2000, 900, 500], [6400, 0, 2000, 900, 500], [4300, 4100, 2000, 900, 500], [6400, 4100, 2000, 900, 500]], "panels": [[4000, 0, 50, 1700, 1500], [4000, 3300, 50, 1700, 1500]], "heads": [[650, 350, 750], [2750, 350, 750], [650, 4650, 750], [2750, 4650, 750], [4650, 450, 750], [6750, 450, 750], [4650, 4550, 750], [6750, 4550, 750]], "door": [2000, 3000], "window": [200, 4800], "clear": [1, 2, 3, 4, 5, 6, 7, 8], "bag": [], "outlook": [13, 0, 13, 0, 39, 46, 39, 46], "metrics": null}, {"key": "800", "title": "Screen \u00b7 800 mm", "question": "What can a person in Bed 2 see past the panel?", "w": 8500, "h": 5000, "area": 42.5, "beds": [[1250, 0, 900, 2000, 500], [3150, 0, 900, 2000, 500], [5050, 0, 900, 2000, 500], [6950, 0, 900, 2000, 500], [1250, 3000, 900, 2000, 500], [3150, 3000, 900, 2000, 500], [5050, 3000, 900, 2000, 500], [6950, 3000, 900, 2000, 500]], "panels": [[1100, 0, 50, 1700, 1500], [1100, 3300, 50, 1700, 1500], [4050, 800, 50, 600, 1500], [4050, 3600, 50, 600, 1500]], "heads": [[1700, 350, 750], [3600, 350, 750], [5500, 350, 750], [7400, 350, 750], [1700, 4650, 750], [3600, 4650, 750], [5500, 4650, 750], [7400, 4650, 750]], "door": [2000, 3000], "window": [200, 4800], "clear": [1, 2, 3, 4, 5, 6, 7, 8], "bag": [], "outlook": [18, 39, 41, 46, 18, 39, 41, 46], "metrics": [{"peak": 2, "seconds": [0.0, 0.76, 0.0, 0.315, 0.0, 0.76, 0.0, 0.315]}, {"peak": 4, "seconds": [0.0, 0.88, 0.45, 0.535, 0.0, 0.88, 0.45, 0.535]}]}, {"key": "650", "title": "Screen \u00b7 650 mm", "question": "What can a person in Bed 2 see past the panel?", "w": 8500, "h": 5000, "area": 42.5, "beds": [[1250, 0, 900, 2000, 500], [3150, 0, 900, 2000, 500], [5050, 0, 900, 2000, 500], [6950, 0, 900, 2000, 500], [1250, 3000, 900, 2000, 500], [3150, 3000, 900, 2000, 500], [5050, 3000, 900, 2000, 500], [6950, 3000, 900, 2000, 500]], "panels": [[1100, 0, 50, 1700, 1500], [1100, 3300, 50, 1700, 1500], [4050, 650, 50, 750, 1500], [4050, 3600, 50, 750, 1500]], "heads": [[1700, 350, 750], [3600, 350, 750], [5500, 350, 750], [7400, 350, 750], [1700, 4650, 750], [3600, 4650, 750], [5500, 4650, 750], [7400, 4650, 750]], "door": [2000, 3000], "window": [200, 4800], "clear": [1, 2, 3, 4, 5, 6, 7, 8], "bag": [], "outlook": [14, 24, 41, 46, 14, 24, 41, 46], "metrics": [{"peak": 2, "seconds": [0.0, 0.76, 0.0, 0.315, 0.0, 0.76, 0.0, 0.315]}, {"peak": 2, "seconds": [0.0, 0.88, 0.0, 0.535, 0.0, 0.88, 0.0, 0.535]}]}], "bag": [1500, 2000, 600, 400, 350]};
 const $=id=>document.getElementById(id), records=JSON.parse($('saved').textContent);
 const draftKey='wp05-room-v1';
-if(location.protocol==='https:'&&!Object.keys(records).length){
- const status=$('storage');
- const fallback='Session only. Export a copy to keep your work.';
- try{
-  const draft=JSON.parse(localStorage.getItem(draftKey)||'{}');
-  Object.assign(records,draft);
-  status.textContent='Sketches and notes save in this browser only.';
-  function persist(){if(window.restoringStudy)return;
-   try{
-    localStorage.setItem(draftKey,JSON.stringify(records));
-    status.textContent='Saved in this browser only.';
-   }catch{status.textContent=fallback}
-  }
-  for(const event of ['input','change','click','pointerup','touchend','touchcancel','pagehide'])
-   window.addEventListener(event,persist);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)persist()});
- }catch{status.textContent=fallback}
+let roomsRaw=null,roomsSeen='{}';
+try{roomsRaw=DHStore.read(draftKey);const draft=JSON.parse(roomsRaw||'null');if(draft){for(const k in records)delete records[k];Object.assign(records,draft)}}catch{}
+// Another tab saved first. Take its changes, and keep both versions of a sketch changed in both tabs.
+function mergeRooms(raw){
+ let theirs;try{theirs=JSON.parse(raw)}catch{return}
+ const unsaved=JSON.stringify(records)!==roomsSeen,base=JSON.parse(roomsSeen),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ for(const k of new Set([...Object.keys(theirs),...Object.keys(records)])){
+  if(same(theirs[k],base[k])||same(theirs[k],records[k]))continue;
+  if(!same(records[k],base[k])){if(theirs[k])records[k+' · other tab']=theirs[k]}
+  else if(theirs[k])records[k]=theirs[k];else delete records[k]
+ }
+ roomsRaw=raw;render();roomsSeen=unsaved?raw:JSON.stringify(records)
 }
+function persist(){
+ if(window.restoringStudy||!DHStore.ok)return;
+ const raw=DHStore.read(draftKey);if(raw&&raw!==roomsRaw)mergeRooms(raw);
+ const text=JSON.stringify(records);
+ if(text!==roomsRaw&&text!==roomsSeen){
+  if(!DHStore.write(draftKey,text))return DHStore.report(false,DHStore.full);
+  roomsRaw=text
+ }
+ roomsSeen=text;$('storage').textContent='Saved in this browser only.'
+}
+$('storage').textContent=DHStore.ok?'Sketches and notes save in this browser only.':'Session only. Export a copy to keep your work.';
+for(const event of ['input','change','click','pointerup','touchend','touchcancel','pagehide'])window.addEventListener(event,persist);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)persist()});
+window.addEventListener('storage',e=>{if(e.key===draftKey+DHStore.suffix&&e.newValue&&e.newValue!==roomsRaw)mergeRooms(e.newValue)});
 const challenges=[
  ['Could privacy come from orientation alone?', 'Remove every internal screen. Turn or offset beds so a late arrival sees feet before faces. Trace the route to the furthest pillow. Where does a supervisor lose sight of someone?'],
  ['Would two smaller groups feel more welcoming?', 'Replace one shared centre with two groups of four, or join two groups around one table. Draw where an eighth child could join without crossing a sleeping area. Who gets the quietest bed?'],
@@ -410,7 +507,9 @@ $('save').onclick=()=>{
  const copy=document.documentElement.cloneNode(true);copy.querySelector('#moduleRoot').replaceChildren();
  copy.querySelector('#previewWarning').hidden=false;
  copy.querySelector('#crit').open=false;
- copy.querySelector('#storage').textContent='Offline copy. Export again to keep edits.';
+ copy.setAttribute('data-copy',crypto.randomUUID?.()||Date.now().toString(36));
+ copy.querySelector('#saveState').replaceChildren();copy.querySelector('#saveState').hidden=true;
+ copy.querySelector('#savedImages').textContent=window.exportImages();
  copy.querySelector('#savedStudy').textContent=window.exportStudy();
  copy.querySelector('#archiveList').replaceChildren();
  copy.querySelector('#returned').replaceChildren();
@@ -422,7 +521,7 @@ $('save').onclick=()=>{
 };
 $('notes').onclick=()=>download('Eight-Beds.md',Object.entries(records).map(([k,v])=>
  '## '+k+'\n\n'+v.idea+(v.source?'\n\nOriginal intention · '+v.source.idea+'\n\nTrade-off · '+v.gain:'')+(k==='First sketch'?'':'\n\n'+v.status+' · '+(v.bag?'Bag down':'Bag stowed')+'\n\nReconsider if '+v.reverse)).join('\n\n'),'text/markdown');
-render();
+render();roomsSeen=JSON.stringify(records);
 $('previewWarning').hidden=true;
 </script><script>
 function compareBay(a,b){
@@ -452,14 +551,44 @@ function put(values){for(const e of fields)if(Object.hasOwn(values,e.id)){if(e.t
 const workspace=()=>({fields:get(),history,projects:window.projectBackup?.()||window.savedProjects,studio:window.projectBackup?undefined:window.loadedStudio});
 const all=()=>({rooms:records,...workspace()});
 const localKey='dh-site-bay-v1';
-try{const d=JSON.parse(location.protocol==='https:'?localStorage.getItem(localKey):'null')||JSON.parse($('savedStudy').textContent);if(d.fields&&Object.hasOwn(d.fields,'returned')){
- delete d.fields.returned;
- if(location.protocol==='https:')try{localStorage.setItem(localKey,JSON.stringify(d))}catch{}
-}put(d.fields||{});history=d.history||[];window.loadedStudio=d.studio;window.savedProjects=d.projects}catch{}
-function keep(){
- if(location.protocol==='https:')try{const data=JSON.stringify(workspace());localStorage.setItem(localKey,data);
- $('localNotice').textContent=new TextEncoder().encode(data).length>1300000?'Large workspace. Export all projects to keep a full copy. Saved versions have a 1.4 MB limit.':''}catch{$('localNotice').textContent='Local storage unavailable. Save a private version before leaving.'}
+// raw is the stored text as this tab last read or wrote it. seen holds each part, so changes from another tab can be told apart.
+let raw=null,seen={},labSeen='';
+const lab=()=>JSON.stringify({fields:get(),history});
+const parts=d=>({lab:JSON.stringify({fields:d.fields,history:d.history}),...Object.fromEntries((d.projects?.items||[]).map(([id,v])=>['p:'+id,JSON.stringify(v)]))});
+{
+ let d;
+ try{raw=DHStore.read(localKey);d=JSON.parse(raw||'null')}catch{DHStore.write('dh-damaged',raw);raw=null}
+ try{
+  d??=JSON.parse($('savedStudy').textContent);
+  if(d.fields&&Object.hasOwn(d.fields,'returned')){delete d.fields.returned;if(raw){const text=JSON.stringify(d);if(DHStore.write(localKey,text))raw=text}}
+  if(raw)seen=parts(d);
+  put(d.fields||{});history=d.history||[];window.loadedStudio=d.studio;window.savedProjects=d.projects
+ }catch{}
+ labSeen=lab()
 }
+function absorb(text,editing){
+ let d;try{d=JSON.parse(text)}catch{return}
+ const theirs=parts(d),ids=[...new Set([...Object.keys(seen),...Object.keys(theirs)])].filter(k=>seen[k]!==theirs[k]);
+ if(ids.includes('lab')){
+  const now=lab(),kept=new Set((d.history||[]).map(h=>JSON.stringify(h)));
+  history=[...(d.history||[]),...history.filter(h=>!kept.has(JSON.stringify(h)))];
+  if(now===labSeen)put(d.fields||{});
+  drawStudy();timeline();labSeen=lab()
+ }
+ raw=text;seen=theirs;
+ window.adoptProjects(d.projects?.items||[],ids.filter(k=>k!=='lab').map(k=>k.slice(2)),editing)
+}
+function keep(){
+ if(window.restoringStudy)return;
+ if(!DHStore.ok)return DHStore.report(false,DHStore.blocked);
+ const stored=DHStore.read(localKey);if(stored&&stored!==raw)absorb(stored,true);
+ const ws=window.applyHeld(workspace()),text=JSON.stringify(ws);
+ if(!DHStore.write(localKey,text))return DHStore.report(false,DHStore.full);
+ raw=text;seen=parts(ws);labSeen=lab();DHStore.report(true);if(window.heldEdits())DHStore.risk(true);
+ $('localNotice').textContent=location.protocol!=='file:'&&text.length>1300000?'Large workspace. Export all projects to keep a full copy. Saved versions have a 1.4 MB limit before images.':''
+}
+window.addEventListener('storage',e=>{if(e.key===localKey+DHStore.suffix&&e.newValue&&e.newValue!==raw)absorb(e.newValue,false)});
+if(!DHStore.ok){DHStore.report(false,DHStore.blocked);DHStore.risk(false)}
 window.storeDesign=keep;function page(id){window.openDesign?.(id);
  main.hidden=id!=='room';$('study').hidden=id!=='study';$('model').hidden=id!=='model';
  for(const b of document.querySelectorAll('[data-page]'))b.setAttribute('aria-pressed',b.dataset.page===id);
@@ -552,6 +681,21 @@ async function api(q='',data){
  if(!res.headers.get('content-type')?.includes('application/json'))throw Error('Private storage unavailable. Open the signed-in web version.');
  const body=await res.json();if(!res.ok)throw Error(body.error||'Storage unavailable');return body;
 }
+// Versions hold text and image references. A host with image storage keeps each image once.
+async function saveVersion(title){
+ const data=all(),refs=DHStore.images.refs(data).filter(id=>DHStore.images.memory.has(id));let hosted=true;
+ for(let i=0;i<refs.length&&hosted;i+=40){
+  const some=refs.slice(i,i+40),reply=await api('?images='+some.map(id=>id.slice(4)).join(','));
+  if(!Array.isArray(reply.missing)){hosted=false;break}
+  for(const id of reply.missing)await api('',{image:{id,data:DHStore.images.memory.get('img:'+id)}})
+ }
+ if(hosted){await api('',{title,data});return ''}
+ // An older host has nowhere to put images. Send them inside the version while they fit.
+ const whole=DHStore.images.inline(data);
+ if(new TextEncoder().encode(JSON.stringify({title,data:whole})).length<1400000){await api('',{title,data:whole});return ''}
+ await DHStore.images.keep(refs);await api('',{title,data});
+ return ' Its images stay in this browser until the host is updated. Export all projects to move them to another device.'
+}
 const stamp=()=>new Date().toISOString().slice(0,16).replace('T',' ');
 async function list(note=''){
  $('archiveList').replaceChildren();msg('Loading versions…');
@@ -566,9 +710,13 @@ async function list(note=''){
    try{
     const data=await api('?id='+encodeURIComponent(row.id));
     if(!data?.rooms?.['First sketch']||!data.fields||!Array.isArray(data.history))throw Error('Unrecognized version.');
-    await api('',{title:'Before restore '+stamp(),data:all()});
-    delete data.fields.returned;localStorage.setItem(localKey,JSON.stringify({fields:data.fields,history:data.history,studio:data.studio,projects:data.projects}));
-    localStorage.setItem(draftKey,JSON.stringify(data.rooms));
+    await saveVersion('Before restore '+stamp());
+    await DHStore.images.migrate(data);
+    for(const id of await DHStore.images.load(DHStore.images.refs(data))){
+     try{const found=await api('?image='+id.slice(4));if(found.data)await DHStore.images.unpack({[id]:found.data})}catch{}
+    }
+    delete data.fields.returned;
+    if(!DHStore.write(localKey,JSON.stringify({fields:data.fields,history:data.history,studio:data.studio,projects:data.projects}))||!DHStore.write(draftKey,JSON.stringify(data.rooms)))throw Error('This browser has no room for that version. Your backup was saved.');
     window.restoringStudy=true;location.reload();
    }catch(e){msg(e.message);b.disabled=false}
   };
@@ -582,10 +730,11 @@ $('refreshList').onclick=()=>{offset=0;list()};
 $('older').onclick=()=>{offset+=20;list()};$('newer').onclick=()=>{offset=Math.max(0,offset-20);list()};
 $('publishStudy').onclick=async()=>{
  $('publishStudy').disabled=true;msg('Saving…');
- try{await api('',{title:$('versionName').value.trim()||'All projects '+stamp(),data:all()});offset=0;await list('Private version saved. Refresh Saved studies on your other device.')}
+ try{const extra=await saveVersion($('versionName').value.trim()||'All projects '+stamp());offset=0;await list('Private version saved.'+(extra||' Refresh Saved studies on your other device.'))}
  catch(e){msg(e.message)}finally{$('publishStudy').disabled=false}
 };
 if(location.protocol==='file:')$('versions').hidden=true;
+window.exportImages=()=>JSON.stringify(DHStore.images.pack(workspace())).replaceAll('<','\\u003c');
 window.exportStudy=()=>JSON.stringify(workspace()).replaceAll('<','\\u003c');
 })();
 
@@ -1168,7 +1317,8 @@ function init(s,c={}) {
     audience:'Design review', argument:pilot?'Two wings define an outdoor room facing southeast.':'',
     short:'', reviewDate:'', reviewer:'', proof:'', printCheck:'', credited:'',
     sourceRevision:rev(c), camera:'', exceptions:[], trials:[], actions:'',
-    transfer:{model:'',level:'',purpose:'',notes:'',returned:''}
+    transfer:{model:'',level:'',purpose:'',notes:'',returned:''},
+    client:{title:'',footer:'Concept design for discussion',pages:[]}
   };
   for(const k of Object.keys(defaults)) if(s[k]===undefined) s[k]=defaults[k];
   return s;
@@ -1273,6 +1423,8 @@ function preflight(s,c) {
   for(const pin of c.pins||[])if(pin.stale&&pin.kind==='Current')problems.push('Capture changed · '+pin.name);
   for(const item of s.items)if(!item.omit&&item.viewRev&&!text(item.viewRecord))problems.push('View record missing · '+item.id);
   if(!rev(c)) problems.push('Design revision missing');
+  if(c.pending)problems.push('Design changed since '+rev(c)+'. Save a checkpoint');
+  if(c.gaps)problems.push(c.gaps+' value'+(c.gaps>1?'s differ':' differs')+' from the dimensions file');
   if(a.extras.length)problems.push('Remove or register untracked files');
   if(s.story.some(x=>x.pin&&!c.pins?.some(y=>y.pin===x.pin&&y.kind!=='Archive only')))problems.push('Storyboard contains a retired capture');
   if(!text(s.reviewer)||!text(s.reviewDate)) problems.push('Record reviewer and date');
@@ -1357,7 +1509,7 @@ function mount(root,s,save,c={}) {
   init(s,c);
   let section=c.story?'Storyboard':'Overview', flash='', busy=false, timer;
   const esc=escape, e=escape;
-  const tabs=['Overview','Register','Storyboard','Close-out','Versions','Trial log'];
+  const tabs=['Overview','Register','Storyboard','Client pages','Close-out','Versions','Trial log'];
   function overview(){
     const r=preflight(s,c), checked=r.rows.filter(x=>x.status==='Matched').length;
     return '<h2>Prepare a review</h2><p>'+esc(c.project)+' · '+esc(c.revision)+'</p>'+
@@ -1385,7 +1537,7 @@ function mount(root,s,save,c={}) {
     return (host.DHScheme?.selected && c.scheme)?host.DHScheme.selected(c.scheme):null;
   }
   function reportPanel() {
-    if(['Overview','Trial log','Storyboard'].includes(section))return '';
+    if(['Overview','Trial log','Storyboard','Client pages'].includes(section))return '';
     const r=preflight(s,c);
     return `<div class="dd-panel"><strong>${r.candidate?'Review candidate':'Working draft'} · ${e(rev(c)||'Revision unknown')}</strong>
       <p>${r.rows.filter(x=>x.status==='Matched').length} of ${r.rows.filter(x=>x.status!=='Excluded').length} required records match the most recent scan. ${r.problems.length} checks open.</p>
@@ -1449,6 +1601,22 @@ function mount(root,s,save,c={}) {
     const n=timing(s.story);
     return 'Planned '+clock(n.planned)+' · Rehearsed '+clock(n.actual)+' · Available '+clock(Math.max(0,Number(s.seconds)-Number(s.reserve)));
   }
+  function clientPages(){
+    const pins=(c.pins||[]).filter(a=>a.kind!=='Archive only');
+    return `<p>One idea, one image and one headline per page, in words the client would use. Review notes, findings and revision codes stay out of this export.</p>
+      ${group(box('client.title','Project title for the client','text',c.project),box('client.footer','Line at the foot of every page'))}
+      ${s.client.pages.map((x,i)=>{
+        const path='client.pages.'+i+'.',src=c.client.source(x)?c.client.src(x):'',card=pins.find(a=>a.pin===x.pin);
+        return panel('Page '+(i+1),(src?`<img src="${e(src)}" alt="Page ${i+1} image" style="display:block;max-width:100%;max-height:240px;margin:10px 0">`:'')+
+          group(`<label>Study wall capture<select data-field="${path}pin"><option value="">${x.image?'Using an added image':'Select a drawing'}</option>${pins.map(p=>`<option value="${e(p.pin)}" ${p.pin===x.pin?'selected':''}>${e(p.name+' · '+p.rev)}</option>`).join('')}</select></label>`,
+          `<label>Or add a render, photo or drawing<input type="file" accept="image/png,image/jpeg,image/webp" data-client-image="${i}"></label>`)+
+          (card?.finding?'<p>Your wall note, not exported · '+e(card.finding)+'</p>':'')+
+          box(path+'headline','Headline · what should the client remember?')+box(path+'text','One supporting sentence, if it helps','long')+
+          line(i?btn('clientUp','Move earlier',i):'',i<s.client.pages.length-1?btn('clientDown','Move later',i):'',btn('clientDrop','Remove page',i)));
+      }).join('')}
+      ${line(btn('clientAdd','Add page'),pins.length?btn('clientWall','Add a page for each current capture'):'')}
+      ${line(btn('clientPreview','Preview'),btn('clientExport','Export client HTML','',true))}`;
+  }
   function closeout(){
     return `<p>Capture evidence before freezing a candidate. Approval and distribution remain separate team decisions.</p>
       ${group(box('reviewer','Independent reviewer'),box('reviewDate','Review date','date'))}
@@ -1509,7 +1677,7 @@ function mount(root,s,save,c={}) {
       </style>
       ${line(...tabs.map((v,i)=>btn('tab',v,i,section===v)))}
       <div data-report>${reportPanel()}</div><p data-message role="status">${esc(flash)}</p>
-      ${[overview,register,storyboard,closeout,versions,trial][tabs.indexOf(section)]()}
+      ${[overview,register,storyboard,clientPages,closeout,versions,trial][tabs.indexOf(section)]()}
       </div>`;
   }
   function message(v){
@@ -1546,6 +1714,7 @@ function mount(root,s,save,c={}) {
       obj.pin=value;obj.actual='';draw();save();return
     }
     obj[k]=value;
+    if(path.startsWith('client.')&&k==='pin'){if(value)obj.image='';draw();save();return}
     if(path.startsWith('story.')&&['title','ref','claim'].includes(k)&&before!==value){
       obj.actual='';
       root.querySelector('[data-field="'+path.slice(0,idx)+'.actual"]').value='';
@@ -1567,6 +1736,12 @@ function mount(root,s,save,c={}) {
     message('');save();
   };
   root.onchange=async ev=>{
+    if(ev.target.dataset.clientImage!==undefined&&ev.target.files.length){
+      const x=s.client.pages[Number(ev.target.dataset.clientImage)];
+      try{const image=await c.client.image(ev.target.files[0]);if(!root.isConnected)return;x.image=image;x.pin='';flash='';draw();save()}
+      catch{message('Choose a readable PNG, JPEG or WebP image.')}
+      return;
+    }
     if(!ev.target.dataset.scan||busy||!ev.target.files.length)return;
     busy=true;message('Reading selected files…');
     try{
@@ -1624,6 +1799,14 @@ function mount(root,s,save,c={}) {
       if(!host.confirm('Remove this scene from the current draft? Frozen versions stay unchanged.'))return;
       s.story.splice(i,1);
     }
+    if(action==='clientAdd')s.client.pages.push({pin:'',image:'',headline:'',text:''});
+    if(action==='clientWall')for(const p of c.pins)if(p.kind==='Current'&&!s.client.pages.some(x=>x.pin===p.pin))s.client.pages.push({pin:p.pin,image:'',headline:'',text:''});
+    if(action==='clientUp'||action==='clientDown'){const a=s.client.pages,j=i+(action==='clientUp'?-1:1);[a[i],a[j]]=[a[j],a[i]]}
+    if(action==='clientDrop'){if(!host.confirm('Remove this page from the client export?'))return;s.client.pages.splice(i,1)}
+    if(action==='clientPreview'||action==='clientExport'){
+      const issues=c.client.check(s.client);if(issues.length)return message(issues.join(' '));
+      message('');return action==='clientExport'?c.client.save(s.client):c.client.preview(s.client);
+    }
     if(action==='exception')s.exceptions.push({owner:'',note:'',action:'',state:'Open'});
     if(action==='useFinding'||action==='keepClaim'){
       const x=s.story[i],p=c.pins.find(a=>a.pin===x.pin);
@@ -1678,6 +1861,118 @@ function route(points,zones){
 }
 h.DHChecks={compare,route};if(typeof module!=='undefined')module.exports=h.DHChecks
 })(globalThis)
+</script>
+<script>/* Design Helper V3 | one shared dimensions file. The Studio and any drawing or model script read the same JSON.
+   Metres inside. The file may use m, cm, mm or ft. x runs east and y south from the lot's north-west corner. */
+(function(host){
+ 'use strict';
+ const schema='design-helper-dimensions/1',factors={m:1,cm:.01,mm:.001,ft:.3048},siteKeys=['w','d','front','back','left','right'],blockKeys=['x','y','w','d','h'];
+ const names={w:'width',d:'depth',front:'north setback',back:'south setback',left:'west setback',right:'east setback',target:'gross target',x:'x',y:'y',h:'height'};
+ const tidy=n=>+n.toFixed(5),num=n=>typeof n==='number'&&Number.isFinite(n);
+ function read(source){
+  let raw;try{raw=typeof source==='string'?JSON.parse(source):source}catch{throw Error('This is not a readable JSON file.')}
+  if(raw?.schema!==schema)throw Error('Expected "schema": "'+schema+'".');
+  const f=factors[raw.units];if(!f)throw Error('Set "units" to m, cm, mm or ft.');
+  const length=(v,where,min=-Infinity)=>{if(!num(v)||v*f<min)throw Error(where+' needs a '+(min>0?'positive ':'')+'number.');return tidy(v*f)};
+  const area=(v,where)=>{if(!num(v)||v<=0)throw Error(where+' needs a positive area.');return tidy(v*f*f)};
+  const list=(v,where)=>{
+   if(v===undefined)return [];if(!Array.isArray(v))throw Error('"'+where+'" must be a list.');
+   const ids=v.map(x=>x?.id);if(ids.some(id=>typeof id!=='string'||!id.trim()))throw Error('Every entry in "'+where+'" needs an id.');
+   if(new Set(ids).size!==ids.length)throw Error('"'+where+'" repeats an id.');return v
+  };
+  const site={};
+  for(const k of siteKeys)if(raw.site?.[k]!==undefined)site[k]=length(raw.site[k],'Site '+names[k],k==='w'||k==='d'?.01:0);
+  if(raw.site?.target!==undefined)site.target=area(raw.site.target,'Site gross target');
+  for(const k of ['source','date'])if(typeof raw.site?.[k]==='string')site[k]=raw.site[k];
+  const schemes=list(raw.schemes,'schemes').map(o=>{
+   const blocks=list(o.blocks,'blocks').map(b=>({id:b.id,...Object.fromEntries(blockKeys.map(k=>[k,length(b[k],(o.name||o.id)+', block '+b.id+', '+names[k],k==='x'||k==='y'?-Infinity:.01)]))}));
+   if(!blocks.length)throw Error((o.name||o.id)+' has no blocks.');
+   return {id:o.id,name:String(o.name||o.id),note:String(o.note||''),blocks}
+  });
+  const rooms=list(raw.rooms,'rooms').map(r=>{
+   const name=String(r.name||r.id),rects=(r.rects||[]).map(q=>{
+    if(!Array.isArray(q)||q.length!==4)throw Error(name+' needs rectangles as [x0, y0, x1, y1].');
+    const [a,b,c,d]=q.map(v=>length(v,name));if(c<=a||d<=b)throw Error(name+' has a rectangle with no area.');return [a,b,c,d]});
+   const out={id:r.id,name,rects,block:typeof r.block==='string'?r.block:''};
+   if(rects.length)out.drawn=tidy(host.DHScheme.footprint(rects.map(([a,b,c,d])=>({x:a,y:b,w:c-a,d:d-b}))));
+   if(r.area!==undefined)out.area=area(r.area,name);else if(rects.length)out.area=out.drawn;else throw Error(name+' needs an area or rectangles.');
+   return out
+  });
+  const chosen=raw.chosen??schemes[0]?.id;
+  if(schemes.length&&!schemes.some(o=>o.id===chosen))throw Error('"chosen" does not match a scheme.');
+  if(!schemes.length&&!rooms.length&&!Object.keys(site).length)throw Error('The file has no site, rooms or schemes.');
+  return {raw,project:String(raw.project||''),revision:String(raw.revision||''),site,rooms,schemes,chosen}
+ }
+ // Problems inside the file itself: rooms drawn off their brief, or outside the chosen scheme.
+ function review(data){
+  const out=[],scheme=data.schemes.find(o=>o.id===data.chosen);
+  for(const r of data.rooms){
+   if(r.drawn!==undefined&&Math.abs(r.drawn-r.area)>r.area*.05)out.push(r.name+' is drawn at '+tidy(r.drawn).toFixed(1)+' m² against '+r.area.toFixed(1)+' m² in the brief.');
+   if(scheme&&r.rects.length){
+    const outside=r.rects.some(([a,b,c,d])=>{
+     // Compare the covered area so a room may cross two touching blocks.
+     const parts=scheme.blocks.map(k=>({x:Math.max(a,k.x),y:Math.max(b,k.y),w:Math.min(c,k.x+k.w)-Math.max(a,k.x),d:Math.min(d,k.y+k.d)-Math.max(b,k.y)})).filter(p=>p.w>0&&p.d>0);
+     return host.DHScheme.footprint(parts)<(c-a)*(d-b)-.001});
+    if(outside)out.push(r.name+' falls outside '+scheme.name+'.')
+   }
+  }
+  return out
+ }
+ // Match by id first, then by name, so a project started in the Studio can adopt the file's ids.
+ const same=(a,b)=>String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase();
+ const match=(list,x,all)=>list.find(a=>a.id===x.id)||list.find(a=>same(a.name,x.name)&&!all.some(b=>b.id===a.id));
+ function compare(s,data){
+  const out=[],differ=(what,a,b,unit)=>{if(!num(a)||Math.abs(a-b)>.001)out.push({what,studio:num(a)?+a.toFixed(3)+' '+unit:'empty',file:+b.toFixed(3)+' '+unit})};
+  for(const k of [...siteKeys,'target'])if(data.site[k]!==undefined)differ('Site '+names[k],s.site[k],data.site[k],k==='target'?'m²':'m');
+  for(const r of data.rooms){const x=match(s.rooms,r,data.rooms);if(x)differ(r.name+' area',x.area,r.area,'m²');else out.push({what:r.name,studio:'missing',file:+r.area.toFixed(2)+' m²'})}
+  for(const o of data.schemes){
+   const x=match(s.options,o,data.schemes);if(!x){out.push({what:o.name,studio:'missing',file:o.blocks.length+' block'+(o.blocks.length>1?'s':'')});continue}
+   for(const b of o.blocks){const y=x.blocks.find(a=>a.id===b.id);if(!y)out.push({what:o.name+', block '+b.id,studio:'missing',file:b.w+' × '+b.d+' m'});else for(const k of blockKeys)differ(o.name+', block '+b.id+', '+names[k],y[k],b[k],'m')}
+   for(const y of x.blocks)if(!o.blocks.some(b=>b.id===y.id))out.push({what:o.name+', block '+y.id,studio:'present',file:'missing'})
+  }
+  if(data.rooms.length)for(const x of s.rooms)if(!data.rooms.some(r=>match(s.rooms,r,data.rooms)===x))out.push({what:x.name||'Unnamed space',studio:'present',file:'missing'});
+  return out
+ }
+ // The file wins for everything it names. Options and spaces it does not name stay.
+ function apply(s,data){
+  Object.assign(s.site,data.site);
+  for(const r of data.rooms){
+   const x=match(s.rooms,r,data.rooms);
+   if(x&&x.id!==r.id){const old=x.id;x.id=r.id;for(const o of s.options){o.map[r.id]=o.map[old]??'';delete o.map[old]}for(const l of s.links){if(l.a===old)l.a=r.id;if(l.b===old)l.b=r.id}}
+   if(x)Object.assign(x,{name:r.name,area:r.area});else{s.rooms.push({id:r.id,name:r.name,area:r.area});for(const o of s.options)o.map[r.id]??=''}}
+  for(const o of data.schemes){
+   let x=match(s.options,o,data.schemes);if(x)x.id=o.id;
+   if(!x){x={id:o.id,name:o.name,note:o.note,blocks:[],map:{}};s.options.push(x)}
+   x.name=o.name;if(o.note)x.note=o.note;x.blocks=structuredClone(o.blocks);
+   for(const r of s.rooms){
+    const told=data.rooms.find(a=>a.id===r.id)?.block,has=id=>x.blocks.some(b=>b.id===id);
+    x.map[r.id]=has(told)?told:has(x.map[r.id])?x.map[r.id]:x.blocks.length===1?x.blocks[0].id:''
+   }
+  }
+  if(data.schemes.length){
+   // A new project starts with one empty option. Drop it once real ones arrive.
+   s.options=s.options.filter(o=>data.schemes.some(x=>x.id===o.id)||o.blocks.some(b=>blockKeys.some(k=>b[k]!==null)));
+   s.selectedId=data.chosen
+  }
+ }
+ // Writes the Studio's values back in the file's own units and keeps entries the Studio does not use.
+ function write(s,revision,raw){
+  const base=raw?structuredClone(raw):{schema,units:'m',frame:'x east, y south from the north-west lot corner'},f=factors[base.units];
+  const out=n=>tidy(n/f),sq=n=>tidy(n/f/f);
+  const complete=s.options.filter(o=>o.blocks.length&&o.blocks.every(b=>blockKeys.every(k=>num(b[k]))));
+  const site={...base.site};
+  for(const k of siteKeys)if(num(s.site[k]))site[k]=out(s.site[k]);
+  if(num(s.site.target))site.target=sq(s.site.target);
+  for(const k of ['source','date'])if(s.site[k])site[k]=s.site[k];
+  const rooms=s.rooms.filter(r=>num(r.area)).map(r=>({...(base.rooms||[]).find(x=>x.id===r.id),id:r.id,name:r.name,area:sq(r.area)}));
+  const schemes=complete.map(o=>({...(base.schemes||[]).find(x=>x.id===o.id),id:o.id,name:o.name,note:o.note||'',blocks:o.blocks.map(b=>({id:b.id,...Object.fromEntries(blockKeys.map(k=>[k,out(b[k])]))}))}));
+  const result={...base,project:s.project,revision,site,rooms,schemes};
+  if(complete.length)result.chosen=(complete.find(o=>o.id===s.selectedId)||complete[0]).id;else delete result.chosen;
+  return result
+ }
+ host.DHDimensions={schema,read,review,compare,apply,write};
+ if(typeof module!=='undefined')module.exports=host.DHDimensions
+})(globalThis);
 </script>
 <script>﻿(()=>{
 const el=id=>document.getElementById(id), fresh=()=>({
@@ -2757,7 +3052,8 @@ if(!projects.has('ridge'))projects.set('ridge',hillside());
 
 if(!projects.has('weather'))projects.set('weather',previous?.pilot?previous:fresh());
 if(!saved&&previous&&!previous.pilot)projects.set('existing',previous);
-let key=saved?.key||(!saved&&previous&&!previous.pilot?'existing':'weather');
+let tabKey='';try{tabKey=sessionStorage.getItem('dh-tab'+DHStore.suffix)||''}catch{}
+let key=(projects.has(tabKey)||['beds','walk','bay'].includes(tabKey))&&tabKey||saved?.key||(!saved&&previous&&!previous.pilot?'existing':'weather');
 const examples={beds:['Eight Beds','room'],walk:['Breezeway','study'],bay:['Revit bay','model']};
 if(!projects.has(key)&&!Object.hasOwn(examples,key))key='weather';
 let w=projects.get(key)||projects.get('weather'),active,controller;
@@ -2779,6 +3075,9 @@ function switchProject(next,save=true){
  key=next;const example=examples[key];
  w=projects.get(key)||projects.get('weather');
  refreshPicker();
+ try{sessionStorage.setItem('dh-tab'+DHStore.suffix,key)}catch{}
+ if(!example)w.base??=designState(w);
+ el('dupproj').hidden=!!example;el('delproj').hidden=!!example||builtIn(key);
  el('notes').hidden=key!=='beds';
  el('projectType').textContent=example||key==='ridge'?'Test project':key==='weather'?'Pilot':'Project';
  for(const b of document.querySelectorAll('[data-page]'))b.hidden=!!example||['room','study','model'].includes(b.dataset.page);
@@ -2794,15 +3093,120 @@ function clean(v){
 window.projectBackup=()=>({schema:1,key,items:[...projects].map(([id,v])=>[id,clean(v)])});
 picker.onchange=()=>switchProject(picker.value);
 
-function current(){return JSON.stringify([w.d,w.s,w.lines])}
-const orig=fresh(),baseline=JSON.stringify([orig.d,orig.s,orig.lines]);
-function revision(){return w.pilot&&!w.traceChanged&&current()===baseline?'P2':'D'+w.rev}
-function store(changed=true){
- if(changed)w.rev++;
+/* A stable print of geometry and programme only. Wording, notes and names never change it. */
+function digest(str){
+ let a=0xdeadbeef,b=0x41c6ce57;
+ for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
+ a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);
+ return (4294967296*(2097151&b)+(a>>>0)).toString(36)
+}
+function designState(v){
+ const s=v.s,site=s.site||{};
+ return digest(JSON.stringify([
+  ['w','d','front','back','left','right','target'].map(k=>site[k]??null),
+  s.rooms.map(r=>[r.id,r.area]),s.links.map(l=>[l.a,l.b,l.kind]),s.selectedId,
+  s.options.map(o=>[o.id,o.blocks.map(b=>[b.id,b.x,b.y,b.w,b.d,b.h]),o.map,o.seat||null,o.screen||null]),v.lines||[],
+  (v.drawings?.buildings||[]).flatMap(b=>b.views).map(a=>[a.kind,a.z,a.ink,a.image||null,a.scale??100,a.dx||0,a.dy||0,(a.rooms||[]).map(r=>r.ink).filter(i=>i.length)]).filter(a=>a[2].length||a[3]||a[7].length)
+ ]))
+}
+const orig=fresh();
+// The revision counts named checkpoints. Typing and drawing never move it.
+function revision(){return w.pilot&&w.rev===2?'P2':'D'+w.rev}
+const pending=()=>designState(w)!==w.base;
+function store(){
  w.s.project=w.d.brief.title||'Untitled';
  refreshPicker();window.storeDesign();label()
 }
-function label(){el('projectname').textContent=w.s.project+'   /   '+revision()}
+function label(){el('projectname').textContent=w.s.project+'   /   '+revision()+(pending()?' · design changed since':'')}
+function checkpoint(){
+ const name=prompt('Name this checkpoint. '+revision()+' becomes D'+(w.rev+1)+'.')?.trim();if(!name)return;
+ w.rev++;(w.checkpoints??=[]).push({rev:'D'+w.rev,name:name.slice(0,120),at:new Date().toISOString()});w.base=designState(w);
+ store();if(['flow','delivery'].includes(active))go(active)
+}
+
+/* Two tabs. Other projects follow the tab that changed them. The project open here waits for a choice. */
+const held=new Map();
+window.adoptProjects=(items,ids,editing)=>{
+ const theirs=new Map(items);
+ for(const id of ids){
+  const next=theirs.get(id)||null;
+  if(next&&!held.has(id)&&projects.has(id)&&JSON.stringify(next)===JSON.stringify(clean(projects.get(id))))continue;
+  if(held.has(id)||(id===key&&projects.has(id))){
+   held.set(id,{next,dirty:editing||held.get(id)?.dirty||false,at:held.get(id)?.at??JSON.stringify(clean(projects.get(id)))});continue
+  }
+  if(next){
+   const f=projects.get(id)?.f;if(f?.trials?.length)Object.assign(next.f,{trials:f.trials,actions:f.actions});
+   projects.set(id,next);DHStore.images.load(DHStore.images.refs(next))
+  }else if(!['weather','ridge'].includes(id))projects.delete(id)
+ }
+ if(Object.hasOwn(examples,key))w=projects.get('weather');
+ refreshPicker();showHeld()
+};
+// Saves keep the other tab's version of a held project until the designer chooses.
+window.applyHeld=ws=>{
+ if(!held.size)return ws;
+ const items=[];
+ for(const [id,v] of ws.projects.items){const h=held.get(id);if(!h)items.push([id,v]);else{if(JSON.stringify(v)!==h.at)h.dirty=true;if(h.next)items.push([id,h.next])}}
+ for(const [id,h] of held)if(h.next&&!projects.has(id))items.push([id,h.next]);
+ showHeld();return {...ws,projects:{...ws.projects,items}}
+};
+window.heldEdits=()=>[...held.values()].some(h=>h.dirty);
+function showHeld(){
+ const [entry]=held;if(!entry)return;
+ const [id,h]=entry,name='“'+(projects.get(id)?.s.project||'Untitled')+'”',gone=!h.next;
+ const latest=async()=>{
+  held.delete(id);
+  if(gone&&!['weather','ridge'].includes(id))projects.delete(id);
+  else if(h.next){await DHStore.images.load(DHStore.images.refs(h.next));projects.set(id,h.next)}
+  settle(projects.has(id)?id:'weather')
+ };
+ const copy=async()=>{
+  const mine=projects.get(id),next='p-'+crypto.randomUUID();held.delete(id);
+  await DHStore.images.unpack(DHStore.images.pack(mine));
+  mine.d.brief.title=mine.s.project=(mine.s.project||'Untitled')+' · other version';projects.set(next,mine);
+  if(h.next)projects.set(id,h.next);else if(['weather','ridge'].includes(id))projects.set(id,id==='ridge'?hillside():fresh());else projects.delete(id);
+  settle(next)
+ };
+ const settle=next=>{DHStore.risk(false);DHStore.banner();const at=active;last.set(next,at);active=null;switchProject(next);showHeld()};
+ if(h.dirty){DHStore.risk(true);DHStore.banner(name+(gone?' was deleted':' was also changed')+' in another tab. Your edits here are not saved yet, and neither version has been overwritten.',[['Keep mine as a separate project',copy],[gone?'Accept the deletion':'Use the other tab’s version',latest]])}
+ else DHStore.banner(name+(gone?' was deleted':' was changed')+' in another tab. This tab still shows the earlier version.',gone?[['Close it here',latest],['Keep it as a separate project',copy]]:[['Show the latest',latest]])
+}
+
+/* Duplicate, delete and bring in projects */
+const builtIn=id=>id==='weather'||id==='ridge';
+function duplicateProject(){
+ const title=prompt('Name the copy.',(w.s.project||'Untitled')+' copy')?.trim();if(!title)return;
+ const v=clean(w),id='p-'+crypto.randomUUID();v.d.brief.title=v.s.project=title;projects.set(id,v);last.set(id,active);active=null;switchProject(id)
+}
+function deleteProject(){
+ if(builtIn(key)||Object.hasOwn(examples,key))return;
+ if(!confirm('Delete “'+(w.s.project||'Untitled')+'” from this browser? This removes its brief, drawings, study wall, reviews and private log. It cannot be undone. Export all projects first if you may need it.'))return;
+ const id=key,images=DHStore.images.refs(w);
+ projects.delete(id);if(held.delete(id)){DHStore.risk(false);DHStore.banner()}
+ try{localStorage.removeItem('dh-private-'+id)}catch{}
+ active=null;last.delete(id);switchProject([...projects.keys()].filter(k=>!builtIn(k)).pop()||'weather');
+ const used=new Set(DHStore.images.refs([...projects.values()]));DHStore.images.remove(images.filter(i=>!used.has(i)))
+}
+async function openExport(file){
+ const say=t=>DHStore.banner(t,[['Close',()=>DHStore.banner()]]);
+ try{
+  const doc=new DOMParser().parseFromString(await file.text(),'text/html'),part=id=>JSON.parse(doc.getElementById(id)?.textContent||'{}');
+  const items=part('savedStudy').projects?.items;if(!Array.isArray(items))throw Error();
+  await DHStore.images.unpack(part('savedImages'));let added=[];
+  for(const [from,v] of items){
+   if(!v?.d?.brief||!v.s?.options?.length||!v.f)continue;
+   if(builtIn(from)&&!v.desk?.cards?.length&&designState(v)===designState(from==='ridge'?hillside():orig))continue;
+   await DHStore.images.migrate(v);
+   const mine=projects.get(from);
+   if(mine&&JSON.stringify(clean(mine))===JSON.stringify(clean(v)))continue;
+   const id=mine||typeof from!=='string'||!from.startsWith('p-')?'p-'+crypto.randomUUID():from;
+   if(mine)v.d.brief.title=v.s.project=(v.s.project||'Untitled')+' · opened copy';
+   v.base??=designState(v);projects.set(id,v);added.push([id,v.s.project])
+  }
+  if(!added.length)return say('No new projects in that file. Everything in it is already here.');
+  switchProject(added[0][0]);say('Added '+added.map(a=>a[1]).join(', ')+'. Your other projects are unchanged.')
+ }catch{say('That file is not a Studio export. Choose the HTML file made by Export all projects.')}
+}
 window.publicVersion=()=>{
  const v=structuredClone(w);v.f.trials=[];v.f.actions='';if(v.f.transfer)v.f.transfer.returned='';return v
 };
@@ -2828,11 +3232,11 @@ function floorKey(b){
 }
 function changed(a){
  const x=allViews().find(x=>x.l.id===a.id);
- return !x||(a.levels&&floorKey(x.b)!==a.levels)||(a.under&&(allViews().find(t=>t.l.id===a.under)?.l.edited||0)!==a.underVersion)||a.version!==[x.b.name,x.v.edited||0,x.l.edited||0].join('/')
+ return !x||(a.levels&&floorKey(x.b)!==a.levels)||(a.under&&(allViews().find(t=>t.l.id===a.under)?.l.edited||0)!==a.underVersion)||a.version.split('/').slice(-2).join('/')!==[x.v.edited||0,x.l.edited||0].join('/')
 }
 function desk(root){
  const d=w.desk??={cards:[],question:'',test:'',next:''};
- const recent=allViews().filter(x=>x.l.note||x.l.ink.length).sort((a,b)=>(b.l.edited||0)-(a.l.edited||0));
+ const recent=allViews().filter(x=>x.l.note||x.l.ink.length).sort((a,b)=>Math.max(b.l.edited||0,b.l.noted||0)-Math.max(a.l.edited||0,a.l.noted||0));
  const prompt=key==='weather'?'Can a child reach the bathroom while dinner continues?':key==='ridge'?'Can someone descend to the garden without crossing the dining area?':w.d.brief.first||'What would change your design?';
  const trail=document.createElement('div');trail.className='desk';root.prepend(trail);
  trail.innerHTML=`<div class="desk-head"><div><small>Current study</small><h2>What are we testing?</h2></div><button id="resume" class="primary">${recent.length?'Resume drawing':'Start a sketch'}</button></div>
@@ -2844,7 +3248,7 @@ function desk(root){
  <div class="row"><button id="make-story">Build storyboard</button><button id="save-review">Export review HTML</button><button id="lab">Review & delivery</button></div>
  <p role="status" id="desk-alert"></p>`;
  const q=s=>trail.querySelector(s);
- for(const f of trail.querySelectorAll('[data-note]')){f.value=d[f.dataset.note];f.oninput=()=>{d[f.dataset.note]=f.value;store(false)}}
+ for(const f of trail.querySelectorAll('[data-note]')){f.value=d[f.dataset.note];f.oninput=()=>{d[f.dataset.note]=f.value;store()}}
  for(const {b,v,l} of recent){
   const a=document.createElement('button');a.textContent=b.name+' / '+l.title+' · '+(l.note||l.ink.length+' strokes').slice(0,100);
   a.onclick=()=>openView(l.id);q('.desk-links').append(a)
@@ -2858,13 +3262,13 @@ function desk(root){
   <label>Place in review<select><option>Current</option><option>Alternative</option><option>Archive only</option></select></label>
   <label>Finding or trade-off<textarea rows="2"></textarea></label>
   <div class="row"><button>Open source</button><button ${!i?'disabled':''}>Earlier</button><button>Remove pin</button></div>`;
-  card.querySelector('img').src=a.image;
+  card.querySelector('img').src=pic(a.image);
   const kind=card.querySelector('select'),finding=card.querySelector('textarea');
-  kind.value=a.kind;kind.onchange=()=>{a.kind=kind.value;store(false)};
-  finding.value=a.finding;finding.oninput=()=>{a.finding=finding.value;store(false)};
+  kind.value=a.kind;kind.onchange=()=>{a.kind=kind.value;store()};
+  finding.value=a.finding;finding.oninput=()=>{a.finding=finding.value;store()};
   const [open,up,drop]=card.querySelectorAll('button');open.onclick=()=>openView(a.id,a);
-  up.onclick=()=>{d.cards.splice(i,1);d.cards.splice(i-1,0,a);store(false);refresh()};
-  drop.onclick=()=>{if(confirm('Remove the capture from the wall? Your drawing stays.')){d.cards.splice(i,1);store(false);refresh()}};
+  up.onclick=()=>{d.cards.splice(i,1);d.cards.splice(i-1,0,a);store();refresh()};
+  drop.onclick=()=>{if(confirm('Remove the capture from the wall? Your drawing stays.')){d.cards.splice(i,1);store();refresh()}};
   q('.desk-cards').append(card)
  });
  function get(){
@@ -2879,16 +3283,14 @@ function desk(root){
   const f=DHDelivery.init(w.f,{project:w.s.project,pilot:w.pilot,revision:revision()});
   if(f.story.some(a=>a.title||a.claim)&&!confirm('Replace the current storyboard with this sequence? Frozen versions stay intact.'))return;
   f.argument=d.question||prompt;f.story=cards.map(a=>({title:a.name,claim:a.finding,ref:a.type==='section'?'A03':'A02',seconds:40,actual:'',feedback:'',pin:a.pin,wallText:a.finding}));
-  store(false);w.openStory=true;go('delivery')
+  store();w.openStory=true;go('delivery')
  };
  function show(exporting){
   const cards=get();if(!cards)return;
   const deck=reviewHTML(w.s.project,revision(),d,cards,w.f);
   if(exporting)saveFile('Studio-review.html',deck,'text/html');
   else{
-   const modal=document.createElement('dialog');modal.style='width:95vw;height:92vh;padding:10px;border:0;border-radius:10px';
-   modal.innerHTML='<button>Close review</button><iframe title="Study presentation" style="width:100%;height:calc(100% - 52px);border:0"></iframe>';
-   modal.querySelector('iframe').srcdoc=deck;modal.querySelector('button').onclick=()=>modal.close();modal.onclose=()=>modal.remove();document.body.append(modal);modal.showModal()
+   showPages(deck,'Study presentation')
   }
  }
  q('#reviewShow').onclick=()=>show(false);q('#save-review').onclick=()=>show(true)
@@ -2898,7 +3300,7 @@ function reviewHTML(name,rev,d,cards,f){
  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safe(name)} · Design review</title>
  <style>*{box-sizing:border-box}body{margin:0;background:#f7f6ef;color:#193c38;font:17px/1.45 system-ui}nav{position:sticky;top:0;background:#173934;padding:10px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}button{padding:10px;border:0;border-radius:4px;font:inherit}article[hidden]{display:none}article{padding:3vw 5vw;display:grid;gap:3%;grid-template-columns:62% 35%;align-items:center;min-height:80vh;overflow-wrap:anywhere}img{width:100%;max-height:74vh;object-fit:contain}h1{font:normal clamp(25px,3vw,52px)/1.1 Georgia}small{color:#984329;font-weight:600}body.blind div{visibility:hidden}body.blind article{display:block}body.blind div{display:none}@media(max-width:740px){article{display:block}}@page{size:A3 landscape;margin:15mm}@media print{nav{display:none}article,article[hidden]{display:grid!important;min-height:254mm;padding:0;break-after:page}article:last-child{break-after:auto}img{max-height:232mm}article div{visibility:visible!important;display:block!important}h1{font-size:26pt}body{font-size:14pt}}</style>
  <nav><button id="prev">Previous</button><button id="next">Next</button><button id="blind">Drawing only</button><button onclick="print()">Print / PDF</button></nav>
- ${cards.map((a,i)=>`<article ${i?'hidden':''}><img alt="Study ${i+1}" src="${safe(a.image)}"><div><small>${safe(name)} / ${safe(rev)} / ${now} · ${i+1} of ${cards.length}</small>
+ ${cards.map((a,i)=>`<article ${i?'hidden':''}><img alt="Study ${i+1}" src="${safe(pic(a.image))}"><div><small>${safe(name)} / ${safe(rev)} / ${now} · ${i+1} of ${cards.length}</small>
  <h1>${safe(d.question||f.argument||name)}</h1><small>${safe(a.kind)} · ${safe(a.name)} · ${safe(a.rev)}</small>
  <p>${safe(a.finding??a.note)}</p><p>${safe(d.test)}</p>${i===cards.length-1&&d.next?'<b>Next check</b><p>'+safe(d.next)+'</p>':''}
  <small>Working study · Diagrammatic · Do not scale</small></div></article>`).join('')}
@@ -2981,12 +3383,12 @@ function taskPanel(root){
  <p data-msg role="status"></p><label>Designer disposition and follow-up<input data-k="decision"></label><button data-do="record">Record decision</button><div data-log></div>`;
  const q=s=>panel.querySelector(s),msg=t=>q('[data-msg]').textContent=t;
  const fields=panel.querySelectorAll('[data-k]');
- fields.forEach(f=>{const k=f.dataset.k;if(model[k]!==undefined)f.value=model[k];f.oninput=()=>{model[k]=f.value;msg('Draft changed. Freeze again before comparing.');store(false)}});
+ fields.forEach(f=>{const k=f.dataset.k;if(model[k]!==undefined)f.value=model[k];f.oninput=()=>{model[k]=f.value;msg('Draft changed. Freeze again before comparing.');store()}});
  const log=()=>{q('[data-source]').textContent=model.intent?'Frozen · '+model.intent.option+' · '+model.intent.revision:'No frozen task';
  q('[data-log]').textContent=model.log.slice(-6).map(x=>x.at.slice(0,10)+' · '+x.result).join(' / ')};
  log();
  function draft(){
-  const request={project:w.s.project,revision:revision(),option:name(),units:'mm'};
+  const request={project:w.s.project,revision:revision(),design:designState(w),option:name(),units:'mm'};
   for(const f of fields){const k=f.dataset.k;if(['geometry','decision'].includes(k))continue;if(!f.value.trim())throw Error('Complete '+f.parentElement.firstChild.textContent);request[k]=f.value.trim()}
   if(q('[data-k=geometry]').value.trim()){
    const {controls,objects}=JSON.parse(q('[data-k=geometry]').value);Object.assign(request,{controls,objects});
@@ -3032,10 +3434,80 @@ function taskPanel(root){
     }
     model.log.push({at:new Date().toISOString(),result});msg(result)
    }
-   log();store(false)
+   log();store()
   }catch(err){msg('Unverified · '+err.message)}
  }
  }
+}
+
+/* Shared dimensions file */
+function dimensionGaps(){return w.dims?DHDimensions.compare(w.s,DHDimensions.read(w.dims.raw)):[]}
+function dimensionsPanel(root){
+ const box=document.createElement('details');box.className='desk';box.id='dimensions';root.append(box);
+ let note='';
+ const draw=()=>{
+  const link=w.dims,data=link&&DHDimensions.read(link.raw),gaps=dimensionGaps(),issues=data?DHDimensions.review(data):[];
+  box.innerHTML='<summary></summary><p>Keep the lot, room and block sizes in one JSON file that your drawing and model scripts also read. The Studio reports any value that differs. <a href="https://github.com/bthackman/design-helper-v2/blob/v3-studio/v3/DIMENSIONS.md" target="_blank" rel="noopener">File format</a></p><label>Read a dimensions file<input type="file" accept=".json,application/json" data-dims-file></label><div class="row"><button data-dims="apply">Use the file’s values</button><button data-dims="save">Save dimensions file</button><button data-dims="unlink">Stop comparing</button></div><p role="status"></p><ul data-gaps></ul><ul data-issues></ul>';
+  box.querySelector('summary').textContent='Dimensions file · '+(!link?'none linked':link.name+' · '+(gaps.length?gaps.length+' value'+(gaps.length>1?'s differ':' differs'):'all values agree'));
+  box.querySelector('[role=status]').textContent=note||(link?'Read '+link.at.slice(0,10)+(data.revision?' · file revision '+data.revision:'')+'. Choose the file again after it changes on disk.':'');
+  const list=(sel,items)=>box.querySelector(sel).replaceChildren(...items.map(t=>{const li=document.createElement('li');li.textContent=t;return li}));
+  list('[data-gaps]',gaps.map(g=>g.what+' · Studio '+g.studio+' · file '+g.file));list('[data-issues]',issues);
+  box.querySelector('[data-dims=apply]').hidden=!gaps.length;box.querySelector('[data-dims=unlink]').hidden=!link
+ };
+ box.onchange=async e=>{
+  const file=e.target.files?.[0];if(!file)return;const target=w;
+  try{const data=DHDimensions.read(await file.text());if(w!==target)return;w.dims={name:file.name,at:new Date().toISOString(),raw:data.raw};note='';store()}
+  catch(err){note='Not read. '+err.message}
+  draw()
+ };
+ box.onclick=e=>{
+  const act=e.target.dataset?.dims;if(!act)return;
+  if(act==='apply'){DHDimensions.apply(w.s,DHDimensions.read(w.dims.raw));store();go('scheme');el('dimensions').open=true;return}
+  if(act==='unlink'){delete w.dims;store()}
+  if(act==='save'){const raw=DHDimensions.write(w.s,revision(),w.dims?.raw);saveFile(w.dims?.name||'dimensions.json',raw);w.dims={name:w.dims?.name||'dimensions.json',at:new Date().toISOString(),raw};store();note='Saved. Replace the copy your scripts read.'}
+  draw();note=''
+ };
+ draw();return draw
+}
+
+/* Client export. One idea, one image and one headline per page. No review notes, codes or findings. */
+async function shrink(file,edge,limit){
+ const img=await createImageBitmap(file),k=Math.min(1,edge/Math.max(img.width,img.height)),c=document.createElement('canvas');
+ c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);img.close();
+ for(const q of [.9,.8,.65,.5]){const url=c.toDataURL('image/webp',q);if(url.length<=limit)return url}
+ throw Error('Image too large. Choose a smaller one.')
+}
+const clientTools={
+ source:p=>p.pin?w.desk?.cards.find(a=>a.pin===p.pin)?.image||'':p.image||'',
+ src:p=>pic(clientTools.source(p)),
+ image:async file=>DHStore.images.put(await shrink(file,2200,1200000)),
+ check(c){
+  const out=[],heads=new Set(),images=new Set();
+  if(!c.pages.length)out.push('Add a page first.');
+  c.pages.forEach((p,i)=>{
+   const n='Page '+(i+1),h=p.headline.trim(),src=clientTools.source(p),card=w.desk?.cards.find(a=>a.pin===p.pin);
+   if(!src)out.push(n+' needs an image.');else if(src.startsWith('img:')&&!DHStore.images.memory.has(src))out.push(n+' uses an image that is not stored in this browser.');
+   else if(images.has(src))out.push(n+' repeats an image. Give each page its own.');images.add(src);
+   if(card&&card.kind==='Current'&&changed(card))out.push(n+' shows a drawing that has changed. Pin it again.');
+   if(!h)out.push(n+' needs a headline written for the client.');else if(h.length>90)out.push(n+' has a headline over 90 characters. Say one thing.');
+   else if(heads.has(h.toLowerCase()))out.push(n+' repeats a headline. Give each page its own idea.');heads.add(h.toLowerCase())
+  });
+  return out
+ },
+ html:c=>clientHTML(c.title.trim()||w.s.project,c.footer.trim(),c.pages.map(p=>({src:clientTools.src(p),headline:p.headline.trim(),text:p.text.trim()}))),
+ save:c=>saveFile((c.title.trim()||w.s.project).replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')+'-client.html',clientTools.html(c),'text/html'),
+ preview:c=>showPages(clientTools.html(c),'Client presentation')
+};
+function clientHTML(title,footer,pages){
+ return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safe(title)}</title>
+ <style>*{box-sizing:border-box}html{scroll-snap-type:y proximity}body{margin:0;background:#fffefa;color:#193c38;font:18px/1.5 system-ui,sans-serif}section{height:100vh;height:100dvh;padding:4vh 5vw 3vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:2.4vh;scroll-snap-align:start}h1{margin:0;font:normal clamp(27px,3.6vw,58px)/1.12 Georgia,serif;max-width:24em;text-wrap:balance}img{width:100%;height:100%;object-fit:contain;object-position:left center}p{margin:0;max-width:62ch}footer{display:flex;justify-content:space-between;gap:20px;font-size:13px;color:#536b65}footer span:last-child{white-space:nowrap}@media(max-width:700px) and (orientation:portrait) and (min-height:500px){section{grid-template-rows:auto auto auto 1fr}img{height:auto}footer{align-self:end}}@page{size:A3 landscape;margin:0}@media print{html{scroll-snap-type:none}section{height:296mm;padding:14mm 18mm 10mm;gap:7mm;break-after:page}section:last-of-type{break-after:auto}h1{font-size:34pt}p{font-size:15pt}footer{font-size:10pt}}</style>
+ ${pages.map((p,i)=>`<section><h1>${safe(p.headline)}</h1><img src="${safe(p.src)}" alt="${safe(p.headline)}"><p>${safe(p.text)}</p><footer><span>${safe(title)}${footer?' · '+safe(footer):''}</span><span>${i+1} / ${pages.length}</span></footer></section>`).join('')}
+ <script>onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,PageDown:1,' ':1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.key];if(!d)return;e.preventDefault();const all=[...document.querySelectorAll('section')],at=Math.round(scrollY/innerHeight);all[Math.max(0,Math.min(all.length-1,at+d))].scrollIntoView()}<\/script></html>`
+}
+function showPages(html,title){
+ const modal=document.createElement('dialog');modal.style='width:95vw;height:92vh;padding:10px;border:0;border-radius:10px';
+ modal.innerHTML='<button>Close review</button><iframe style="width:100%;height:calc(100% - 52px);border:0"></iframe>';
+ const frame=modal.querySelector('iframe');frame.title=title;frame.srcdoc=html;modal.querySelector('button').onclick=()=>modal.close();modal.onclose=()=>modal.remove();document.body.append(modal);modal.showModal()
 }
 
 function flow(root){
@@ -3058,6 +3530,7 @@ if(w.pilot&&w.log){
  if(i===1)for(const item of r.evidence){let p=document.createElement('p');p.textContent=item.object+' · '+item.fact+' '+item.move;a.append(p)}
  if(i===5)for(const row of r.evidence){let p=document.createElement('p');p.textContent=row.name+' · '+row.gross+' m² · '+row.perimeter+' m perimeter · west '+(row.west?'edge':'open')+' / east '+(row.east?'edge':'open');a.append(p)}
  }}
+ if(w.checkpoints?.length){const a=record(root,'Checkpoints','');for(const c of w.checkpoints.slice().reverse()){const p=document.createElement('p');p.textContent=c.rev+' · '+c.name+' · '+c.at.slice(0,10);a.append(p)}}
  for(const n of w.notes||[])record(root,n.stage+' / '+n.rev,n.text);
  let form=document.createElement('form');form.innerHTML='<h2>Record a decision</h2><select aria-label="Stage">'+DHDiscovery.stages.map(v=>'<option>'+v+'</option>').join('')+'</select> <textarea aria-label="Decision" required maxlength="5000" placeholder="Question, test, decision and reason to reopen"></textarea> <button>Add to record</button>';root.append(form);
  form.onsubmit=e=>{e.preventDefault();(w.notes??=[]).push({stage:form.querySelector('select').value,rev:revision(),text:form.querySelector('textarea').value});store();go('flow')};
@@ -3111,7 +3584,8 @@ function trace(root){
   if(key==='ridge')buildings=[building('Hillside house',[sheet('Entry floor',3,'upper'),sheet('Walkout',0,'lower'),sheet('Section A–A',0,'slope','section')])];
   return {buildings,bid:buildings[0].id};
  }
- const state=w.drawings??=start();
+ if(!w.drawings){const before=designState(w);w.drawings=start();if(before===w.base)w.base=designState(w)}
+ const state=w.drawings;
  const currentBuilding=()=>state.buildings.find(x=>x.id===state.bid);
  let b=currentBuilding(),v=b.views.find(a=>a.id===b.selected),mode=b.overlay?'overlay':'single',tool='draw',color='#b4411e',weight=3,gesture,redo=[],images=new Map();
  const isPlan=()=>v.kind==='plan', camera=()=>isPlan()?b.plan:b.cut;
@@ -3120,7 +3594,7 @@ function trace(root){
  const title=a=>a.title+(a.kind==='plan'?'  ·  '+(a.z>0?'+':'')+Number(a.z).toFixed(2)+' m':'');
  const $=s=>root.querySelector('#tr-'+s);
  const option=(id,name)=>new Option(name,id);
- const save=(change=false)=>{if(change){w.traceChanged=true;v.edited=Math.max(Date.now(),(v.edited||0)+1);if(study())study().edited=v.edited}store(change)};
+ const save=(change=false)=>{if(change){v.edited=Math.max(Date.now(),(v.edited||0)+1);if(study())study().edited=v.edited}store()};
  root.className='tr';
  root.innerHTML=`<style>
  .tr{--rust:#a64528;--mint:#e9f0ea;color:#173f37}
@@ -3173,7 +3647,7 @@ function trace(root){
  <div id="tr-status" role="status"></div></div></div></div></div>`;
  const canvas=$('canvas');
  function imageFor(url){
-  if(!images.has(url)){const img=new Image();images.set(url,img);img.onload=()=>{if(root.isConnected)paint()};img.onerror=()=>message('Reference could not load.');img.src=url}
+  if(!images.has(url)){const img=new Image();images.set(url,img);img.onload=()=>{if(root.isConnected)paint()};img.onerror=()=>message('Reference could not load.');img.src=pic(url)}
   return images.get(url)
  }
  function message(t){$('status').textContent=t}
@@ -3269,17 +3743,21 @@ function trace(root){
   const target=w,source=v,l=layer(),ref=reference(),room=study();
   try{
    const [W,H]=dims();for(const x of [source,ref].filter(Boolean)){
-    const url=x.image||(x.base==='weather'&&original);if(url)await imageFor(url).decode()
+    const url=x.image||(x.base==='weather'&&original);if(url&&url.startsWith('img:')&&!DHStore.images.memory.has(url))throw Error();if(url)await imageFor(url).decode()
    }
    if(w!==target||source!==v||layer()!==l||!root.isConnected)return;
    const out=document.createElement('canvas');render(out,v,null,ref,room);
    const tmp=document.createElement('canvas');tmp.width=W*1.5;tmp.height=H*1.5;tmp.getContext('2d').drawImage(out,0,0,tmp.width,tmp.height);
    const d=w.desk??={cards:[],question:'',test:'',next:''};
-   d.cards.push({pin:uid(),id:l.id,name:$('caption').textContent+(ref?' over '+ref.title:''),rev:revision(),at:new Date().toISOString(),type:v.kind,levels:v.kind==='section'?floorKey(b):null,kind:'Current',version:[b.name,v.edited||0,l.edited||0].join('/'),under:ref?.id,opacity:ref?b.opacity:undefined,underVersion:ref?.edited||0,image:tmp.toDataURL('image/webp',.87),note:l.note,finding:l.note});save();message('Pinned to Process · '+d.cards.length+' captures.')
+   d.cards.push({pin:uid(),id:l.id,name:$('caption').textContent+(ref?' over '+ref.title:''),rev:revision(),at:new Date().toISOString(),type:v.kind,levels:v.kind==='section'?floorKey(b):null,kind:'Current',version:[v.edited||0,l.edited||0].join('/'),under:ref?.id,opacity:ref?b.opacity:undefined,underVersion:ref?.edited||0,image:tmp.toDataURL('image/webp',.87),note:l.note,finding:l.note});save();
+   // The pin shows at once. Its image then moves out of the workspace text.
+   const card=d.cards.at(-1);DHStore.images.put(card.image).then(id=>{if(id!==card.image){card.image=id;window.storeDesign()}});
+   message('Pinned to Process · '+d.cards.length+' captures.')
   }catch{message('Reference unavailable. Check the image before pinning.')}
  };
  $('snapshot').onclick=()=>{snapshot();message('Ink and notes saved. Room studies use the parent reference.')};
- $('note').oninput=()=>{layer().note=$('note').value;save(true)};
+ // Notes and names are wording. Only save(true) marks the drawing itself as changed.
+ $('note').oninput=()=>{layer().note=$('note').value;layer().noted=Date.now();save()};
  $('building').onchange=()=>{state.bid=$('building').value;b=currentBuilding();mode=b.overlay?'overlay':'single';choose(b.views.find(a=>a.id===b.selected))};
  $('level').onchange=()=>choose(b.views.find(a=>a.id===$('level').value));
  $('studies').onchange=()=>{v.study=$('studies').value;refresh();save()};
@@ -3302,8 +3780,8 @@ function trace(root){
   const a=sheet(n,+z,'',v.kind);if(isPlan()){a.ref=v.id;mode='single'}b.views.push(a);choose(a);save(true)
  };
  $('room').onclick=()=>{const n=ask('Room or detail study name');if(!n)return;const a=sheet(n,0);(v.rooms??=[]).push(a);v.study=a.id;refresh();save(true)};
- $('rename').onclick=()=>{const n=ask('Drawing name',layer().title);if(n){layer().title=n;refresh();save(true)}};
- $('renameB').onclick=()=>{const n=ask('Building name',b.name);if(n){b.name=n;refresh();save(true)}};
+ $('rename').onclick=()=>{const n=ask('Drawing name',layer().title);if(n){layer().title=n;refresh();save()}};
+ $('renameB').onclick=()=>{const n=ask('Building name',b.name);if(n){b.name=n;refresh();save()}};
  $('elevation').onchange=()=>{const z=$('elevation').valueAsNumber;if(Number.isFinite(z)){v.z=z;refresh();save(true)}else $('elevation').value=v.z};
  function syncImage(){
   $('file').disabled=!!study();
@@ -3322,9 +3800,11 @@ function trace(root){
    const tmp=document.createElement('canvas'),k=Math.min(1,1600/Math.max(img.width,img.height));
    tmp.width=img.width*k;tmp.height=img.height*k;const ctx=tmp.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,tmp.width,tmp.height);ctx.drawImage(img,0,0,tmp.width,tmp.height);img.close();
    const url=tmp.toDataURL('image/webp',.87);
-   if(url.length>650000)return message('Image too large. Choose a smaller plan.');
+   const ref=await DHStore.images.put(url);
+   if(url.length>1200000||ref===url&&url.length>650000)return message('Image too large. Choose a smaller plan.');
+   if(!root.isConnected||target!==v)return;
    if(target.image&&!confirm('Replace the current reference for this drawing and its studies?'))return;
-   if(target.image&&!study())snapshot();target.image=url;target.scale=100;target.dx=target.dy=0;syncImage();paint();save(true);message('Reference attached to '+target.title+'.')
+   if(target.image&&!study())snapshot();target.image=ref;target.scale=100;target.dx=target.dy=0;syncImage();paint();save(true);message('Reference attached to '+target.title+'.')
   }catch{message('Choose a readable PNG, JPEG or WebP image.')}
  };
  $('download').onclick=()=>{
@@ -3430,7 +3910,7 @@ window.openDesign=id=>{
  if(el('pilot').hidden)return;
  label();el('newreading').hidden=id==='project'||id==='flow';
  if(id==='flow'){flow(root);}if(id==='project')controller=DHDiscovery.mount(root,w.d,()=>store());
- if(id==='scheme'){const form=document.createElement('div'),panel=document.createElement('div');root.append(form,panel);const refresh=()=>{panel.replaceChildren();checks(panel)};DHScheme.mount(form,w.s,()=>{store();refresh()});refresh()}
+ if(id==='scheme'){const form=document.createElement('div'),panel=document.createElement('div');const dims=dimensionsPanel(root);root.append(form,panel);const refresh=()=>{dims();panel.replaceChildren();checks(panel)};DHScheme.mount(form,w.s,()=>{store();refresh()});refresh()}
  if(id==='trace')trace(root);if(['trace','scheme'].includes(id))taskPanel(root);
  if(id==='delivery'){
  const play=(scenes,argument)=>{
@@ -3444,8 +3924,8 @@ window.openDesign=id=>{
   if(!cards.length)throw Error('Add a scene from the study wall.');
   saveFile('Storyboard.html',reviewHTML(w.s.project,revision(),{...w.desk,question:argument},cards,w.f),'text/html')
  };
- const context={play,key,project:w.s.project,revision:revision(),scheme:w.s,discovery:w.d,pilot:w.pilot,story:w.openStory,wall:()=>go('flow'),question:w.desk?.question,decisions:w.notes,pins:(w.desk?.cards||[]).map(({image,...a})=>({...a,stale:changed(a)}))};delete w.openStory;
- DHDelivery.mount(root,w.f,()=>store(false),context)
+ const context={play,client:clientTools,pending:pending(),gaps:dimensionGaps().length,key,project:w.s.project,revision:revision(),scheme:w.s,discovery:w.d,pilot:w.pilot,story:w.openStory,wall:()=>go('flow'),question:w.desk?.question,decisions:w.notes,pins:(w.desk?.cards||[]).map(({image,...a})=>({...a,stale:changed(a)}))};delete w.openStory;
+ DHDelivery.mount(root,w.f,()=>store(),context)
  }
 };
 const go=id=>document.querySelector('[data-page="'+id+'"]').click();
@@ -3458,5 +3938,16 @@ el('newproj').onclick=()=>{
  if(!title)return;
  const id='p-'+crypto.randomUUID();projects.set(id,emptyProject(title));switchProject(id)
 };
-switchProject(key,false)
+el('checkpoint').onclick=checkpoint;el('dupproj').onclick=duplicateProject;el('delproj').onclick=deleteProject;
+el('openExport').onclick=()=>el('exportFile').click();
+el('exportFile').onchange=()=>{const file=el('exportFile').files[0];el('exportFile').value='';if(file)openExport(file)};
+// Images must be in memory before the first drawing appears.
+const every=()=>[...projects.values()],begin=async()=>{
+ switchProject(key,false);let moved=0;
+ for(const v of every()){const before=designState(v);moved+=await DHStore.images.migrate(v);if(before===v.base)v.base=designState(v)}
+ if(moved)window.storeDesign()
+};
+let bundled={};try{bundled=JSON.parse(el('savedImages').textContent)}catch{}
+if(DHStore.images.refs(every()).length)DHStore.images.unpack(bundled).then(()=>DHStore.images.load(DHStore.images.refs(every()))).then(lost=>{begin();if(lost.length)el('localNotice').textContent=lost.length+' image'+(lost.length>1?'s are':' is')+' not stored in this browser. Open the device or export that has them.'});
+else begin()
 })();</script></html>

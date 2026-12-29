@@ -1,0 +1,27 @@
+{
+  "schema": "design-helper-dimensions/1",
+  "units": "m",
+  "frame": "x east, y south from the north-west lot corner",
+  "project": "Weather Court",
+  "revision": "D1",
+  "site": {
+    "w": 30, "d": 40,
+    "front": 6, "back": 6, "left": 3, "right": 3,
+    "target": 120,
+    "source": "Invented level parcel near Cochrane. Study limits only."
+  },
+  "chosen": "compact",
+  "schemes": [
+    {"id": "compact", "name": "Garden wall", "blocks": [{"id": "a", "x": 9, "y": 14, "w": 12, "d": 10, "h": 3.3}]},
+    {"id": "west", "name": "West return", "blocks": [
+      {"id": "a", "x": 7, "y": 14, "w": 16, "d": 6, "h": 3.3},
+      {"id": "b", "x": 7, "y": 20, "w": 4, "d": 6, "h": 3.3}
+    ]}
+  ],
+  "rooms": [
+    {"id": "living", "name": "Living and dining", "area": 29, "block": "a", "rects": [[9.3, 19, 15.1, 24]]},
+    {"id": "kitchen", "name": "Kitchen", "area": 12, "block": "a", "rects": [[15.2, 20.6, 18.8, 23.8]]},
+    {"id": "bedroom", "name": "Adult bedroom", "area": 13, "block": "a", "rects": [[9.3, 14.3, 13.3, 17.6]]},
+    {"id": "bath", "name": "Bathroom", "area": 6, "block": "a"}
+  ]
+}
