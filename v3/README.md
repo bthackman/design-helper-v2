@@ -1,5 +1,7 @@
 # Design Helper V3 · first working study
 
+**Release 9 · v3-studio** — [Current handoff](HANDOFF.md) · [Portable Studio](studio.html) · [Verification](checks/README.md). The earlier milestones below remain available.
+
 **Development** · [Resume here](HANDOFF.md) · [Roadmap and package tests](ROADMAP.md) · [Session workflow](../AGENTS.md)
 
 [Assessment](../ChatGPT-Astra-Assessment.md) · [Companion instructions](SKILL.md) · [Example](example.json)

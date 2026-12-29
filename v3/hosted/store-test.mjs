@@ -1,0 +1,18 @@
+import {DatabaseSync} from 'node:sqlite';
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {archive} from './store.ts';
+const sql=new DatabaseSync(':memory:');
+sql.exec(fs.readFileSync('./0000_wild_bushwacker.sql','utf8'));
+const db={prepare:q=>({bind:(...p)=>({run:()=>sql.prepare(q).run(...p),all:()=>({results:sql.prepare(q).all(...p)}),first:()=>sql.prepare(q).get(...p)})})};
+const call=(uid,url='',body,origin='https://private.example')=>archive(new Request('https://private.example/api/studies'+url,{method:body?'POST':'GET',headers:{origin,'content-type':'application/json','oai-authenticated-user-id':uid},body:JSON.stringify(body)}),db);
+const obj={title:'Test',data:{rooms:{'First sketch':{strokes:[{points:[[1,1],[2,2]]}]}},fields:{reach:'9'},history:[]}};
+assert.equal((await call('')).status,401);
+assert.equal((await call('a','',obj,'https://other.example')).status,403);
+let {id}=await (await call('a','',obj)).json();
+assert.ok(id);
+assert.equal((await (await call('a')).json()).length,1);
+assert.deepEqual(await (await call('b')).json(),[]);
+assert.equal((await call('b','?id='+id)).status,404);
+assert.deepEqual(await (await call('a','?id='+id)).json(),obj.data);
+console.log('Archive checks passed');

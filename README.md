@@ -1,5 +1,7 @@
 # Design Process Tool
 
+**Release 9 · v3-studio** — [Current handoff](v3/HANDOFF.md) · [Portable Studio](v3/studio.html) · [Verification](v3/checks/README.md). The earlier milestones below remain available.
+
 > **v2 rebuild in progress (2026-12-17).** After the RAIC400 alpha test, the tool is being rebuilt from
 > `_foldback-2026-12/Fold-Back-Plan.html`. The Project Window UI, the Studios and the v1 design docs are in `archive/`
 > (see `archive/README.md`), and Node is no longer needed. The sections below describe v1. Where they mention the UI or

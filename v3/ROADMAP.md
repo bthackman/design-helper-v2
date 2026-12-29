@@ -1,4 +1,6 @@
 # Design Helper V3
+
+**Release 9 · v3-studio** — [Current handoff](HANDOFF.md) · [Portable Studio](studio.html) · [Verification](checks/README.md). The earlier milestones below remain available.
 ## A studio that follows the work
 
 23 December 2026 · Development plan 01 · Development branch · v3-studio
