@@ -1,0 +1,4 @@
+[
+  {"scenario":"A", "length":8500, "screen":0, "scale":50, "eye":[-500,2500,1500]},
+  {"scenario":"B", "length":8800, "screen":1600, "scale":50, "eye":[-500,2500,1500]}
+]

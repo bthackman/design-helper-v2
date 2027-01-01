@@ -1,0 +1,297 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eight beds · Design Helper</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f1eb;color:#193c38;font:15px/1.45 system-ui,sans-serif}
+header,nav,.row,.tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header{background:#163934;color:white;justify-content:space-between;padding:15px 4%}
+main{width:min(1300px,94%);margin:24px auto}small,.label{font:600 11px/1.5 monospace;letter-spacing:1.5px;text-transform:uppercase}
+header small{color:#d8e5dc}h1,h2,p{margin:0}h1,h2{font:normal 42px/1.1 Georgia,serif}h2{font-size:26px}
+p{margin:10px 0}button,select,textarea{font:inherit;color:inherit;border:1px solid #b3c2ba;background:#fffefa;border-radius:5px;padding:9px 12px;cursor:pointer}
+button:hover,select:hover{border-color:#a44b2d}button[aria-pressed=true],.primary{background:#19554b;color:white;border-color:#19554b}
+header button{color:#163934}button:disabled{opacity:.4}nav{margin:20px 0}nav button{flex:1;min-width:90px}
+.grid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(280px,1fr);gap:18px;align-items:start}
+.paper,aside{border:1px solid #ced6ce;background:#fffefa;border-radius:8px;overflow:hidden;min-width:0}
+.tools,.caption{padding:12px 15px;background:#f8f8f2;border-bottom:1px solid #d9dfd6}
+.caption{border-top:1px solid #d9dfd6;border-bottom:none;font-size:13px}
+aside{padding:19px}aside p,.hint,footer{color:#536b65;font-size:14px}textarea{display:block;width:100%;resize:vertical;cursor:text;min-height:86px;margin:6px 0 14px}
+svg{display:block;width:100%}#board{touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#board *{pointer-events:none}
+#choices{margin:0 0 15px}label{display:block;font-weight:600;font-size:13px;margin-top:14px}
+#readout{border-left:3px solid #ad512f;padding-left:12px;margin:16px 0}hr{border:0;border-top:1px solid #d9dfd6;margin:16px 0}
+[hidden]{display:none!important}footer{margin:16px 0}#section{border-top:1px solid #e1e3db}
+@media(max-width:800px){.grid{grid-template-columns:1fr}h1{font-size:34px}button,select{font-size:13px}nav button{padding:9px 4px}main{margin-top:15px}.tools{padding:9px;gap:5px}}
+@media print{header,nav,.tools,#choices,button,footer,textarea,label,.hint,#decision{display:none!important}main{width:100%}.grid{grid-template-columns:2fr 1fr}body{background:white}}
+#crit{padding:12px 15px;border-bottom:1px solid #ced6ce;background:#eef3ef}
+#crit summary{cursor:pointer;font-weight:600}
+#crit select{max-width:100%;font-size:16px}
+#crit p{max-width:65ch}#crit .row{margin-top:8px}
+#crit button{min-height:44px;font-size:14px}
+#baseline{opacity:.32;pointer-events:none}
+#sourceNote{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:800px){textarea{font-size:16px}}
+</style>
+<header><small>Design Helper &nbsp; / &nbsp; Studio &nbsp; 05</small><div class="row"><button id="save">Export copy</button><button id="notes">Export notes</button></div></header>
+<main><h1>Eight beds, one room</h1>
+<p>Give eight young people a place to sleep, keep their bags and see the forest. Allow 42.5 m² net and eight 900 × 2,000 mm single beds.</p>
+<nav><button data-mode="sketch">01 &nbsp; Sketch</button><button data-mode="open">02 &nbsp; Explore</button><button data-mode="fixed">03 &nbsp; Test fit</button></nav>
+<div id="choices" class="row"></div>
+<div class="grid"><div class="paper">
+<details id="crit">
+<summary>Challenge my sketch</summary>
+<label for="lens">What matters most in your first idea?</label>
+<select id="lens"><option>Privacy</option><option>Belonging</option><option>Forest views</option></select>
+<p id="rival"></p>
+<div class="row"><button id="start" class="primary">Start redraw</button><button id="original">Back to first sketch</button></div>
+<p id="feedback" role="status"></p>
+</details>
+<div id="compare" hidden class="tools">
+<div class="row"><strong id="branch"></strong><button id="overlay">Show original</button><button id="returnFirst">First sketch</button></div>
+<p id="task"></p>
+</div>
+<div class="tools"><select id="pen" aria-label="Pen colour"><option value="#ad4926">Rust pen</option><option value="#166b83">Blue pen</option><option value="#183832">Ink pen</option></select><button id="undo">Undo</button><button id="hide">Hide trace</button><button id="bag">Set bag down</button></div>
+<div id="previewWarning" class="caption" role="status">Drawing tools inactive. Open this page in Safari or Chrome with JavaScript enabled.</div>
+<svg id="board" viewBox="-950 -840 10500 8000" xmlns="http://www.w3.org/2000/svg" aria-label="Plan and sketch surface">
+<defs><pattern id="grid" width="500" height="500" patternUnits="userSpaceOnUse"><path d="M500 0H0V500" fill="none" stroke="#dce3da" stroke-width="11"/></pattern></defs>
+<rect x="-950" y="-840" width="10500" height="8000" fill="url(#grid)"/><g id="drawing"></g><g id="baseline"></g><g id="trace"></g></svg>
+<div id="section"></div><div class="caption" id="caption"></div></div>
+<aside><div class="label" id="phase"></div><h2 id="title"></h2><p id="question"></p>
+<div id="reflection" hidden><details><summary>Original intention</summary><p id="sourceNote"></p></details>
+<label for="gain">Who benefits, and at what cost?</label><textarea id="gain" rows="2"></textarea></div>
+<div id="readout"></div><label id="prompt" for="idea"></label><textarea id="idea" rows="4"></textarea>
+<div id="first"><button id="next" class="primary">See alternatives</button><p class="hint">Start with three minutes alone, or go straight to the alternatives. Your first sketch stays separate.</p></div>
+<div id="decision"><label for="status">Working decision</label><select id="status"><option>Undecided</option><option>Develop</option><option>Set aside</option></select>
+<label for="reverse">What would change your mind?</label><textarea id="reverse"></textarea>
+<p class="hint">Try a rival explanation for four minutes. Spend eight minutes drawing a change. Mark what it costs as well as what it improves.</p></div>
+</aside></div>
+<footer>Fictional study · 500 mm grid · Dimensions in mm · <span id="storage">Session only. Export a copy to keep your work.</span></footer>
+</main>
+<script id="saved" type="application/json">{}</script>
+<script>
+const data=__STUDY__;
+const $=id=>document.getElementById(id), records=JSON.parse($('saved').textContent);
+const draftKey='wp05-room-v1';
+if(location.protocol==='https:'){
+ const status=$('storage');
+ const fallback='Session only. Export a copy to keep your work.';
+ try{
+  const draft=JSON.parse(localStorage.getItem(draftKey)||'{}');
+  Object.assign(records,draft);
+  status.textContent='Sketches and notes save in this browser only.';
+  function persist(){
+   try{
+    localStorage.setItem(draftKey,JSON.stringify(records));
+    status.textContent='Saved in this browser only.';
+   }catch{status.textContent=fallback}
+  }
+  for(const event of ['input','change','click','pointerup','touchend','touchcancel','pagehide'])
+   window.addEventListener(event,persist);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)persist()});
+ }catch{status.textContent=fallback}
+}
+const challenges=[
+ ['Could privacy come from orientation alone?', 'Remove every internal screen. Turn or offset beds so a late arrival sees feet before faces. Trace the route to the furthest pillow. Where does a supervisor lose sight of someone?'],
+ ['Would two smaller groups feel more welcoming?', 'Replace one shared centre with two groups of four, or join two groups around one table. Draw where an eighth child could join without crossing a sleeping area. Who gets the quietest bed?'],
+ ['What if nobody owned the best view?', 'Give the brightest window to a shared perch. Keep all eight beds and trace a view from the least favoured pillow. Would you give the window back?']
+];
+let trial='',ghost=true;
+function offer(){
+ const lens=$('lens').value;
+ $('rival').textContent=challenges[$('lens').selectedIndex][0];
+ $('start').textContent=records['Redraw / '+lens]?'Resume redraw':'Start redraw';
+ $('feedback').textContent=records['Redraw / '+lens]?'Your saved version will reopen.':'Starting saves a separate copy of your sketch and first impression.';
+}
+$('lens').onchange=offer;
+$('start').onclick=()=>{
+ const base=records['First sketch'],lens=$('lens').value,key='Redraw / '+lens;
+ if(!records[key]&&!base.strokes.length&&!base.idea.trim()){
+  $('feedback').textContent='Draw a first line or write your first impression below, then start the redraw.';return;
+ }
+ records[key]??={source:JSON.parse(JSON.stringify(base)),strokes:[],idea:'',gain:'',reverse:'',status:'Undecided',bag:false};
+ trial=key;ghost=true;hidden=false;$('crit').open=false;render();
+ $('compare').scrollIntoView({block:'start'});
+};
+$('original').onclick=$('returnFirst').onclick=()=>{trial='';hidden=false;$('crit').open=false;render()};
+$('gain').oninput=()=>rec.gain=$('gain').value;
+$('overlay').onclick=()=>{ghost=!ghost;showSource()};
+function showSource(){
+ $('baseline').style.display=ghost?'':'none';
+ $('overlay').textContent=ghost?'Hide original':'Show original';
+ $('overlay').setAttribute('aria-pressed',String(ghost));
+}
+let mode='sketch',index=0,active,rec,stroke,hidden=false;
+const ink='#183832',rust='#ad4926',blue='#197c96';
+function rect(x,y,w,h,c,s='none',r=0){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" stroke="${s}" stroke-width="18" rx="${r}"/>`}
+function line(x,y,a,b,c=ink,t=22){return `<path d="M${x} ${y}L${a} ${b}" stroke="${c}" stroke-width="${t}"/>`}
+function txt(x,y,t,size=185,c=ink){return `<text x="${x}" y="${y}" font-size="${size}" font-family="Arial,sans-serif" text-anchor="middle" fill="${c}">${t}</text>`}
+function plan(a,bag){
+ let {w,h,door:[lo,hi],window:[s,e]}=a, mid=h/2;
+ let z=rect(0,0,w,h,'#fffdf6')+rect(0,lo,w,1000,'#e3f1e8');
+ for(let y of [0,h])z+=line(0,y,w,y,ink,95);
+ for(let [x,b,t] of [[0,lo,hi],[w,s,e]])z+=line(x,0,x,b,ink,95)+line(x,t,x,h,ink,95);
+ z+=line(w,s,w,e,blue,42)+line(w+65,s,w+65,e,blue,14);
+ z+=txt(w/2,-325,w+' × '+h+'  ·  42.5 m²',220)+txt(w+520,mid,'Forest',190,blue);
+ z+=txt(-475,mid-80,'Entry')+line(-800,mid+120,480,mid+120)+line(480,mid+120,300,mid)+line(480,mid+120,300,mid+240);
+ a.beds.forEach(([x,y,b,d],i)=>{
+  let [px,py]=a.heads[i],v=b<d;
+  z+=rect(x,y,b,d,'#d8e5dc',ink,55)+rect(px-(v?310:180),py-(v?180:310),v?620:360,v?360:620,'white','#71948a',55);
+  z+=txt(x+b/2,y+d/2+70,i+1,235);
+  z+=rect(x+b/2-235,y+d/2+145,470,85,'#af8a4b');
+ });
+ for(let [x,y,b,d] of a.panels)z+=rect(x,y,b,d,rust,rust);
+ if(bag)z+=rect(...data.bag.slice(0,4),'#edb169',rust,55)+txt(1800,2260,'Bag',160);
+ if(a.metrics)z+=line(4100,h+310,5050,h+310,rust)+txt(4575,h+560,'950 clear',160,rust);
+ return z;
+}
+function section(a){
+ // Transverse cut through the centre of Bed 2, looking toward the forest.
+ const x=a.beds[1][0]+a.beds[1][2]/2;
+ let z=txt(2500,-480,'Cross section through Bed 2',185);
+ z+=rect(0,0,5000,2700,'#fffdf6',ink);
+ for(let [u,v,w,d] of a.beds)if(u<x&&x<u+w){
+  z+=rect(v,2200,d,500,'#d8e5dc',ink)+rect(v+100,2350,d-200,300,'#e5d4ac',ink);
+ }
+ z+=txt(2500,1670,'2,700 assumed',155)+txt(2500,3030,'5,000',170);
+ return '<svg viewBox="-1150 -800 7300 4100" style="max-width:69.52%;margin:auto">'+z+'</svg>';
+}
+function paint(layer,strokes){
+ layer.replaceChildren();
+ for(let s of strokes){
+  const el=document.createElementNS('http://www.w3.org/2000/svg','polyline');
+  for(const [k,v] of Object.entries({points:s.points.join(' '),fill:'none',stroke:s.color,'stroke-width':38,'vector-effect':'non-scaling-stroke','style':'stroke-width:clamp(2px,0.24vw,3.5px)','stroke-linecap':'round','stroke-linejoin':'round'}))el.setAttribute(k,v);
+  layer.append(el);
+ }
+}
+function trace(){
+ paint($('trace'),rec.strokes);
+ $('trace').style.display=hidden?'none':'';
+ $('hide').textContent=hidden?'Show trace':'Hide trace';
+ $('undo').disabled=!rec.strokes.length;
+}
+function render(){
+ finish(owner);
+ const first=mode==='sketch',fixed=mode==='fixed';
+ active=first?null:data[mode][index];
+ const key=first?(trial||'First sketch'):mode+' / '+active.title;
+ rec=records[key]??={strokes:[],idea:'',reverse:'',status:'Undecided',bag:false};
+ $('crit').hidden=!first;$('original').hidden=!trial;
+ $('compare').hidden=$('reflection').hidden=!trial;
+ $('baseline').replaceChildren();offer();
+ if(trial){
+  const lens=trial.slice(9);
+  $('branch').textContent=lens+' · Redraw';
+  $('task').textContent=challenges[Array.from($('lens').options).findIndex(o=>o.value===lens)][1];
+  $('sourceNote').textContent=rec.source.idea||'See the pale trace on the grid.';
+  $('gain').value=rec.gain;
+  paint($('baseline'),rec.source.strokes);showSource();
+ }
+ for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
+ $('choices').replaceChildren();
+ if(!first)data[mode].forEach((a,i)=>{
+  const b=document.createElement('button');b.textContent=a.title;b.setAttribute('aria-pressed',i===index);
+  b.onclick=()=>{index=i;hidden=false;render()};$('choices').append(b);
+ });
+ $('phase').textContent=first?'01 / Independent study':fixed?'03 / Locked shell':'02 / Open footprint';
+ $('title').textContent=first?'Where would you begin?':active.title;
+ $('question').textContent=first?'Draw the room as you imagine it. What is the one quality you want to keep?':active.question;
+ $('drawing').innerHTML=first?line(0,6500,2000,6500)+txt(1000,6850,'2 m')+rect(6300,5600,2000,900,'#e2ebe4',ink)+txt(7300,6120,'One bed'):plan(active,rec.bag);
+ $('section').innerHTML=fixed?section(active):'';
+ $('caption').textContent=first?'Free footprint · Draw with a mouse, finger or stylus.': 'Green band = entry axis · Blue = glazing · Gold = under-bed storage · Rust = screen. '+(fixed?'Bed height 500. Storage access and door hardware need a mock-up.':'Same drawing scale and programme. Concept only.');
+ $('bag').hidden=!fixed;$('bag').textContent=rec.bag?'Stow bag':'Set bag down';
+ $('readout').hidden=!fixed;
+ if(fixed){
+  let ids=rec.bag?active.bag:active.clear;
+  let html='<b>'+ids.length+' / 8 bedside approaches</b><p>Reachable beds · '+(ids.join(', ')||'none')+'. An 800 mm square slides on a 50 mm grid. Edge contact allowed. No turning or body model.</p>';
+  html+='<b>Outlook from Bed 2</b><p>'+active.outlook[1]+' / 46 glazing samples visible with other pillows occupied by 400 mm blocks.</p>';
+  if(active.metrics){
+   const [c,m]=active.metrics;
+   html+='<b>Passing the open door</b><p>Peak visible beds · '+c.peak+' centred / '+m.peak+' varied.</p><p>Bed 3 · '+m.seconds[2].toFixed(2)+' s possible visibility during a 3 s walk. Bed 2 · '+m.seconds[1].toFixed(2)+' s.</p><p>What might a supervisor miss? Test both gaps at full size before choosing.</p><details><summary>Method</summary>Eye 1,500 high, 500 outside the door. Sample every 5 mm at 1 m/s. Seven head positions per bed, 200–500 from the wall at 750 high. Possible visibility is an upper bound.</details>';
+  }
+  $('readout').innerHTML=html;
+ }
+ $('prompt').textContent=first?'First impression':'What changes, and what is lost?';
+ for(const k of ['idea','status','reverse'])$(k).value=rec[k];
+ $('first').hidden=!first||!!trial;$('decision').hidden=first&&!trial;
+ if(trial){
+  $('phase').textContent='Design review';$('title').textContent='Would you keep the change?';
+  $('question').textContent='Follow one occupant through both versions. Point to the moment their experience changes.';
+  $('prompt').textContent='What did you notice?';
+ }
+ trace();
+}
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{trial='';mode=b.dataset.mode;index=0;hidden=false;render()};
+$('next').onclick=()=>document.querySelector('[data-mode=open]').click();
+for(const k of ['idea','status','reverse'])$(k).oninput=()=>rec[k]=$(k).value;
+$('bag').onclick=()=>{rec.bag=!rec.bag;render()};
+$('undo').onclick=()=>{finish(owner);rec.strokes.pop();trace()};
+$('hide').onclick=()=>{hidden=!hidden;trace()};
+const surface=$('board');
+let owner=null;
+function sample(contact){
+ const p=surface.createSVGPoint();
+ p.x=contact.clientX;p.y=contact.clientY;
+ const local=p.matrixTransform(surface.getScreenCTM().inverse());
+ return [Math.round(local.x),Math.round(local.y)];
+}
+function begin(id,contact){
+ if(owner!==null)return;
+ const point=sample(contact);
+ owner=id;hidden=false;
+ // Two equal points give a tap a round cap, even before the first move.
+ stroke={color:$('pen').value,points:[point,point]};
+ rec.strokes.push(stroke);trace();
+}
+function move(id,contact){
+ if(id!==owner)return;
+ const pt=sample(contact),points=stroke.points;
+ if(String(points[points.length-1])===String(pt))return;
+ points.push(pt);
+ const line=$('trace').lastElementChild;
+ const next=surface.createSVGPoint();
+ next.x=pt[0];next.y=pt[1];line.points.appendItem(next);
+}
+function finish(id){
+ if(id===owner){owner=null;stroke=null}
+}
+// Touch events stay attached to the starting element without pointer capture.
+const directTouch='ontouchstart' in window;
+if(directTouch){
+ for(const type of ['touchstart','touchmove','touchend','touchcancel']){
+  surface.addEventListener(type,e=>{
+   if(e.cancelable)e.preventDefault();
+   for(const t of Array.from(e.changedTouches)){
+    const id='touch'+t.identifier;
+    if(type==='touchstart')begin(id,t);
+    else if(type==='touchmove')move(id,t);
+    else{
+     if(type==='touchend')move(id,t);
+     finish(id);
+    }
+   }
+  },{passive:false});
+ }
+}
+surface.onpointerdown=e=>{
+ if((directTouch&&e.pointerType==='touch')||!e.isPrimary||e.button!==0)return;
+ begin(e.pointerId,e);
+};
+window.addEventListener('pointermove',e=>move(e.pointerId,e));
+window.addEventListener('pointerup',e=>{move(e.pointerId,e);finish(e.pointerId)});
+window.addEventListener('pointercancel',e=>finish(e.pointerId));
+window.addEventListener('blur',()=>finish(owner));
+function download(name,content,type){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));
+ a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+$('save').onclick=()=>{
+ const copy=document.documentElement.cloneNode(true);
+ copy.querySelector('#previewWarning').hidden=false;
+ copy.querySelector('#crit').open=false;
+ copy.querySelector('#storage').textContent='Offline copy. Export again to keep edits.';
+ copy.querySelector('#saved').textContent=JSON.stringify(records).replaceAll('<','\\u003c');
+ download('Eight-Beds-Working.html','<!doctype html>'+copy.outerHTML,'text/html');
+};
+$('notes').onclick=()=>download('Eight-Beds.md',Object.entries(records).map(([k,v])=>
+ '## '+k+'\n\n'+v.idea+(v.source?'\n\nOriginal intention · '+v.source.idea+'\n\nTrade-off · '+v.gain:'')+(k==='First sketch'?'':'\n\n'+v.status+' · '+(v.bag?'Bag down':'Bag stowed')+'\n\nReconsider if '+v.reverse)).join('\n\n'),'text/markdown');
+render();
+$('previewWarning').hidden=true;
+</script></html>

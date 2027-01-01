@@ -300,7 +300,8 @@ def promote(root: Path, data: dict, src: Path, slot: str, why: str = "", decisio
               file=sys.stderr)
     versions.append(v)
     versions.sort(key=_sort_key)  # stable: same-day promotes keep promote order
-    data["stale"].pop(slot, None)
+    if newest_current:
+        data["stale"].pop(slot, None)
     return v
 
 

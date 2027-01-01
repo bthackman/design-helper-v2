@@ -1,0 +1,38 @@
+# Design Helper V3 · Release 10
+
+29 December 2026 · Pull request into `v3-studio` · Base `1086b83` plus the changes in this checkpoint
+
+[Working agreement](../AGENTS.md) · [Roadmap](ROADMAP.md) · [Run checks](checks/README.md) · [Open issues](https://github.com/bthackman/design-helper-v2/issues)
+
+## Start here
+
+Check the remote tip and local changes. [studio.html](studio.html) holds the current UI and logic. Edit it directly. The earlier Python generators and rooms05 template are separate tools, and running them will not rebuild the Studio.
+
+For the next joint pilot, start a blank project with the designer's new brief. Record the first question and constraints. Study building-type precedents before proposing form. Test site, program and massing options, then revisit precedents as spatial or material questions emerge. Change one variable at a time where possible and record the reason for each choice. Delay final imagery until a scheme is selected.
+
+## What changed in Release 10
+
+- **Saving.** Local files save in the browser. A red bar and a leave warning appear when saving fails. Each exported copy has its own storage. `DHStore` at the top of the script owns this.
+- **Two tabs.** Every save compares the stored text first. Projects changed in another tab are taken in. The open project waits for a choice, and both versions can be kept.
+- **Revision.** `w.rev` moves only in `checkpoint()`. `designState()` fingerprints geometry and programme, so the title and the review checks can say the design changed since. Frozen model tasks compare the same fingerprint.
+- **Notes.** Only `save(true)` in Trace plans marks a drawing as changed. Notes and names do not.
+- **Projects.** Duplicate, delete and open an export. The two built-in pilots cannot be deleted.
+- **Images.** Stored once in IndexedDB under a SHA-256 reference. Versions hold references. The host has a matching image table.
+- **Dimensions file** ([format](DIMENSIONS.md)) and **Client pages** in Review & delivery.
+- V1 and V2 are in [archive/](../archive/README.md).
+
+## Evidence and boundaries
+
+53 Python tests, the 27 drawing-history and project-page tests in tools (9 skipped for lack of a browser or private project), the hosted store test, bay checks, browser regressions and 22 browser tests passed on Chromium. Not tested: Safari, Firefox, a real host, and real Revit exchange. The private live deployment needs the new SQL, store.ts and studio.html before it stores images beside versions.
+
+Projects from Release 9 keep the number they reached, so an old D261 stays D261 and the next checkpoint is D262. Pins made in Release 9 whose notes were edited afterwards still read "Source changed" until they are pinned again.
+
+## Still open
+
+- WP01–04: recheck [issue 2](https://github.com/bthackman/design-helper-v2/issues/2) and the earliest outstanding acceptance criterion before advancing.
+- WP06: real Revit execution, return and reversal remain unverified. [Bay example](WP06.md).
+- WP07–08: review a physical print before relying on the set.
+- WP09: a full independent human trial through a real submission. Track setup, corrections, time saved or lost, one additional design investigation and a decision the designer can explain unaided.
+- From the Release 9 review: the Register still starts with eight fixed records, and studio.html is still one large file.
+
+Git tracks code and synthetic examples. The private live deployment, credentials, CAIRN files and browser records stay separate. Git pushes do not deploy the hosted app.

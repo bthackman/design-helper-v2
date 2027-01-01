@@ -353,7 +353,7 @@ class FreshProject(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         root = Path(tmp.name) / "New-Project"
-        shutil.copytree(REPO / "_templates", root)
+        shutil.copytree(REPO / "archive" / "v2" / "_templates", root)
         data = project.collect(root)
         self.assertEqual((len(data["decisions"]), len(data["questions"]), len(data["drivers"]["cards"])), (0, 0, 0))
         self.assertEqual(data["studies"], [])

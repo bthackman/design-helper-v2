@@ -1,0 +1,24 @@
+{
+  "title": "A seat at the library entrance",
+  "moment": "A first-time visitor arrives alone with a wet coat. Where can they pause long enough to understand the room without feeling on display?",
+  "control": "Same lobby, clear route, seating capacity and winter afternoon. Compare seated and standing views from matched positions.",
+  "options": [
+    {
+      "move": "Recess the seat into the wall",
+      "prediction": "A protected back may make it easier to linger and watch arrivals.",
+      "challenge": "A companion may have to stand in the circulation route. A deep reveal may hide the help desk.",
+      "test": "Draw the seated view and overlay the companion position and clear route in plan.",
+      "evidence": "Unverified. No measured plan supplied.",
+      "production": "Coordinate wall depth, backing, base heating and bench support in the entry section."
+    },
+    {
+      "move": "Float a shared bench beside the stair",
+      "prediction": "A visitor may read the entire room at a glance and choose which way to face.",
+      "challenge": "Someone behind the seated visitor may make the bench feel exposed. Noise could discourage waiting.",
+      "test": "Mark passing paths behind the seat and compare the view to the desk. Mock up both positions with chairs.",
+      "evidence": "Unverified. No circulation counts or mock-up observations yet.",
+      "production": "Coordinate floor anchors, cleaning access, stair approach and furniture plan."
+    }
+  ],
+  "counter": "Try arriving with someone who needs more time to orient themselves. Can both people pause together and still see the same destination? If neither option works, move the point of welcome."
+}
