@@ -187,6 +187,36 @@ class Client(Studio):
   f=Path(self.tmp.name)/'linked.html';f.write_text(STUDIO.read_text(encoding='utf-8').replace('<html lang="en"','<html lang="en" data-project-page="../Project.html"',1),encoding='utf-8')
   q=self.tab(self.context(),f.as_uri());self.assertTrue(q.is_visible('#projpage'));self.assertTrue(q.get_attribute('#projpage','href').endswith('Project.html'))
 
+PICK="""(()=>{const h=()=>navigator.storage.getDirectory().then(d=>d.getFileHandle('project.studio.json',{create:true}));
+ window.showSaveFilePicker=h;window.showOpenFilePicker=()=>h().then(x=>[x])})()"""
+READ="navigator.storage.getDirectory().then(d=>d.getFileHandle('project.studio.json')).then(h=>h.getFile()).then(f=>f.text())"
+class ProjectFile(Studio):
+ """The workspace lives in a file the designer picks; browser storage is only a cache. Pickers return a private test file."""
+ def linked(self,c):
+  c.add_init_script(PICK);p=self.tab(c);self.project(p,'Pond hut');self.question(p,'Where do skates come off?')
+  p.click('#fileBtn');self.button(p,'Create a project file')
+  p.wait_for_function("document.querySelector('#saveNote').textContent.startsWith('Saved to project.studio.json')");return p
+ def saved(self,p):return json.loads(p.evaluate(READ))
+ def test_changes_reach_the_file(self):
+  c=self.context();p=self.linked(c);self.question(p,'Skates dry by the stove')
+  p.wait_for_function(READ.replace('f.text())',"f.text()).then(t=>t.includes('Skates dry by the stove'))"))
+  b=self.saved(p);self.assertEqual(b['format'],'design-helper-studio');self.assertIn('Pond hut',json.dumps(b['studio']))
+  self.assertIn('Project file',p.inner_text('#fileBtn'))
+ def test_file_wins_after_browser_storage_is_cleared(self):
+  c=self.context();p=self.linked(c);self.question(p,'Kept in the file');p.wait_for_timeout(900)
+  p.evaluate("localStorage.clear()");p.reload();p.wait_for_function("document.querySelector('#saveNote').textContent.startsWith('Saved to')")
+  self.assertIn('Pond hut',self.names(p));self.open(p,'Pond hut');self.assertEqual(self.asked(p),'Kept in the file')
+ def test_edit_made_elsewhere_arrives_on_focus(self):
+  c=self.context();p=self.linked(c);p.wait_for_timeout(900)
+  p.evaluate("""async()=>{const d=await navigator.storage.getDirectory(),h=await d.getFileHandle('project.studio.json'),t=await (await h.getFile()).text();
+   const w=await h.createWritable();await w.write(t.replaceAll('Where do skates come off?','Edited on another computer'));await w.close()}""")
+  with p.expect_navigation():p.evaluate("dispatchEvent(new Event('focus'))")
+  p.wait_for_function("document.querySelector('#saveNote').textContent.startsWith('Saved to')")
+  self.open(p,'Pond hut');self.assertEqual(self.asked(p),'Edited on another computer')
+ def test_button_hidden_without_file_access(self):
+  c=self.context();c.add_init_script("delete window.showSaveFilePicker;delete window.showOpenFilePicker");p=self.tab(c)
+  self.assertFalse(p.is_visible('#fileBtn'))
+
 class Versions(Studio):
  """Defect 6. Saved versions stopped at 1.4 MB, about 29 images."""
  def fill(self,p,n):

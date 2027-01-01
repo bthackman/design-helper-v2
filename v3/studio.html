@@ -45,7 +45,7 @@ svg{display:block;width:100%}#board{touch-action:none;cursor:crosshair;user-sele
 .desk button{font-size:14px;min-height:42px}
 .dd-panel{overflow-wrap:anywhere}
 </style>
-<header><small>Design Helper &nbsp; / &nbsp; Studio &nbsp; V3</small><div class="row"><button id="versions">Saved versions</button><button id="save">Export all projects</button><button id="openExport">Open an export</button><input type="file" id="exportFile" accept=".html,text/html" hidden><button id="notes">Room notes</button></div></header>
+<header><small>Design Helper &nbsp; / &nbsp; Studio &nbsp; V3</small><div class="row"><button id="fileBtn" hidden>Project file</button><button id="versions">Saved versions</button><button id="save">Export all projects</button><button id="openExport">Open an export</button><input type="file" id="exportFile" accept=".html,text/html" hidden><button id="notes">Room notes</button></div></header>
 <style>
 #switcher{display:flex;gap:6px;flex-wrap:wrap;padding:12px 4%;background:#e4ebe5}
 #switcher button{font-size:15px;min-height:42px}
@@ -201,7 +201,7 @@ const DHStore=(()=>{
  let ok=false,note='',atRisk=false;
  try{const k='dh-probe';localStorage.setItem(k,'1');ok=localStorage.getItem(k)==='1';localStorage.removeItem(k)}catch{}
  const read=k=>{try{return localStorage.getItem(k+suffix)}catch{return null}};
- const write=(k,v)=>{try{localStorage.setItem(k+suffix,v);return true}catch{return false}};
+ const write=(k,v)=>{try{localStorage.setItem(k+suffix,v);window.DHFile?.touch(k);return true}catch{return false}};
  function banner(text='',actions=[]){
   const box=$('saveState');box.hidden=!text;box.replaceChildren();if(!text)return;
   const p=document.createElement('p');p.textContent=text;box.append(p);
@@ -210,7 +210,7 @@ const DHStore=(()=>{
  // Every save reports here. A failure stays on screen and warns before the page closes.
  function report(saved,why=''){
   atRisk=!saved;
-  if(saved){if(note)banner();note='';$('saveNote').textContent='Saved in this browser only'}
+  if(saved){if(note)banner();note='';$('saveNote').textContent=window.DHFile?.label()||'Saved in this browser only'}
   else{$('saveNote').textContent='Not saved';if(note!==why){note=why;banner(why,[['Export all projects',()=>$('save').click()]])}}
  }
  const blocked='Not saved. This browser is blocking storage for this page, so closing or refreshing loses your work. Export all projects before you leave.';
@@ -278,6 +278,109 @@ const DHStore=(()=>{
  return {ok,copy,suffix,read,write,banner,report,blocked,full,risk,images:{put,pic,refs,load,migrate,pack,unpack,inline,keep,remove,memory}}
 })();
 const pic=DHStore.images.pic;
+/* Project file. The workspace is mirrored to one JSON file the designer picks (File System Access API,
+   Chromium browsers). The file is the source of truth: it is read on open and after focus, and written
+   shortly after every change. Browser storage stays as a cache. One permission click per session. */
+const DHFile=(()=>{
+ const $=id=>document.getElementById(id),sfx=DHStore.suffix;
+ const supported=typeof window.showSaveFilePicker==='function'&&typeof window.showOpenFilePicker==='function';
+ const MAP={studio:'dh-site-bay-v1',rooms:'wp05-room-v1'},slot='handle'+sfx,modKey='dh-file-mod'+sfx,pendKey='dh-file-pending'+sfx;
+ const types=[{description:'Design Helper project',accept:{'application/json':['.json']}}];
+ let handle=null,state='none',timer=null,lastSig='',savedAt='',busy=false;
+ const db=()=>new Promise(done=>{try{const r=indexedDB.open('dh-file',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>done(r.result);r.onerror=r.onblocked=()=>done(null)}catch{done(null)}});
+ async function keepHandle(h){const d=await db();if(!d)return;await new Promise(ok=>{try{const t=d.transaction('h','readwrite'),o=t.objectStore('h');h?o.put(h,slot):o.delete(slot);t.oncomplete=t.onerror=t.onabort=ok}catch{ok()}})}
+ async function findHandle(){const d=await db();if(!d)return null;return new Promise(ok=>{try{const r=d.transaction('h').objectStore('h').get(slot);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)}catch{ok(null)}})}
+ const ls={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
+ const sig=b=>JSON.stringify([b.studio??null,b.rooms??null,b.images||{}]);
+ async function body(){
+  const b={format:'design-helper-studio',version:1,saved:new Date().toISOString()};
+  for(const [name,key] of Object.entries(MAP)){const v=DHStore.read(key);b[name]=v?JSON.parse(v):null}
+  const ids=[...new Set(JSON.stringify([b.studio,b.rooms]).match(/img:[0-9a-f]{64}/g)||[])];
+  await DHStore.images.load(ids);b.images=DHStore.images.pack({all:ids.map(image=>({image}))});
+  return b;
+ }
+ function label(){
+  if(state==='on')return 'Saved to '+(handle?.name||'project file')+(savedAt?' · '+savedAt:'');
+  if(state==='ask')return 'Not saved to the project file yet · Reconnect';
+  if(state==='lost')return 'Project file unavailable · saved in this browser only';
+  return '';
+ }
+ function show(){
+  const btn=$('fileBtn');if(!btn)return;btn.hidden=!supported;
+  btn.textContent=state==='on'?'Project file ✓':state==='ask'?'Reconnect project file':'Project file';
+  const n=$('saveNote');if(n&&label())n.textContent=label();
+  if(state==='ask')DHStore.banner('This project saves to '+(handle?.name||'a file')+'. Click Reconnect so your work reaches that file (the browser asks once per session).',[['Reconnect',()=>connect(true)]]);
+  if(state==='lost')DHStore.banner('The project file could not be written ('+(handle?.name||'file')+'). Your work is in this browser only. Reconnect, or choose the file again.',[['Reconnect',()=>connect(true)],['Choose file',()=>choose('open')]]);
+ }
+ async function write(force){
+  timer=null;if(state!=='on'||busy)return;busy=true;
+  try{
+   const b=await body(),s=sig(b);
+   if(s!==lastSig||force){const w=await handle.createWritable();await w.write(JSON.stringify(b,null,1));await w.close();lastSig=s;ls.set(modKey,String((await handle.getFile()).lastModified))}
+   ls.set(pendKey,null);savedAt=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  }catch(e){state='lost'}
+  busy=false;show();
+ }
+ function touch(){
+  if(window.restoringStudy)return;
+  if(state==='on'){clearTimeout(timer);timer=setTimeout(write,400)}
+  else if(handle)ls.set(pendKey,'1');
+ }
+ async function apply(b){
+  if(b?.format!=='design-helper-studio'||!b.studio)throw Error('This is not a Design Helper project file.');
+  await DHStore.images.unpack(b.images);
+  DHStore.write(MAP.studio,JSON.stringify(b.studio));if(b.rooms)DHStore.write(MAP.rooms,JSON.stringify(b.rooms));
+  window.restoringStudy=true;location.reload();
+ }
+ // Decide who wins when the file and this browser disagree.
+ async function sync(gesture,fresh){
+  const file=await handle.getFile(),text=await file.text();
+  if(!text.trim()){state='on';await write(true);return show()}
+  let b;try{b=JSON.parse(text)}catch{state='lost';return show()}
+  const mine=await body(),fileChanged=fresh||String(file.lastModified)!==ls.get(modKey),localChanged=ls.get(pendKey)==='1'||timer!==null;
+  if(sig(b)===sig(mine)){lastSig=sig(b);ls.set(modKey,String(file.lastModified));ls.set(pendKey,null);state='on';return show()}
+  if(fileChanged&&localChanged){
+   const useFile=confirm('The project file changed elsewhere, and this browser also has changes that are not in the file.\n\nOK: open the file version (this browser\'s version is downloaded first as an export).\nCancel: keep this browser\'s version and overwrite the file.');
+   if(useFile){$('save').click();await new Promise(r=>setTimeout(r,600))}else{state='on';await write(true);return show()}
+  }
+  if(fileChanged){ls.set(modKey,String(file.lastModified));ls.set(pendKey,null);return apply(b)}
+  state='on';await write(true);show();
+ }
+ async function connect(gesture,fresh=false){
+  if(!handle)return choose();
+  try{
+   let p=await handle.queryPermission?.({mode:'readwrite'})??'granted';
+   if(p!=='granted'&&gesture)p=await handle.requestPermission({mode:'readwrite'});
+   if(p!=='granted'){state='ask';return show()}
+   DHStore.banner();await sync(gesture,fresh);
+  }catch(e){state='lost';show()}
+ }
+ async function choose(kind){
+  if(!supported)return;
+  if(!kind){
+   return DHStore.banner(handle&&state==='on'?'Saving to '+handle.name+'. Every change is written to that file.':'Keep this workspace in a file in your project folder (OneDrive, Git). Create a new file, or open one that already exists.',
+    handle&&state==='on'?[['Stop using this file',async()=>{await keepHandle(null);handle=null;state='none';ls.set(modKey,null);DHStore.banner();show();DHStore.report(true)}],['Close',()=>DHStore.banner()]]:
+    [['Create a project file',()=>choose('save')],['Open a project file',()=>choose('open')],['Cancel',()=>DHStore.banner()]]);
+  }
+  try{
+   const name=(document.documentElement.dataset.projectFile||'studio.studio.json');
+   const h=kind==='save'?await window.showSaveFilePicker({suggestedName:name,types}):(await window.showOpenFilePicker({types,multiple:false}))[0];
+   handle=h;await keepHandle(h);DHStore.banner();
+   if(kind==='save'){state='on';ls.set(pendKey,null);await write(true);show()}
+   else await connect(true,true);
+  }catch(e){if(e?.name!=='AbortError'){state='lost';show()}}
+ }
+ async function init(){
+  if(!supported)return show();
+  handle=await findHandle();
+  if(handle)await connect(false);else show();
+ }
+ window.addEventListener('focus',()=>{if(state==='on'&&!busy)connect(false)});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&timer){clearTimeout(timer);write()}});
+ document.addEventListener('DOMContentLoaded',()=>{const b=$('fileBtn');if(b)b.onclick=()=>state==='ask'||state==='lost'?connect(true):choose();init()});
+ return {touch,label,get state(){return state},get name(){return handle?.name||''},flush:()=>write(true)};
+})();
+window.DHFile=DHFile;
 </script>
 <script>
 const data={"open": [{"key": "court", "title": "Facing pairs", "question": "Where can two people sit together without occupying the route?", "w": 6800, "h": 6250, "area": 42.5, "beds": [[250, 0, 900, 2000, 500], [2050, 0, 900, 2000, 500], [3850, 0, 900, 2000, 500], [5650, 0, 900, 2000, 500], [250, 4250, 900, 2000, 500], [2050, 4250, 900, 2000, 500], [3850, 4250, 900, 2000, 500], [5650, 4250, 900, 2000, 500]], "panels": [], "heads": [[700, 350, 750], [2500, 350, 750], [4300, 350, 750], [6100, 350, 750], [700, 5900, 750], [2500, 5900, 750], [4300, 5900, 750], [6100, 5900, 750]], "door": [2625, 3625], "window": [825, 5425]}, {"key": "hall", "title": "Common floor", "question": "Does a wide shared floor invite gathering or leave the beds on display?", "w": 8500, "h": 5000, "area": 42.5, "beds": [[100, 0, 2000, 900, 500], [2200, 0, 2000, 900, 500], [4300, 0, 2000, 900, 500], [6400, 0, 2000, 900, 500], [100, 4100, 2000, 900, 500], [2200, 4100, 2000, 900, 500], [4300, 4100, 2000, 900, 500], [6400, 4100, 2000, 900, 500]], "panels": [], "heads": [[450, 450, 750], [2550, 450, 750], [4650, 450, 750], [6750, 450, 750], [450, 4550, 750], [2550, 4550, 750], [4650, 4550, 750], [6750, 4550, 750]], "door": [2000, 3000], "window": [200, 4800], "clear": [1, 2, 3, 4, 5, 6, 7, 8], "bag": [1, 2, 3, 4, 5, 6, 7, 8], "outlook": [35, 37, 39, 46, 35, 37, 39, 46], "metrics": null}, {"key": "pairs", "title": "Two territories", "question": "Can the back four withdraw without losing a connection to the group?", "w": 8500, "h": 5000, "area": 42.5, "beds": [[200, 0, 900, 2000, 500], [2300, 0, 900, 2000, 500], [200, 3000, 900, 2000, 500], [2300, 3000, 900, 2000, 500], [4300, 0, 2000, 900, 500], [6400, 0, 2000, 900, 500], [4300, 4100, 2000, 900, 500], [6400, 4100, 2000, 900, 500]], "panels": [[4000, 0, 50, 1700, 1500], [4000, 3300, 50, 1700, 1500]], "heads": [[650, 350, 750], [2750, 350, 750], [650, 4650, 750], [2750, 4650, 750], [4650, 450, 750], [6750, 450, 750], [4650, 4550, 750], [6750, 4550, 750]], "door": [2000, 3000], "window": [200, 4800], "clear": [1, 2, 3, 4, 5, 6, 7, 8], "bag": [], "outlook": [13, 0, 13, 0, 39, 46, 39, 46], "metrics": null}], "fixed": [{"key": "base", "title": "Across", "question": "What changes if the first bag is put away?", "w": 8500, "h": 5000, "area": 42.5, "beds": [[1250, 0, 900, 2000, 500], [3150, 0, 900, 2000, 500], [5050, 0, 900, 2000, 500], [6950, 0, 900, 2000, 500], [1250, 3000, 900, 2000, 500], [3150, 3000, 900, 2000, 500], [5050, 3000, 900, 2000, 500], [6950, 3000, 900, 2000, 500]], "panels": [], "heads": [[1700, 350, 750], [3600, 350, 750], [5500, 350, 750], [7400, 350, 750], [1700, 4650, 750], [3600, 4650, 750], [5500, 4650, 750], [7400, 4650, 750]], "door": [2000, 3000], "window": [200, 4800], "clear": [1, 2, 3, 4, 5, 6, 7, 8], "bag": [1, 5], "outlook": [36, 39, 41, 46, 36, 39, 41, 46], "metrics": null}, {"key": "hall", "title": "Common floor", "question": "Does a wide shared floor invite gathering or leave the beds on display?", "w": 8500, "h": 5000, "area": 42.5, "beds": [[100, 0, 2000, 900, 500], [2200, 0, 2000, 900, 500], [4300, 0, 2000, 900, 500], [6400, 0, 2000, 900, 500], [100, 4100, 2000, 900, 500], [2200, 4100, 2000, 900, 500], [4300, 4100, 2000, 900, 500], [6400, 4100, 2000, 900, 500]], "panels": [], "heads": [[450, 450, 750], [2550, 450, 750], [4650, 450, 750], [6750, 450, 750], [450, 4550, 750], [2550, 4550, 750], [4650, 4550, 750], [6750, 4550, 750]], "door": [2000, 3000], "window": [200, 4800], "clear": [1, 2, 3, 4, 5, 6, 7, 8], "bag": [1, 2, 3, 4, 5, 6, 7, 8], "outlook": [35, 37, 39, 46, 35, 37, 39, 46], "metrics": null}, {"key": "pairs", "title": "Two territories", "question": "Can the back four withdraw without losing a connection to the group?", "w": 8500, "h": 5000, "area": 42.5, "beds": [[200, 0, 900, 2000, 500], [2300, 0, 900, 2000, 500], [200, 3000, 900, 2000, 500], [2300, 3000, 900, 2000, 500], [4300, 0, 2000, 900, 500], [6400, 0, 2000, 900, 500], [4300, 4100, 2000, 900, 500], [6400, 4100, 2000, 900, 500]], "panels": [[4000, 0, 50, 1700, 1500], [4000, 3300, 50, 1700, 1500]], "heads": [[650, 350, 750], [2750, 350, 750], [650, 4650, 750], [2750, 4650, 750], [4650, 450, 750], [6750, 450, 750], [4650, 4550, 750], [6750, 4550, 750]], "door": [2000, 3000], "window": [200, 4800], "clear": [1, 2, 3, 4, 5, 6, 7, 8], "bag": [], "outlook": [13, 0, 13, 0, 39, 46, 39, 46], "metrics": null}, {"key": "800", "title": "Screen \u00b7 800 mm", "question": "What can a person in Bed 2 see past the panel?", "w": 8500, "h": 5000, "area": 42.5, "beds": [[1250, 0, 900, 2000, 500], [3150, 0, 900, 2000, 500], [5050, 0, 900, 2000, 500], [6950, 0, 900, 2000, 500], [1250, 3000, 900, 2000, 500], [3150, 3000, 900, 2000, 500], [5050, 3000, 900, 2000, 500], [6950, 3000, 900, 2000, 500]], "panels": [[1100, 0, 50, 1700, 1500], [1100, 3300, 50, 1700, 1500], [4050, 800, 50, 600, 1500], [4050, 3600, 50, 600, 1500]], "heads": [[1700, 350, 750], [3600, 350, 750], [5500, 350, 750], [7400, 350, 750], [1700, 4650, 750], [3600, 4650, 750], [5500, 4650, 750], [7400, 4650, 750]], "door": [2000, 3000], "window": [200, 4800], "clear": [1, 2, 3, 4, 5, 6, 7, 8], "bag": [], "outlook": [18, 39, 41, 46, 18, 39, 41, 46], "metrics": [{"peak": 2, "seconds": [0.0, 0.76, 0.0, 0.315, 0.0, 0.76, 0.0, 0.315]}, {"peak": 4, "seconds": [0.0, 0.88, 0.45, 0.535, 0.0, 0.88, 0.45, 0.535]}]}, {"key": "650", "title": "Screen \u00b7 650 mm", "question": "What can a person in Bed 2 see past the panel?", "w": 8500, "h": 5000, "area": 42.5, "beds": [[1250, 0, 900, 2000, 500], [3150, 0, 900, 2000, 500], [5050, 0, 900, 2000, 500], [6950, 0, 900, 2000, 500], [1250, 3000, 900, 2000, 500], [3150, 3000, 900, 2000, 500], [5050, 3000, 900, 2000, 500], [6950, 3000, 900, 2000, 500]], "panels": [[1100, 0, 50, 1700, 1500], [1100, 3300, 50, 1700, 1500], [4050, 650, 50, 750, 1500], [4050, 3600, 50, 750, 1500]], "heads": [[1700, 350, 750], [3600, 350, 750], [5500, 350, 750], [7400, 350, 750], [1700, 4650, 750], [3600, 4650, 750], [5500, 4650, 750], [7400, 4650, 750]], "door": [2000, 3000], "window": [200, 4800], "clear": [1, 2, 3, 4, 5, 6, 7, 8], "bag": [], "outlook": [14, 24, 41, 46, 14, 24, 41, 46], "metrics": [{"peak": 2, "seconds": [0.0, 0.76, 0.0, 0.315, 0.0, 0.76, 0.0, 0.315]}, {"peak": 2, "seconds": [0.0, 0.88, 0.0, 0.535, 0.0, 0.88, 0.0, 0.535]}]}], "bag": [1500, 2000, 600, 400, 350]};
