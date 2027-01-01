@@ -148,7 +148,7 @@ dl.frame dd{margin:0}
  $('proj').textContent=D.project;document.title='Project — '+D.project;
  $('meta').textContent=(D.brief.version?'brief v'+D.brief.version+' · ':'')+'built '+D.built+' · read-only, rebuilt by project.py';
  D.boards.forEach(function(b){var a=el('a',null,b.name);a.href=b.href;
-   if(b.href==='Studio.html'){a.textContent='Switch to Studio';$('boards').prepend(a);return;}
+   if(b.studio||b.href==='Studio.html'){a.textContent='Switch to Studio';$('boards').prepend(a);return;}
    a.target='_blank';a.rel='noopener';$('boards').appendChild(a);});
 
  /* copy-ask */

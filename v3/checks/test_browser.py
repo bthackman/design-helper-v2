@@ -163,6 +163,30 @@ class Projects(Studio):
   self.assertTrue(q.locator('.desk-cards img').evaluate('i=>i.decode().then(()=>i.naturalWidth>1000)'))
   q.set_input_files('#exportFile',str(f));q.wait_for_function("document.querySelector('#saveState').textContent.includes('already here')")
 
+class Client(Studio):
+ """Client information has its own tab: people, grouped questions, answers that survive reload and feed Brief evidence."""
+ def test_questions_answers_and_evidence(self):
+  p=self.tab(self.context(),STUDIO.as_uri());self.project(p,'Pond hut');p.click('[data-page=project]')
+  self.button(p,'Client');self.button(p,'Add person');p.fill('[data-o=people][data-k=name]','Owner')
+  p.fill('[data-askgroup]','Skating');p.fill('[data-askq]','When do you skate?');self.button(p,'Add question')
+  p.fill('[data-askgroup]','Skating');p.fill('[data-askq]','Where do skates dry?');self.button(p,'Add question')
+  self.assertIn('0 of 2 answered',p.inner_text('.dhd').lower())
+  a=p.locator('[data-o=asks][data-k=answer]').first;a.fill('Every evening after dinner')
+  p.locator('[data-o=asks][data-k=status]').first.select_option('Answered')
+  p.locator('[data-o=asks][data-k=who]').first.select_option(label='Owner')
+  p.reload();p.click('[data-page=project]');self.button(p,'Client')
+  self.assertIn('1 of 2 answered',p.inner_text('.dhd').lower());self.assertIn('Skating · 1/2',p.inner_text('.dhd'))
+  self.assertEqual(p.locator('[data-o=asks][data-k=answer]').first.input_value(),'Every evening after dinner')
+  self.button(p,'Send to Brief evidence');self.assertIn('in brief evidence',p.inner_text('.dhd').lower())
+  self.button(p,'Brief');self.assertIn('Client · Owner',p.inner_text('.dhd'));f=self.current(p)['d']['fragments'][-1];self.assertEqual((f['kind'],f['text']),('Occupant need','Every evening after dinner'));self.assertIn('When do you skate?',f['original'])
+ def test_older_project_gains_client_tab(self):
+  p=self.tab(self.context());p.select_option('#projectPicker','weather');p.click('[data-page=project]');self.button(p,'Client')
+  self.assertIn('Who is the client?',p.inner_text('.dhd'))
+ def test_project_page_link_only_when_set(self):
+  p=self.tab(self.context(),STUDIO.as_uri());self.assertFalse(p.is_visible('#projpage'))
+  f=Path(self.tmp.name)/'linked.html';f.write_text(STUDIO.read_text(encoding='utf-8').replace('<html lang="en"','<html lang="en" data-project-page="../Project.html"',1),encoding='utf-8')
+  q=self.tab(self.context(),f.as_uri());self.assertTrue(q.is_visible('#projpage'));self.assertTrue(q.get_attribute('#projpage','href').endswith('Project.html'))
+
 class Versions(Studio):
  """Defect 6. Saved versions stopped at 1.4 MB, about 29 images."""
  def fill(self,p,n):

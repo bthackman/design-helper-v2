@@ -69,6 +69,7 @@ svg{display:block;width:100%}#board{touch-action:none;cursor:crosshair;user-sele
 </style>
 <style>
 #projectBar{display:flex;align-items:center;gap:14px;background:#fffefa;padding:16px 4%;flex-wrap:wrap}
+#projpage{margin-left:auto;color:#1f5246;font:500 14px/1.35 system-ui;border:1px solid #adbbb4;border-radius:5px;padding:9px 12px;text-decoration:none;background:white}#projpage:hover{border-color:#9c492c}
 #projectPicker{min-width:0;max-width:100%;font:23px Georgia;color:#163934;border:1px solid #c2d0c7;padding:10px 30px 10px 12px}
 #projectType,#exampleTitle,.caBoard small{color:#984323}
 #exampleTitle{padding:12px 4%;background:#e4ebe5;font-weight:600}
@@ -78,7 +79,7 @@ svg{display:block;width:100%}#board{touch-action:none;cursor:crosshair;user-sele
 @media(max-width:680px){.caBoard{grid-template-columns:1fr;padding:16px}#projectBar{gap:8px}#projectPicker{width:100%;order:3}#newproj{margin-left:auto}#switcher button{flex:1 1 auto}header button{font-size:13px}}
 #saveNote{font:13px system-ui;letter-spacing:0;text-transform:none;color:#536b65}#saveState{position:sticky;top:0;z-index:9;display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 4%;background:#7f2f17;color:white}#saveState p{margin:0;flex:1 1 320px}#saveState button{color:#163934}
 @media print{#projectBar,#saveState{display:none}}
-</style><div id="projectBar"><label for="projectPicker"><small id="projectType">Project</small></label><select id="projectPicker" aria-label="Select project"></select><button id="newproj">+ New project</button><button id="dupproj">Duplicate</button><button id="delproj">Delete</button><small id="saveNote" role="status"></small></div><div id="saveState" role="alert" hidden></div><div hidden id="exampleTitle"></div><div id="switcher"><button data-page="flow">Process</button><button data-page="project">Brief & precedents</button><button data-page="scheme">Site & massing</button><button data-page="trace">Trace plans</button><button data-page="delivery">Review & delivery</button><button data-page="room" aria-pressed="true">Eight beds</button><button data-page="study">Breezeway</button><button data-page="model">Bay example</button></div>
+</style><div id="projectBar"><label for="projectPicker"><small id="projectType">Project</small></label><select id="projectPicker" aria-label="Select project"></select><button id="newproj">+ New project</button><button id="dupproj">Duplicate</button><button id="delproj">Delete</button><small id="saveNote" role="status"></small><a id="projpage" hidden href="#">Project page ↗</a></div><div id="saveState" role="alert" hidden></div><div hidden id="exampleTitle"></div><div id="switcher"><button data-page="flow">Process</button><button data-page="project">Brief & precedents</button><button data-page="scheme">Site & massing</button><button data-page="trace">Trace plans</button><button data-page="delivery">Review & delivery</button><button data-page="room" aria-pressed="true">Eight beds</button><button data-page="study">Breezeway</button><button data-page="model">Bay example</button></div>
 <section hidden id="cloud"><h2>All-project versions</h2>
 <p>Versions include all projects and test sketches. Opening one restores the whole workspace after saving a backup. Local edits stay on this device until you save another version.</p>
 <div class="fields"><label>Version name<input id="versionName" maxlength="80" placeholder="e.g. Evening arrival"></label></div>
@@ -754,7 +755,7 @@ window.exportStudy=()=>JSON.stringify(workspace()).replaceAll('<','\\u003c');
   const pilotDate='2026-12-28';
   function blank(){
     return {schema:1,pilot:false,brief:{title:'',typology:'',people:'',purpose:'',day:'',limit:'',assumption:'',unknown:'',first:''},
-      fragments:[],works:[],readings:[],concepts:[],journal:[]};
+      fragments:[],works:[],readings:[],concepts:[],journal:[],people:[],asks:[]};
   }
   const skin=`<style>
   .dhd{font:400 15px/1.5 system-ui,sans-serif;color:var(--ink,#203d36);max-width:100%;--pine:#1f5246;--trim:#ccd5ce;--warm:#9c492c}
@@ -784,6 +785,8 @@ window.exportStudy=()=>JSON.stringify(workspace()).replaceAll('<','\\u003c');
   .dhd .dlinks{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
   .dhd .dlinks button{max-width:100%;overflow-wrap:anywhere}
   .dhd .dnotice{font-weight:500;color:var(--warm);margin:.5rem 0}
+  .dhd .dask{border-top:1px solid var(--trim);padding:10px 0 4px}.dhd .dask[data-state=Answered]{border-left:3px solid var(--pine);padding-left:10px}.dhd .dask[data-state=Dropped]{opacity:.5}
+  .dhd .dgroup>summary{font:normal 1.15rem/1.3 Georgia,serif}
   .dhd [hidden]{display:none!important}
   @media print{.dhd :is(.dtabs,button,.dprivate){display:none!important}.dhd .dcard{break-inside:avoid}}
   </style>`;
@@ -792,11 +795,12 @@ window.exportStudy=()=>JSON.stringify(workspace()).replaceAll('<','\\u003c');
   function mount(root,s,save=()=>{}){
     if(!root||!s)throw Error('Discovery requires a root and project state.');
     if(!s.schema&&!Object.keys(s).length)Object.assign(s,seed());
+    if(s.schema){s.people??=[];s.asks??=[]}
     if(!s.brief||!s.works||!s.readings||!s.concepts||!s.journal||!s.fragments)throw Error('Unrecognised discovery data. Preserve the prior project and load a compatible snapshot.');
     instances.get(root)?.destroy();
     let tab='Brief',query='',stage='',chosen=s.readings[0]?.id,compare='',workId=s.works[0]?.id,privateNotes=new Map(),notice='';
     const get=selector=>root.querySelector(selector);
-    const tabs=['Brief','Studies','Sources','Concepts','Journal'];
+    const tabs=['Brief','Client','Studies','Sources','Concepts','Journal'];
     const field=(group,o,k,name,kind='text',wide=false)=>{
       const a=`data-o="${group}" data-id="${esc(o.id)}" data-k="${k}"`,v=o[k]||'';
       const html=Array.isArray(kind)?`<select ${a}>${kind.map(it=>{let [key,title]=Array.isArray(it)?it:[it,it];return `<option value="${esc(key)}"${v===key?' selected':''}>${esc(title)}</option>`}).join('')}</select>`:
@@ -859,6 +863,24 @@ window.exportStudy=()=>JSON.stringify(workspace()).replaceAll('<','\\u003c');
       <div class="dlinks">${matches.map(x=>btn('read',x.stage+' · '+(workOf(s,x)?.name||x.q||'New'),x.id,x===r)).join('')}</div>
       <div class="dcols">${r?card(r)+(other?card(other):''):'No matching readings. Clear the search or begin a new question.'}</div>`;
     }
+    const roles=['Decider','Pays','Uses it now','Uses it later','Neighbour','Authority','Other'];
+    const askStates=['Not asked','Asked','Answered','Follow up','Dropped'];
+    function client(){
+      const f=(o,...p)=>field(o==='people'?'people':'asks',...p);
+      const people=`<div class="dcard"><div class="dhead">01 / People</div><h2>Who is the client?</h2><p>Name each person or group, their role and what they need. Keep their own words in the conversation below.</p>
+        ${s.people.map(x=>`<div class="df">${field('people',x,'name','Name')}${field('people',x,'role','Role',['',...roles])}${field('people',x,'needs','What they need','area',true)}</div>`).join('')}
+        <div class="drow">${btn('person','Add person','',false,!s.people.length)}</div></div>`;
+      const groups=[...new Set(s.asks.map(q=>q.group||'General'))];
+      const done=s.asks.filter(q=>q.status==='Answered').length, live=s.asks.filter(q=>q.status!=='Dropped').length;
+      const who=[['','—'],...s.people.map(x=>[x.id,x.name||'Unnamed'])];
+      const conv=`<div class="dcard"><div class="dhead">02 / Conversation · ${done} of ${live} answered</div><h2>What did they tell us?</h2><p>Ask in person, write their answer in their words, then send the useful ones to Brief evidence.</p>
+        ${groups.map(g=>{const qs=s.asks.filter(q=>(q.group||'General')===g),n=qs.filter(q=>q.status==='Answered').length;
+          return `<details class="dgroup" open><summary>${esc(g)} · ${n}/${qs.filter(q=>q.status!=='Dropped').length}</summary>${qs.map(q=>`<div class="dask" data-state="${esc(q.status||'Not asked')}"><p><strong>${esc(q.q)}</strong></p>
+          <div class="df">${field('asks',q,'answer','Answer (their words)','area',true)}${field('asks',q,'status','Status',askStates)}${field('asks',q,'who','Who answered',who)}${field('asks',q,'date','Date','date')}</div>
+          ${q.sent?'<small>In Brief evidence</small>':btn('evidence','Send to Brief evidence',q.id)}</div>`).join('')}</details>`}).join('')}
+        <div class="dlabel">Add a question</div><div class="df"><label>Topic<input data-askgroup list="dgroups" placeholder="Swimming"></label><label class="dspan">Question<textarea data-askq rows="2"></textarea></label></div><datalist id="dgroups">${groups.map(g=>`<option value="${esc(g)}">`).join('')}</datalist><div class="drow">${btn('ask','Add question')}</div></div>`;
+      return `<div class="dcols">${people}</div>${conv}`;
+    }
     function concepts(){
       return `<div class="drow">${btn('concept','Add a position','',false,true)}${btn('study','Seek a counterexample','Concept')}</div><div class="dcols">${s.concepts.map(c=>{
         const r=s.readings.find(x=>x.id===c.reading),f=(...p)=>field('concepts',c,...p);
@@ -873,7 +895,7 @@ window.exportStudy=()=>JSON.stringify(workspace()).replaceAll('<','\\u003c');
       return `<div class="drow">${btn('snapshot','Keep current brief')}</div>${[...s.journal].reverse().map(d=>`<div class="dcard"><div class="dhead">${esc(d.date)} · ${esc(d.status)}</div><h3>${esc(d.name)}</h3>${key('Reason',d.reason)}${key('Reopen when',d.reverse)}${d.source?cite(d.source):''}${details('Inspect frozen record','<pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(JSON.stringify(d,null,2))+'</pre>')}</div>`).join('')||'<p>Keep a brief or record a decision to start the journal.</p>'}`;
     }
     function draw(){
-      const body={Brief:brief,Studies:studies,Sources:source,Concepts:concepts,Journal:journal}[tab]();
+      const body={Brief:brief,Client:client,Studies:studies,Sources:source,Concepts:concepts,Journal:journal}[tab]();
       root.innerHTML=skin+`<div class="dhd"><div class="dhead">${esc(s.brief.title||'Untitled project')} · ${s.pilot?'Fictional pilot · assumptions for testing':'Project research'}</div>
        <div class="dtabs">${tabs.map(x=>btn('tab',x,x,tab===x)).join('')}</div>
        <div class="dnotice" role="status">${esc(notice)}</div>${body}</div>`;
@@ -934,6 +956,16 @@ window.exportStudy=()=>JSON.stringify(workspace()).replaceAll('<','\\u003c');
       if(a==='concept'){
         const r=s.readings.find(x=>x.id===v);
         s.concepts.unshift({id:id('c'),title:'',claim:r?.move||'',fixed:s.brief.limit,change:'',cost:r?.cost||'',test:r?.test||'',reopen:'',status:'Investigate',reading:v});modified=true;tab='Concepts';
+      }
+      if(a==='person'){s.people.push({id:id('p'),name:'',role:'',needs:''});modified=true}
+      if(a==='ask'){
+        const q=get('[data-askq]').value.trim();if(!q){get('.dnotice').textContent='Write the question first.';return}
+        s.asks.push({id:id('q'),group:get('[data-askgroup]').value.trim()||'General',q,answer:'',status:'Not asked',who:'',date:''});modified=true;notice='Question added.';
+      }
+      if(a==='evidence'){
+        const q=s.asks.find(x=>x.id===v),p=s.people.find(x=>x.id===q?.who);
+        if(q&&!q.answer?.trim()){get('.dnotice').textContent='Write the answer first.';return}
+        if(q){s.fragments.push({id:id('f'),ref:'Client · '+(p?.name||'conversation')+(q.date?' · '+q.date:''),original:q.q+' → '+q.answer,text:q.answer,kind:'Occupant need',status:'Open'});q.sent=true;modified=true;notice='Added to Brief evidence for review.'}
       }
       if(a==='import'){
         const entries=fragments(get('[data-paste]').value,get('[data-ref]').value||'Assignment');
@@ -1040,6 +1072,8 @@ window.exportStudy=()=>JSON.stringify(workspace()).replaceAll('<','\\u003c');
       ...s.fragments.map(f=>[f.ref,f.kind,f.status,f.text].join(' · ')),
       ...s.readings.map(r=>{const w=s.works.find(w=>w.id===r.work);return [r.stage,r.q,w?.name,w?.url,r.kind,r.fact,r.move,r.cost,r.test,r.status,w&&r.version!==w.version?'Source changed':''].filter(Boolean).join(' · ')}),
       ...s.concepts.map(c=>[c.title,c.claim,c.fixed,c.change,c.test,c.cost,c.reopen,c.status].join(' · ')),
+      ...(s.people||[]).map(x=>[x.name,x.role,x.needs].filter(Boolean).join(' · ')),
+      ...(s.asks||[]).filter(q=>q.answer).map(q=>[q.group,q.q,q.answer].join(' · ')),
       ...s.journal.map(d=>[d.date,d.name,d.status,d.reason,d.reverse].join(' · '))];
     return lines.filter(Boolean).join('\n\n');
   }
@@ -3058,6 +3092,7 @@ const examples={beds:['Eight Beds','room'],walk:['Breezeway','study'],bay:['Revi
 if(!projects.has(key)&&!Object.hasOwn(examples,key))key='weather';
 let w=projects.get(key)||projects.get('weather'),active,controller;
 const picker=el('projectPicker'), last=new Map();
+{const pp=document.documentElement.dataset.projectPage||'';const a=el('projpage');if(pp&&!/^\s*javascript:/i.test(pp)){a.href=pp;a.hidden=false}}
 function refreshPicker(){
  picker.replaceChildren();
  function group(title,items){

@@ -10,6 +10,13 @@ Check the remote tip and local changes. [studio.html](studio.html) holds the cur
 
 For the next joint pilot, start a blank project with the designer's new brief. Record the first question and constraints. Study building-type precedents before proposing form. Test site, program and massing options, then revisit precedents as spatial or material questions emerge. Change one variable at a time where possible and record the reason for each choice. Delay final imagery until a scheme is selected.
 
+## After Release 10 (1 January 2027)
+
+- **Client tab** in Brief & precedents: people (name, role, needs) and interview questions grouped by topic, each with answer, status, who and date. Answers can be sent to Brief evidence. Older projects gain empty lists on load. Browser tests: `checks/test_browser.py Client` (3 pass).
+- **Studio ↔ Project page.** The Studio shows "Project page ↗" when `<html data-project-page="…">` is set. `tools/project.py` lists `_studio/*-Studio.html` as "Switch to Studio".
+- **Decisions.** Tool changes found during a real project are logged privately with reasons, and mirrored here as generic lines. Proposed next: store a project in a linked JSON file on disk (File System Access API), with browser storage as a cache. Label the street edge from the lot instead of always north.
+- **Checks run.** `python -m unittest discover -s v3`: 53 ran, with 1 failure and 1 error, in `test_continuity` and `test_memory` (Windows encoding and status file). `checks/test_browser.py`: 25 ran, with 2 errors in `Versions.test_older_host_*`. All 4 fail the same way on the unchanged Release 10 file. `tools/tests`: 27 OK, 3 skipped.
+
 ## What changed in Release 10
 
 - **Saving.** Local files save in the browser. A red bar and a leave warning appear when saving fails. Each exported copy has its own storage. `DHStore` at the top of the script owns this.

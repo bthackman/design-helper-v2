@@ -671,6 +671,9 @@ def find_boards(root: Path) -> list[dict]:
         m = re.search(r"^URL=(.+)$", p.read_text(encoding="utf-8", errors="replace"), re.M)
         if m:
             out.append({"name": p.stem, "href": m.group(1).strip()})
+    # the project's own V3 Studio file (made by the project's seed script)
+    for p in sorted((root / "_studio").glob("*-Studio.html")):
+        out.append({"name": "Switch to Studio", "href": "_studio/" + p.name, "studio": True})
     return out
 
 
