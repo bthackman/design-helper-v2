@@ -29,7 +29,7 @@ class Host:
   if '?id=' in q.url:return route.fulfill(json=self.versions[-int(q.url.split('=')[1])]['data'])
   if self.images is not None and '?images=' in q.url:return route.fulfill(json={'missing':[i for i in q.url.split('=')[1].split(',') if i not in self.images]})
   if self.images is not None and '?image=' in q.url:return route.fulfill(json={'data':self.images[q.url.split('=')[1]]})
-  n=len(self.versions);route.fulfill(json=[{'id':str(n-i),'created':1,'title':v['title']} for i,v in enumerate(self.versions)])
+  n=len(self.versions);route.fulfill(content_type='application/json',body=json.dumps([{'id':str(n-i),'created':1,'title':v['title']} for i,v in enumerate(self.versions)]))
 
 class Studio(unittest.TestCase):
  def setUp(self):

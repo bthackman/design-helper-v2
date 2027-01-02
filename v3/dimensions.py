@@ -44,7 +44,7 @@ def covered(rects):
 
 
 def parse(raw):
-    if raw.get("schema") != SCHEMA:
+    if raw.get("schema") not in (SCHEMA, "design-helper-dimensions/2"):
         raise ValueError(f'Expected "schema": "{SCHEMA}".')
     if raw.get("units") not in FACTORS:
         raise ValueError('Set "units" to m, cm, mm or ft.')
@@ -60,6 +60,9 @@ def parse(raw):
         name = o.get("name") or o["id"]
         blocks = [{"id": b["id"], **{k: size(b.get(k), f"{name}, block {b['id']}, {k}", 1e-9 if k in "wdh" else -math.inf)
                                      for k in BLOCK}} for b in _unique(o.get("blocks", []), "blocks")]
+        if raw["schema"].endswith("/2"):
+            for block, source in zip(blocks, o["blocks"]):
+                block.update(z=size(source.get("z", 0), "Elevation"), basis=source.get("basis", ""), use=source.get("use", ""))
         if not blocks:
             raise ValueError(f"{name} has no blocks.")
         schemes[o["id"]] = {"id": o["id"], "name": name, "blocks": blocks}
@@ -98,6 +101,9 @@ def review(d):
     for r in d["rooms"].values():
         if r["drawn"] is not None and abs(r["drawn"] - r["area"]) > r["area"] * .05:
             out.append(f"{r['name']} is drawn at {r['drawn']:.1f} m² against {r['area']:.1f} m² in the brief.")
+        if blocks and r["rects"] and len({p.get("z", 0) for p in d["scheme"]["blocks"]}) > 1:
+            out.append("Room containment unresolved across levels.")
+            continue
         for a, b, c, e in r["rects"] if blocks else []:
             parts = [(max(a, k[0]), max(b, k[1]), min(c, k[2]), min(e, k[3])) for k in blocks]
             if covered([p for p in parts if p[2] > p[0] and p[3] > p[1]]) < (c - a) * (e - b) - .001:
@@ -113,7 +119,8 @@ def main(path):
         print(f"{r['name']:<28}{r['area']:>8.1f} m²" + (f"{r['drawn']:>8.1f} m² drawn" if r["drawn"] is not None else ""))
     print(f"{'Total':<28}{sum(r['area'] for r in d['rooms'].values()):>8.1f} m²")
     if d["scheme"]:
-        gross = covered([(b["x"], b["y"], b["x"] + b["w"], b["y"] + b["d"]) for b in d["scheme"]["blocks"]])
+        plates = d["scheme"]["blocks"]
+        gross = sum(covered([(b["x"], b["y"], b["x"] + b["w"], b["y"] + b["d"]) for b in plates if b.get("z", 0) == z and b.get("basis") != "omit"]) for z in {p.get("z", 0) for p in plates})
         print(f"{d['scheme']['name'] + ', gross':<28}{gross:>8.1f} m²")
     problems = review(d)
     print("\n".join(problems) or "The file agrees with itself.")

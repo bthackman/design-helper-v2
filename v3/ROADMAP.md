@@ -1,3 +1,7 @@
+# Spatial Studio · SS01–14 development preview
+
+1 January 2027 · Base 2fdd75d on v3-studio. [Use the preview and review remaining scope](SPATIAL.md). This partial checkpoint preserves the earlier Release 10 work below. No hosted deployment.
+
 # Design Helper V3
 
 **Release 10 · v3-studio** — [Current handoff](HANDOFF.md) · [Portable Studio](studio.html) · [Verification](checks/README.md). The earlier milestones below remain available.

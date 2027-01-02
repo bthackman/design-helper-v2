@@ -1,3 +1,11 @@
+# Spatial Studio · SS01–14 development preview
+
+1 January 2027 · Base 2fdd75d on v3-studio. [Use the preview and review remaining scope](SPATIAL.md). This partial checkpoint preserves the earlier Release 10 work below. No hosted deployment.
+
+Each package received sequential independent agent review. The reviewer also reopened a synthetic project in a fresh Chromium context, restored a cut and question, applied and reversed a face edit, and re-exported. Browser regressions passed 29/29 after making the older host fixture return explicit JSON for an empty list. The new Chromium trial passed and four local Python level tests passed. The complete original Python test tree was unavailable in this workspace. No physical phone, print, live Revit transfer or human time study verified.
+
+Next start with the limitations in SPATIAL.md. Verify independent plate geometry against a known two-storey reference and compare a cut through an opening before using this preview for detailed work. Keep private data out of this repository.
+
 # Design Helper V3 · Release 10
 
 29 December 2026 · Pull request into `v3-studio` · Base `1086b83` plus the changes in this checkpoint

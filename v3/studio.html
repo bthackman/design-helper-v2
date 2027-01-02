@@ -79,7 +79,7 @@ svg{display:block;width:100%}#board{touch-action:none;cursor:crosshair;user-sele
 @media(max-width:680px){.caBoard{grid-template-columns:1fr;padding:16px}#projectBar{gap:8px}#projectPicker{width:100%;order:3}#newproj{margin-left:auto}#switcher button{flex:1 1 auto}header button{font-size:13px}}
 #saveNote{font:13px system-ui;letter-spacing:0;text-transform:none;color:#536b65}#saveState{position:sticky;top:0;z-index:9;display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 4%;background:#7f2f17;color:white}#saveState p{margin:0;flex:1 1 320px}#saveState button{color:#163934}
 @media print{#projectBar,#saveState{display:none}}
-</style><div id="projectBar"><label for="projectPicker"><small id="projectType">Project</small></label><select id="projectPicker" aria-label="Select project"></select><button id="newproj">+ New project</button><button id="dupproj">Duplicate</button><button id="delproj">Delete</button><small id="saveNote" role="status"></small><a id="projpage" hidden href="#">Project page ↗</a></div><div id="saveState" role="alert" hidden></div><div hidden id="exampleTitle"></div><div id="switcher"><button data-page="flow">Process</button><button data-page="project">Brief & precedents</button><button data-page="scheme">Site & massing</button><button data-page="trace">Trace plans</button><button data-page="delivery">Review & delivery</button><button data-page="room" aria-pressed="true">Eight beds</button><button data-page="study">Breezeway</button><button data-page="model">Bay example</button></div>
+</style><div id="projectBar"><label for="projectPicker"><small id="projectType">Project</small></label><select id="projectPicker" aria-label="Select project"></select><button id="newproj">+ New project</button><button id="dupproj">Duplicate</button><button id="delproj">Delete</button><small id="saveNote" role="status"></small><a id="projpage" hidden href="#">Project page ↗</a></div><div id="saveState" role="alert" hidden></div><div hidden id="exampleTitle"></div><div id="switcher"><button data-page="flow">Process</button><button data-page="project">Brief & precedents</button><button data-page="scheme">Site & massing</button><button data-page="spatial">Spatial Studio</button><button data-page="trace">Trace plans</button><button data-page="delivery">Review & delivery</button><button data-page="room" aria-pressed="true">Eight beds</button><button data-page="study">Breezeway</button><button data-page="model">Bay example</button></div>
 <section hidden id="cloud"><h2>All-project versions</h2>
 <p>Versions include all projects and test sketches. Opening one restores the whole workspace after saving a backup. Local edits stay on this device until you save another version.</p>
 <div class="fields"><label>Version name<input id="versionName" maxlength="80" placeholder="e.g. Evening arrival"></label></div>
@@ -157,7 +157,7 @@ except Exception as err:
 </pre><button id="pyfile">Download Python node</button></details>
 <label for="returned">Dynamo OUT · paste returned JSON for this session only</label><textarea id="returned" rows="5"></textarea>
 <button id="check" class="primary">Compare return</button><p id="result" role="status">Unverified · awaiting a return.</p></div></section>
-<div id="localNotice" role="status"></div><section id="pilot" hidden style="width:min(1300px,94%);margin:24px auto"><div class="row"><h2 id="projectname" style="margin-right:auto"></h2><button id="checkpoint">Save checkpoint</button><button id="newreading">Study a precedent here</button></div><p>Export or save a version to keep all projects together. Project backups include task inputs and comparison summaries. Private trial logs and raw model returns are excluded.</p><div id="moduleRoot"></div></section><main><h1>Eight beds, one room</h1>
+<div id="localNotice" role="status"></div><section id="pilot" hidden style="width:min(1300px,94%);margin:24px auto"><div class="row"><h2 id="projectname" style="margin-right:auto"></h2><button id="checkpoint">Save checkpoint</button><button id="newreading">Study a precedent here</button></div><p>Export or save a version to keep all projects together. Project backups include task inputs and comparison summaries. Spatial Studio notes and trial fields travel with project exports. Private delivery logs and raw model returns are excluded.</p><div id="moduleRoot"></div></section><main><h1>Eight beds, one room</h1>
 <p>Give eight young people a place to sleep, keep their bags and see the forest. Allow 42.5 m² net and eight 900 × 2,000 mm single beds.</p>
 <nav><button data-mode="sketch">01 &nbsp; Sketch</button><button data-mode="open">02 &nbsp; Explore</button><button data-mode="fixed">03 &nbsp; Test fit</button></nav>
 <div id="choices" class="row"></div>
@@ -1236,8 +1236,13 @@ window.exportStudy=()=>JSON.stringify(workspace()).replaceAll('<','\\u003c');
     if(net===null)issues.push('Enter a positive net area for every space.');
     const geometry=b.length>0&&b.every(valid);
     if(!geometry)issues.push('Provide a valid position, width, depth and height for every block.');
-    const gross=geometry?footprint(b):null;
-    const coverage=geometry&&pos(t.w)&&pos(t.d)?100*gross/(t.w*t.d):null;
+    const projected=geometry?footprint(b):null;
+    const levels=geometry?[...new Set(b.map(k=>k.z??0))].map(z=>{
+     const plates=b.filter(k=>(k.z??0)===z&&k.basis!=='omit');
+     return {z,area:plates.length?footprint(plates):0}
+    }):[];
+    const gross=geometry?levels.reduce((n,p)=>n+p.area,0):null;
+    const coverage=geometry&&pos(t.w)&&pos(t.d)?100*projected/(t.w*t.d):null;
     const delta=geometry&&pos(t.target)?gross-t.target:null;
     const allowance=geometry&&net!==null?gross-net:null;
     let perimeter=0,overlap=false;
@@ -1252,14 +1257,18 @@ window.exportStudy=()=>JSON.stringify(workspace()).replaceAll('<','\\u003c');
         if(p.y+p.d>t.d-t.back+EPS)sides.push('south');
         if(sides.length&&siteValid(t))issues.push('Block '+(i+1)+' crosses the '+sides.join(' and ')+' limit.');
         for(let j=0;j<i;j++){
+          if((p.z??0)!==(b[j].z??0)){
+           if(Math.max(p.z??0,b[j].z??0)<Math.min((p.z??0)+p.h,(b[j].z??0)+b[j].h)-EPS&&contact(p,b[j]).overlap>EPS)issues.push('Intersecting volumes at different levels.');
+           continue
+          }
           const c=contact(p,b[j]);
           perimeter-=2*c.edge;
           if(c.overlap>EPS){overlap=true;issues.push('Blocks '+(j+1)+' and '+(i+1)+' overlap by '+fmt(c.overlap)+' m².');}
         }
       });
-      if(net!==null&&gross+EPS<net)issues.push('The net programme exceeds the entire footprint.');
+      if(net!==null&&gross+EPS<net)issues.push('The net programme exceeds the included floor area.');
       if(delta!==null&&Math.abs(delta)>EPS)warnings.push(fmt(Math.abs(delta))+' m² '+(delta>0?'above':'below')+' gross target.');
-      if(b.length>1&&!overlap){
+      if(b.length>1&&!overlap&&levels.length===1){
         const seen=new Set([0]);for(const i of seen)b.forEach((p,j)=>{if(contact(b[i],p).edge>EPS)seen.add(j)});
         if(seen.size!==b.length)warnings.push('Separate volumes. Study the connecting route and area.');
       }
@@ -1267,17 +1276,19 @@ window.exportStudy=()=>JSON.stringify(workspace()).replaceAll('<','\\u003c');
     for(const r of s.rooms){
       const k=b.findIndex(p=>p.id===o.map[r.id]);
       if(k<0)issues.push((r.name||'Space')+' needs a block assignment.');
+      else if(b[k].basis==='omit')issues.push((r.name||'Space')+' is assigned to an excluded floor plate.');
       else if(pos(r.area))areas[k]+=r.area;
     }
     if(geometry&&net!==null)areas.forEach((n,i)=>{if(n>b[i].w*b[i].d+EPS)issues.push('Block '+(i+1)+' is short by '+fmt(n-b[i].w*b[i].d)+' m² before walls.')});
     const links=s.links.map(link=>{
       const a=b.find(q=>q.id===o.map[link.a]),c=b.find(q=>q.id===o.map[link.b]);
       if(!a||!c||!geometry||overlap)return 'Unresolved geometry';
+      if((a.z||0)!==(c.z||0))return 'Different levels · verify vertical route';
       if(a===c)return link.kind==='near'?'Same block · verify route':'Same block · test a buffer';
       const edge=contact(a,c).edge;
       return edge>EPS?fmt(edge)+' m shared edge · '+(link.kind==='near'?'locate door':'check separation'):(link.kind==='near'?'Separate blocks · test route':'Separate blocks · verify sound');
     });
-    return {gross,net,coverage,delta,allowance,perimeter:geometry&&!overlap?perimeter:null,issues,warnings,areas,links,geometry};
+    return {levels,projected,gross,net,coverage,delta,allowance,perimeter:geometry&&!overlap?perimeter:null,issues,warnings,areas,links,geometry};
   }
   const palette=['#245850','#ae5d37','#4d768d','#8c7340','#665a70'];
   const colour=i=>palette[i%palette.length];
@@ -1309,13 +1320,13 @@ window.exportStudy=()=>JSON.stringify(workspace()).replaceAll('<','\\u003c');
     const all=s.options.flatMap(q=>q.blocks).filter(valid);
     const minx=Math.min(0,...all.map(b=>b.x)),miny=Math.min(0,...all.map(b=>b.y));
     const maxx=Math.max(t.w,...all.map(b=>b.x+b.w)),maxy=Math.max(t.d,...all.map(b=>b.y+b.d));
-    const top=Math.min(0,...all.map(b=>(b.x+b.y)/2-b.h));
+    const top=Math.min(0,...all.map(b=>(b.x+b.y)/2-b.h-(b.z||0)));
     const vb=[(minx-maxy)*.8661-1,top-1,(maxx-minx+maxy-miny)*.8661+2,(maxx+maxy)/2-top+2];
     let g=poly(corners(0,0,t.w,t.d,0),'#e7eee4');
     const list=o.blocks.map((b,i)=>({...b,i})).filter(valid);
     list.sort((a,b)=>a.x+a.w<=b.x||a.y+a.d<=b.y?-1:b.x+b.w<=a.x||b.y+b.d<=a.y?1:0);
     for(const b of list){
-      const l=corners(b.x,b.y,b.w,b.d,0),u=corners(b.x,b.y,b.w,b.d,b.h);
+      const l=corners(b.x,b.y,b.w,b.d,b.z||0),u=corners(b.x,b.y,b.w,b.d,(b.z||0)+b.h);
       g+=poly([l[1],l[2],u[2],u[1]],'#a3b1a8')+poly([l[2],l[3],u[3],u[2]],'#e5d3b6')+poly(u,colour(b.i));
     }
     return '<svg role="img" aria-label="'+safe(o.name)+' massing" viewBox="'+vb.join(' ')+'">'+g+'</svg>';
@@ -1361,7 +1372,7 @@ window.exportStudy=()=>JSON.stringify(workspace()).replaceAll('<','\\u003c');
         row(['front','right','back','left'].map((key,i)=>field(t,key,['North setback','East setback','South setback','West setback'][i],'number')).join(''))+
         row(field(t,'source','Evidence and uncertainty','long',null,true)+field(t,'date','Source date','date'));
       const blockFields=row(field(o,'name','Option')+field(o,'note','What changes and what does it cost?','long',null,true))+
-        o.blocks.map((b,i)=>'<div class="rule"><strong>Block '+(i+1)+'</strong>'+row(['x','y','w','d','h'].map((key,j)=>field(b,key,['X east','Y south','Width','Depth','Height'][j],'number')).join('')+(o.blocks.length>1?btn('dropBlock:'+i,'Remove block'):''))+'</div>').join('')+
+        o.blocks.map((b,i)=>'<div class="rule"><strong>Block '+(i+1)+'</strong>'+row(['x','y','w','d','h','z'].map((key,j)=>field(b,key,['X east','Y south','Width','Depth','Height','Base elevation (blank = 0)'][j],'number')).join('')+field(b,'use','Floor use')+field(b,'basis','Floor area','text',[['','Include'],['omit','Exclude']])+(o.blocks.length>1?btn('dropBlock:'+i,'Remove block'):''))+'</div>').join('')+
         row(btn('block','Add block')+btn('copy','Branch this option'));
       const roomFields=s.rooms.map((r,i)=>row(field(r,'name','Space','text',null,true)+field(r,'area','Net m²','number')+
         field(o.map,r.id,'Assigned to','text',[['','Unassigned'],...o.blocks.map((b,i)=>[b.id,'Block '+(i+1)])])+(s.rooms.length>1?btn('dropRoom:'+i,'Remove'):''))).join('')+btn('room','Add space');
@@ -1370,7 +1381,7 @@ window.exportStudy=()=>JSON.stringify(workspace()).replaceAll('<','\\u003c');
       const log=s.reviews.map((r,i)=>section('study'+i,'Review '+(i+1)+' · '+safe(r.date)+' · '+safe(selected(r).name),
         '<p>'+safe(r.reason)+'</p><p>'+safe(r.site.source)+' '+safe(r.site.date)+'</p><p>'+safe(summary(r))+'</p><div class="dhcards">'+r.options.map((v,j)=>diagram(r,v,j,true)).join('')+'</div>')).reverse().join('');
       root.innerHTML=css+'<div class="dhm"><h3>Programme and massing</h3><p data-status aria-live="polite"></p>'+
-        '<p class="dhminor">One storey · metres from the northwest corner · north up. Green wash marks the setback envelope. These are study limits, not a compliance review.</p>'+
+        '<p class="dhminor">One plate per block · metres from the northwest corner · north up. Green wash marks the setback envelope. These are study limits, not a compliance review.</p>'+
         section('site','Site and gross target',siteFields)+'<div class="dhcards" data-cards></div>'+
         '<p data-areas></p><p class="dhminor">Net allocations test capacity only. Check walls, doors, circulation, views and sound in plan and section.</p>'+
         section('geometry','Edit blocks · '+safe(o.name),blockFields)+
@@ -1382,8 +1393,9 @@ window.exportStudy=()=>JSON.stringify(workspace()).replaceAll('<','\\u003c');
     root.oninput=e=>{
       if(!e.target.hasAttribute('data-bind'))return;
       const [obj,key,type]=bindings[e.target.dataset.bind];
-      obj[key]=type==='number'?(e.target.value===''?null:e.target.valueAsNumber):e.target.value;
-      refresh();save();
+      if(obj.proof?.[key]?.locked){e.target.value=obj[key]??'';alert('Locked. '+obj.proof[key].reason);return}
+      const prior=obj[key];obj[key]=type==='number'?(e.target.value===''?null:e.target.valueAsNumber):e.target.value;
+      try{protect(s,s)}catch(err){obj[key]=prior;e.target.value=prior??"";alert(err.message);return}refresh();save();
     };
     root.onchange=e=>{
       if(!e.target.hasAttribute('data-bind'))return;
@@ -1405,7 +1417,7 @@ window.exportStudy=()=>JSON.stringify(workspace()).replaceAll('<','\\u003c');
       }
       if(act==='block')o.blocks.push(block(newId(),s.site.left,s.site.front,4,4));
       if(act==='dropBlock'){
-        const id=o.blocks[i].id;o.blocks.splice(i,1);for(const key of Object.keys(o.map))if(o.map[key]===id)o.map[key]='';
+        if(o.blocks.some(v=>v.anchor===o.blocks[i].id)||o.connections?.some(r=>[r.a,r.b].includes(o.blocks[i].id))||Object.values(o.blocks[i].proof||{}).some(v=>v.locked)){alert('Unlock the block before removal.');return}const id=o.blocks[i].id;o.blocks.splice(i,1);for(const key of Object.keys(o.map))if(o.map[key]===id)o.map[key]='';
       }
       if(act==='copy'){const c=copy(o);c.id=newId();c.name+=' · revision';cards.push(c);s.selectedId=c.id;}
       if(act==='link')s.links.push({a:s.rooms[0].id,b:s.rooms[1].id,kind:'near'});
@@ -1419,7 +1431,28 @@ window.exportStudy=()=>JSON.stringify(workspace()).replaceAll('<','\\u003c');
     };
     render();
   }
-  host.DHScheme={seed,mount,analyze,selected,summary,siteSVG,axonSVG,contact,footprint};
+  function protect(before,after){
+   for(const o of after.options)for(const b of o.blocks){
+    const parent=b.anchor||before.options.find(v=>v.id===o.id)?.blocks.find(v=>v.id===b.id)?.anchor;
+    if(!parent)continue;
+    const a=o.blocks.find(v=>v.id===parent);
+    if(!a||a===b||!valid(a)||!valid(b)||Math.abs(b.y-a.y-a.d)>EPS||b.x<a.x-EPS||b.x+b.w>a.x+a.w+EPS||b.basis!=='omit'||(a.z||0)!==(b.z||0)||a.h!==b.h)throw Error('Detached fin. Keep its anchor and height.');
+    b.anchor=parent
+   }
+   for(const o of before.options)for(const r of o.connections||[]){
+    const next=after.options.find(a=>a.id===o.id),a=next?.blocks.find(b=>b.id===r.a),b=next?.blocks.find(b=>b.id===r.b);
+    if(!a||!b||!valid(a)||!valid(b)||(a.z||0)!==(b.z||0)||contact(a,b).edge<r.min)throw Error('Required contact lost. '+o.name)
+   }
+   for(const o of before.options)for(const b of o.blocks){
+    const mate=after.options.find(a=>a.id===o.id)?.blocks.find(a=>a.id===b.id);
+    if(mate&&b.finishes)mate.finishes=structuredClone(b.finishes);
+    if(!b.proof)continue;
+    const next=after.options.find(a=>a.id===o.id)?.blocks.find(x=>x.id===b.id);
+    for(const [k,v] of Object.entries(b.proof))if(v.locked&&(!next||!Object.is(b[k]??(k==='z'?0:['basis','use'].includes(k)?'':null),next[k]??(k==='z'?0:['basis','use'].includes(k)?'':null))))throw Error(o.name+' / '+b.id+' / '+k+' locked. '+v.reason);
+    if(next)next.proof=structuredClone(b.proof)
+   }
+  }
+  host.DHScheme={protect,seed,mount,analyze,selected,summary,siteSVG,axonSVG,contact,footprint};
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <script>/* Design Helper · review and close-out. Plain JS. No file bodies are persisted. */
@@ -1614,11 +1647,11 @@ function massIntent(c, selected, transfer) {
     ids.add(text(b.id));
     if(!['x','y','w','d','h'].every(k=>Number.isFinite(b[k]))||Math.min(b.w,b.d,b.h)<=0)throw Error('Check block '+b.id+' dimensions and height.');
     const [east,north,width,depth,height]=[b.x,-b.y,b.w,b.d,b.h].map(x=>Math.round(x*1000));
-    if(![east,north,width,depth,height].every(Number.isSafeInteger)||Math.min(width,depth,height)<1)throw Error('Invalid rounded dimensions.');
-    return {id:text(b.id),east,north,base:0,width,depth,height};
+    if(![east,north,width,depth,height,Math.round((b.z??0)*1000)].every(Number.isSafeInteger)||Math.min(width,depth,height)<1)throw Error('Invalid rounded dimensions.');
+    return {id:text(b.id),east,north,base:Math.round((b.z??0)*1000),width,depth,height};
   });
   for(const [i,a] of blocks.entries())for(const b of blocks.slice(i+1)){
-    if(Math.max(a.east,b.east)<Math.min(a.east+a.width,b.east+b.width)&&Math.min(a.north,b.north)>Math.max(a.north-a.depth,b.north-b.depth))throw Error('Overlapping blocks. Review the footprint first.');
+    if(Math.max(a.base,b.base)<Math.min(a.base+a.height,b.base+b.height)&&Math.max(a.east,b.east)<Math.min(a.east+a.width,b.east+b.width)&&Math.min(a.north,b.north)>Math.max(a.north-a.depth,b.north-b.depth))throw Error('Overlapping blocks. Review the footprint first.');
   }
   return {project:c.project,revision:rev(c),option:text(selected.id),model:text(transfer.model),level:text(transfer.level),purpose:text(transfer.purpose),constraints:text(transfer.notes),
     frame:'Local NW lot corner. East and north positive. NW block insertion. Depth points south. Base relative to level.',
@@ -1627,7 +1660,7 @@ function massIntent(c, selected, transfer) {
 function compareMass(intent,ret) {
   if(!ret||!Array.isArray(ret.blocks))return ['Missing mass return'];
   const problems=[];
-  for(const key of ['project','revision','option','model','level','units','frame'])if(intent[key]!==ret[key])problems.push(key+' mismatch');
+  for(const key of ['project','revision','option','model','level','units','frame',...(intent.origin?['origin']:[])])if(intent[key]!==ret[key])problems.push(key+' mismatch');
   const ids=new Set();
   for(const x of intent.blocks){
     const matches=ret.blocks.filter(y=>y?.id===x.id);
@@ -2008,7 +2041,7 @@ h.DHChecks={compare,route};if(typeof module!=='undefined')module.exports=h.DHChe
  const tidy=n=>+n.toFixed(5),num=n=>typeof n==='number'&&Number.isFinite(n);
  function read(source){
   let raw;try{raw=typeof source==='string'?JSON.parse(source):source}catch{throw Error('This is not a readable JSON file.')}
-  if(raw?.schema!==schema)throw Error('Expected "schema": "'+schema+'".');
+  if(raw?.schema!==schema&&raw?.schema!=='design-helper-dimensions/2')throw Error('Expected "schema": "'+schema+'".');
   const f=factors[raw.units];if(!f)throw Error('Set "units" to m, cm, mm or ft.');
   const length=(v,where,min=-Infinity)=>{if(!num(v)||v*f<min)throw Error(where+' needs a '+(min>0?'positive ':'')+'number.');return tidy(v*f)};
   const area=(v,where)=>{if(!num(v)||v<=0)throw Error(where+' needs a positive area.');return tidy(v*f*f)};
@@ -2022,7 +2055,7 @@ h.DHChecks={compare,route};if(typeof module!=='undefined')module.exports=h.DHChe
   if(raw.site?.target!==undefined)site.target=area(raw.site.target,'Site gross target');
   for(const k of ['source','date'])if(typeof raw.site?.[k]==='string')site[k]=raw.site[k];
   const schemes=list(raw.schemes,'schemes').map(o=>{
-   const blocks=list(o.blocks,'blocks').map(b=>({id:b.id,...Object.fromEntries(blockKeys.map(k=>[k,length(b[k],(o.name||o.id)+', block '+b.id+', '+names[k],k==='x'||k==='y'?-Infinity:.01)]))}));
+   const blocks=list(o.blocks,'blocks').map(b=>({id:b.id,...(raw.schema.endsWith('/2')?{z:length(b.z??0,'Elevation'),...(typeof b.anchor==='string'?{anchor:b.anchor}:{}),basis:b.basis==='omit'?'omit':'',use:String(b.use??'')}:{}),...Object.fromEntries(blockKeys.map(k=>[k,length(b[k],(o.name||o.id)+', block '+b.id+', '+names[k],k==='x'||k==='y'?-Infinity:.01)]))}));
    if(!blocks.length)throw Error((o.name||o.id)+' has no blocks.');
    return {id:o.id,name:String(o.name||o.id),note:String(o.note||''),blocks}
   });
@@ -2046,7 +2079,7 @@ h.DHChecks={compare,route};if(typeof module!=='undefined')module.exports=h.DHChe
   for(const r of data.rooms){
    if(r.drawn!==undefined&&Math.abs(r.drawn-r.area)>r.area*.05)out.push(r.name+' is drawn at '+tidy(r.drawn).toFixed(1)+' m² against '+r.area.toFixed(1)+' m² in the brief.');
    if(scheme&&r.rects.length){
-    const outside=r.rects.some(([a,b,c,d])=>{
+    if(new Set(scheme.blocks.map(b=>b.z??0)).size>1){out.push(r.name+' containment unresolved across levels.');continue}const outside=r.rects.some(([a,b,c,d])=>{
      // Compare the covered area so a room may cross two touching blocks.
      const parts=scheme.blocks.map(k=>({x:Math.max(a,k.x),y:Math.max(b,k.y),w:Math.min(c,k.x+k.w)-Math.max(a,k.x),d:Math.min(d,k.y+k.d)-Math.max(b,k.y)})).filter(p=>p.w>0&&p.d>0);
      return host.DHScheme.footprint(parts)<(c-a)*(d-b)-.001});
@@ -2064,7 +2097,7 @@ h.DHChecks={compare,route};if(typeof module!=='undefined')module.exports=h.DHChe
   for(const r of data.rooms){const x=match(s.rooms,r,data.rooms);if(x)differ(r.name+' area',x.area,r.area,'m²');else out.push({what:r.name,studio:'missing',file:+r.area.toFixed(2)+' m²'})}
   for(const o of data.schemes){
    const x=match(s.options,o,data.schemes);if(!x){out.push({what:o.name,studio:'missing',file:o.blocks.length+' block'+(o.blocks.length>1?'s':'')});continue}
-   for(const b of o.blocks){const y=x.blocks.find(a=>a.id===b.id);if(!y)out.push({what:o.name+', block '+b.id,studio:'missing',file:b.w+' × '+b.d+' m'});else for(const k of blockKeys)differ(o.name+', block '+b.id+', '+names[k],y[k],b[k],'m')}
+   for(const b of o.blocks){const y=x.blocks.find(a=>a.id===b.id);if(!y)out.push({what:o.name+', block '+b.id,studio:'missing',file:b.w+' × '+b.d+' m'});else {if((b.z??0)!==(y.z??0)||(b.basis||'')!==(y.basis||'')||(b.use||'')!==(y.use||''))out.push({what:o.name+' floor '+b.id,studio:JSON.stringify([y.z||0,y.basis,y.use]),file:JSON.stringify([b.z||0,b.basis,b.use])});for(const k of blockKeys)differ(o.name+', block '+b.id+', '+names[k],y[k],b[k],'m')}}
    for(const y of x.blocks)if(!o.blocks.some(b=>b.id===y.id))out.push({what:o.name+', block '+y.id,studio:'present',file:'missing'})
   }
   if(data.rooms.length)for(const x of s.rooms)if(!data.rooms.some(r=>match(s.rooms,r,data.rooms)===x))out.push({what:x.name||'Unnamed space',studio:'present',file:'missing'});
@@ -2072,6 +2105,9 @@ h.DHChecks={compare,route};if(typeof module!=='undefined')module.exports=h.DHChe
  }
  // The file wins for everything it names. Options and spaces it does not name stay.
  function apply(s,data){
+  const after=structuredClone(s);mergeDimensions(after,data);host.DHScheme.protect(s,after);Object.assign(s,after)
+ }
+ function mergeDimensions(s,data){
   Object.assign(s.site,data.site);
   for(const r of data.rooms){
    const x=match(s.rooms,r,data.rooms);
@@ -2102,8 +2138,9 @@ h.DHChecks={compare,route};if(typeof module!=='undefined')module.exports=h.DHChe
   if(num(s.site.target))site.target=sq(s.site.target);
   for(const k of ['source','date'])if(s.site[k])site[k]=s.site[k];
   const rooms=s.rooms.filter(r=>num(r.area)).map(r=>({...(base.rooms||[]).find(x=>x.id===r.id),id:r.id,name:r.name,area:sq(r.area)}));
-  const schemes=complete.map(o=>({...(base.schemes||[]).find(x=>x.id===o.id),id:o.id,name:o.name,note:o.note||'',blocks:o.blocks.map(b=>({id:b.id,...Object.fromEntries(blockKeys.map(k=>[k,out(b[k])]))}))}));
+  const schemes=complete.map(o=>({...(base.schemes||[]).find(x=>x.id===o.id),id:o.id,name:o.name,note:o.note||'',blocks:o.blocks.map(b=>({...(base.schemes||[]).find(x=>x.id===o.id)?.blocks?.find(x=>x.id===b.id),id:b.id,...(b.z!=null||b.use||b.basis||base.schema.endsWith('/2')?{z:out(b.z??0),...(b.anchor?{anchor:b.anchor}:{}),use:b.use||'',basis:b.basis||''}:{}),...Object.fromEntries(blockKeys.map(k=>[k,out(b[k])]))}))}));
   const result={...base,project:s.project,revision,site,rooms,schemes};
+  if(schemes.some(o=>o.blocks.some(b=>b.z!=null)))result.schema='design-helper-dimensions/2';
   if(complete.length)result.chosen=(complete.find(o=>o.id===s.selectedId)||complete[0]).id;else delete result.chosen;
   return result
  }
@@ -3243,7 +3280,7 @@ function designState(v){
  return digest(JSON.stringify([
   ['w','d','front','back','left','right','target'].map(k=>site[k]??null),
   s.rooms.map(r=>[r.id,r.area]),s.links.map(l=>[l.a,l.b,l.kind]),s.selectedId,
-  s.options.map(o=>[o.id,o.blocks.map(b=>[b.id,b.x,b.y,b.w,b.d,b.h]),o.map,o.seat||null,o.screen||null]),v.lines||[],
+  s.options.map(o=>[o.id,o.blocks.map(b=>[b.id,b.x,b.y,b.w,b.d,b.h,...(b.z||b.basis||b.use?[b.z||0,b.basis||'',b.use||'']:[])]),o.map,o.seat||null,o.screen||null]),v.lines||[],
   (v.drawings?.buildings||[]).flatMap(b=>b.views).map(a=>[a.kind,a.z,a.ink,a.image||null,a.scale??100,a.dx||0,a.dy||0,(a.rooms||[]).map(r=>r.ink).filter(i=>i.length)]).filter(a=>a[2].length||a[3]||a[7].length)
  ]))
 }
@@ -3600,7 +3637,7 @@ function dimensionsPanel(root){
  };
  box.onclick=e=>{
   const act=e.target.dataset?.dims;if(!act)return;
-  if(act==='apply'){DHDimensions.apply(w.s,DHDimensions.read(w.dims.raw));store();go('scheme');el('dimensions').open=true;return}
+  if(act==='apply'){try{DHDimensions.apply(w.s,DHDimensions.read(w.dims.raw))}catch(e){alert(e.message);return}store();go('scheme');el('dimensions').open=true;return}
   if(act==='unlink'){delete w.dims;store()}
   if(act==='save'){const raw=DHDimensions.write(w.s,revision(),w.dims?.raw);saveFile(w.dims?.name||'dimensions.json',raw);w.dims={name:w.dims?.name||'dimensions.json',at:new Date().toISOString(),raw};store();note='Saved. Replace the copy your scripts read.'}
   draw();note=''
@@ -4041,13 +4078,1609 @@ function hillside(){
  return p
 }
 
+// Spatial Studio · project records use the same storage and export as the brief.
+function currentStudy() {
+  return w.spatial?.items.find((t) => t.id === w.spatial.active)
+}
+function studyResume(root) {
+  const t = currentStudy()
+  if (!t) return
+  const b = document.createElement('button')
+  b.innerHTML =
+    '<span style="display:inline-block;width:80px;vertical-align:middle">' +
+    (w.s.options.some((o) => o.id === t.options[0])
+      ? DHScheme.axonSVG(
+          w.s,
+          w.s.options.find((o) => o.id === t.options[0]),
+        )
+      : 'No view') +
+    '</span> Resume · ' +
+    safe(t.question || 'Untitled study')
+  b.onclick = () => go('spatial')
+  root.prepend(b)
+}
+function spatial(root) {
+  const t = currentStudy(),
+    s = w.s,
+    items = w.spatial?.items || []
+  const q = (x) => root.querySelector(x),
+    refresh = () => {
+      store()
+      go('spatial')
+    }
+  const uid = () => crypto.randomUUID?.() || Date.now() + '-' + Math.random()
+  const fields = (keys, obj = t) =>
+    keys
+      .map(
+        ([k, l]) =>
+          '<label>' +
+          l +
+          '<textarea data-rec="' +
+          k +
+          '" rows="2">' +
+          safe(obj[k]) +
+          '</textarea></label>',
+      )
+      .join('')
+  const bind = (node, obj) =>
+    node.querySelectorAll('[data-rec]').forEach(
+      (e) =>
+        (e.oninput = () => {
+          obj[e.dataset.rec] = e.value
+          store()
+        }),
+    )
+  root.className = 'sp'
+  root.innerHTML = `<style>
+ .sp{color:#193d39;font:16px/1.5 system-ui;max-width:1500px;margin:auto}
+ .sp *{box-sizing:border-box;min-width:0}.sp .rowS{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:12px 0}
+ .sp button,.sp select,.sp input,.sp textarea{font:inherit;border:1px solid #9eb7ae;border-radius:7px;padding:8px;color:inherit;background:#fff;max-width:100%}
+ .sp textarea{display:block;width:100%}.sp button{cursor:pointer}.sp button[aria-pressed=true],.sp .primary{background:#16584c;color:white}
+ .sp details,.sp article{background:#fffdf8;border:1px solid #c4d1ca;border-radius:10px;padding:14px;margin:10px 0}
+ .sp summary{cursor:pointer;font-weight:bold}.sp svg{display:block;width:100%;max-height:48vh}.sp .gridS{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+ </style><div class="rowS"><strong>${safe(s.project)}</strong><select aria-label="Investigation" id="invest">${items.map((a, j) => '<option value="' + safe(a.id) + '" ' + (a === t ? 'selected' : '') + '>' + (j + 1) + ' · ' + safe(a.question || 'Untitled study') + '</option>').join('')}</select><button class="primary" id="addStudy">+ New study</button></div>`
+  q('#addStudy').onclick = () => {
+    const id = uid()
+    w.spatial ??= { items: [] }
+    w.spatial.items.push({
+      id,
+      mode: 'first',
+      question: '',
+      phase: 'Massing',
+      location: '',
+      options: s.options.map((o) => o.id),
+      baseline: revision(),
+      views: [],
+      notes: '',
+      decision: '',
+      next: '',
+    })
+    w.spatial.active = id
+    refresh()
+  }
+  q('#invest').onchange = (e) => {
+    w.spatial.active = e.target.value
+    refresh()
+  }
+  if (!t) {
+    root.insertAdjacentHTML(
+      'beforeend',
+      '<p>Start a study to compare options, record what you notice and decide what to test next.</p>',
+    )
+    return
+  }
+  root.insertAdjacentHTML(
+    'beforeend',
+    fields([['question', 'What are you investigating?']]) +
+      '<div id="sceneS"></div><details open><summary>Study notes · started at ' +
+      safe(t.baseline) +
+      '</summary><div class="gridS">' +
+      fields([
+        ['phase', 'Phase'],
+        ['location', 'Location'],
+        ['notes', 'Observations'],
+        ['decision', 'Decision and reason'],
+        ['next', 'Next test'],
+      ]) +
+      '</div></details><div id="toolsS"></div>',
+  )
+  bind(root, t)
+  q('[data-rec=question]').addEventListener(
+    'input',
+    () =>
+      (q('#invest').selectedOptions[0].textContent =
+        items.indexOf(t) + 1 + ' · ' + (t.question || 'Untitled study')),
+  )
+  const opts = s.options.filter((o) => t.options.includes(o.id)),
+    scene = q('#sceneS'),
+    tools = q('#toolsS')
+  scene.innerHTML =
+    '<div class="gridS">' +
+    opts.map((o) => '<article>' + DHScheme.axonSVG(s, o) + safe(o.name) + '</article>').join('') +
+    '</div>'
+  scene.insertAdjacentHTML(
+    'beforeend',
+    '<div class="rowS">Compare ' +
+      s.options
+        .map(
+          (o, j) =>
+            '<label><input type="checkbox" data-opt="' +
+            j +
+            '" ' +
+            (opts.includes(o) ? 'checked' : '') +
+            '>' +
+            safe(o.name) +
+            '</label>',
+        )
+        .join('') +
+      '</div>',
+  )
+  scene.querySelectorAll('[data-opt]').forEach(
+    (e) =>
+      (e.onchange = () => {
+        t.options = s.options
+          .filter((o, j) => scene.querySelector('[data-opt="' + j + '"]').checked)
+          .map((o) => o.id)
+        refresh()
+      }),
+  )
+  const faceNames = ['North', 'East', 'South', 'West', 'Roof']
+  const sceneGrid = q('.gridS'),
+    cam = { az: 35, tilt: 32, span: 1, ...t.camera }
+  const controls = document.createElement('div')
+  controls.className = 'rowS'
+  controls.innerHTML =
+    '<button id="prevAz" aria-label="Rotate left">↶</button><button id="nextAz" aria-label="Rotate right">↷</button><button id="zoomIn">+</button><button id="zoomOut">−</button><button id="resetCam">Reset</button><button id="saveCam">Save view</button><select id="loadCam" aria-label="Saved view"><option value="">Recall view</option>' +
+    t.views.map((v, i) => '<option value="' + i + '">View ' + (i + 1) + '</option>').join('') +
+    '</select>'
+  scene.prepend(controls)
+  controls.insertAdjacentHTML(
+    'beforeend',
+    '<button id="expandS">Expand</button><label><input type="checkbox" id="groundS" checked> Site</label>',
+  )
+  q('#expandS').onclick = (e) => {
+    const big = scene.classList.toggle('wideS')
+    scene.style.cssText = big
+      ? 'position:fixed;inset:0;z-index:9999;background:#fff;padding:16px;overflow:auto'
+      : ''
+    e.target.textContent = big ? 'Return' : 'Expand'
+  }
+  q('#groundS').checked = cam.site !== false
+  q('#groundS').onchange = () => {
+    cam.site = q('#groundS').checked
+    paint()
+  }
+  sceneGrid.innerHTML = opts
+    .map(
+      (o, j) =>
+        '<article><b>' +
+        safe(o.name) +
+        '</b><div class="paneS"></div><small class="infoS"></small><button data-adopt="' +
+        j +
+        '">' +
+        (s.selectedId === o.id ? 'Adopted' : 'Adopt') +
+        '</button></article>',
+    )
+    .join('')
+  sceneGrid.querySelectorAll('[data-adopt]').forEach(
+    (e) =>
+      (e.onclick = () => {
+        s.selectedId = opts[e.dataset.adopt].id
+        refresh()
+      }),
+  )
+  const validBox = (b) =>
+    [b.x, b.y, b.w, b.d, b.h].every(Number.isFinite) && b.w > 0 && b.d > 0 && b.h > 0
+  const blocks = s.options.flatMap((o) => o.blocks.filter(validBox)),
+    W = s.site.w || Math.max(1, ...blocks.map((b) => b.x + b.w)),
+    D = s.site.d || Math.max(1, ...blocks.map((b) => b.y + b.d))
+  const extent = Math.hypot(W, D, Math.max(0, ...blocks.map((b) => b.h))) * 1.06
+  let plane = null
+  function paint() {
+    const a = (cam.az * Math.PI) / 180,
+      h = (cam.tilt * Math.PI) / 180,
+      c = Math.cos(a),
+      d = Math.sin(a)
+    const project = ([x, y, z]) => {
+      x -= (cam.fit?.[3] ?? W) / 2
+      y -= (cam.fit?.[4] ?? D) / 2
+      return [
+        x * c - y * d,
+        (x * d + y * c) * Math.sin(h) - z * Math.cos(h),
+        (x * d + y * c) * Math.cos(h) + z * Math.sin(h),
+      ]
+    }
+    const corners = [
+      [0, 0, 0],
+      [W, 0, 0],
+      [0, D, 0],
+      [W, D, 0],
+    ]
+    for (const b of blocks)
+      for (const x of [b.x, b.x + b.w])
+        for (const y of [b.y, b.y + b.d])
+          for (const z of [b.z || 0, (b.z || 0) + b.h]) corners.push([x, y, z])
+    const pts = corners.map(project),
+      xs = pts.map((p) => p[0]),
+      ys = pts.map((p) => p[1])
+    const bounds = (v) => [Math.min(...v), Math.max(...v)],
+      [l, r] = bounds(xs),
+      [u, v] = bounds(ys)
+    cam.fit ??= [(l + r) / 2, (u + v) / 2, Math.max(r - l, (v - u) / 0.78) * 1.08, W, D]
+    const [cx, cy, width] = cam.fit,
+      span = width * cam.span
+    sceneGrid.querySelectorAll('.paneS').forEach((node, j) => {
+      const o = opts[j],
+        faces = []
+      function poly(points, fill, ground = false) {
+        const pts = points.map(project)
+        faces.push([
+          ground ? -Infinity : pts.reduce((n, p) => n + p[2], 0) / pts.length,
+          '<polygon fill="' +
+            fill +
+            '" stroke="#415651" stroke-width="' +
+            span / 540 +
+            '" points="' +
+            pts.map((p) => p.slice(0, 2).join(',')).join(' ') +
+            '"/>',
+        ])
+      }
+      const rect = (x, y, w, d, z) => [
+        [x, y, z],
+        [x + w, y, z],
+        [x + w, y + d, z],
+        [x, y + d, z],
+      ]
+      if (q('#groundS').checked) poly(rect(0, 0, W, D, 0), '#d6e0d4', true)
+      for (const b of o.blocks.filter(validBox)) {
+        function shade(k, fallback) {
+          if (!q('#sunS')) return fallback
+          const idx = q('#neutralS').checked ? 0 : b.finishes?.[faceNames[k]]?.index
+          const col =
+            idx == null
+              ? fallback
+              : ['#ece8df', '#c89561', '#9e9f9b', '#ad6546', '#475355'][idx] || fallback
+          const light =
+            k === 4 ? 1 : 0.78 + 0.21 * Math.cos(((k * 90 - Number(q('#sunS').value)) * Math.PI) / 180)
+          return (
+            'rgb(' +
+            [1, 3, 5].map((i) => Math.round(parseInt(col.slice(i, i + 2), 16) * light)).join(',') +
+            ')'
+          )
+        }
+        const lo = rect(b.x, b.y, b.w, b.d, b.z || 0),
+          hi = rect(b.x, b.y, b.w, b.d, (b.z || 0) + b.h)
+        for (let k = 0; k < 4; k++) {
+          const l = (k + 1) % 4
+          poly([lo[k], lo[l], hi[l], hi[k]], shade(k, k % 2 ? '#b3c6c3' : '#e2c9a0'))
+        }
+        poly(hi, shade(4, '#fffdf3'))
+      }
+      if (plane) {
+        const [u, v, w, y, z] = plane
+        poly(
+          [
+            [u, v, 0],
+            [w, y, 0],
+            [w, y, z],
+            [u, v, z],
+          ],
+          '#da522e55',
+        )
+      }
+      node.innerHTML =
+        '<svg role="img" aria-label="Linked massing" style="background:#eff2ed;touch-action:none;cursor:grab" viewBox="' +
+        [cx - span / 2, cy - span * 0.39, span, span * 0.78].join(' ') +
+        '">' +
+        faces
+          .sort((a, b) => a[0] - b[0])
+          .map((p) => p[1])
+          .join('') +
+        '</svg>'
+      node.nextElementSibling.textContent = o.blocks
+        .map((b) => (validBox(b) ? [b.w, b.d, b.h].join(' × ') + ' m' : 'Incomplete dimensions'))
+        .join(' / ')
+    })
+  }
+  function turn(delta = 0, scale = 1) {
+    if (delta) delete cam.fit
+    cam.az += delta
+    cam.span = Math.min(4, Math.max(0.15, cam.span * scale))
+    paint()
+  }
+  q('#prevAz').onclick = () => turn(-15)
+  q('#nextAz').onclick = () => turn(15)
+  q('#zoomIn').onclick = () => turn(0, 0.8)
+  q('#zoomOut').onclick = () => turn(0, 1.25)
+  q('#resetCam').onclick = () => {
+    delete cam.fit
+    Object.assign(cam, { az: 35, tilt: 32, span: 1 })
+    paint()
+  }
+  q('#saveCam').onclick = () => {
+    t.camera = { ...cam }
+    t.views.push({ id: uid(), ...cam })
+    refresh()
+  }
+  q('#loadCam').onchange = (e) => {
+    if (e.target.value !== '') {
+      const { az, tilt, span, fit, site } = t.views[e.target.value]
+      cam.fit = fit
+      cam.site = site !== false
+      q('#groundS').checked = cam.site
+      Object.assign(cam, { az, tilt, span })
+      paint()
+    }
+  }
+  let pointer
+  sceneGrid.onpointerdown = (e) => {
+    if (!e.target.closest('.paneS')) return
+    sceneGrid.setPointerCapture(e.pointerId)
+    pointer = e
+  }
+  sceneGrid.onpointermove = (e) => {
+    if (pointer?.pointerId !== e.pointerId) return
+    delete cam.fit
+    cam.tilt = Math.max(4, Math.min(90, cam.tilt + (e.clientY - pointer.clientY) * 0.5))
+    turn((e.clientX - pointer.clientX) * 0.5)
+    pointer = e
+  }
+  sceneGrid.onlostpointercapture = () => (pointer = null)
+  const narrow = matchMedia('(max-width:740px)')
+  let currentPane = 0
+  function single(j) {
+    currentPane = j
+    ;[...sceneGrid.children].forEach((a, i) => (a.hidden = narrow.matches && i !== j))
+  }
+  opts.forEach((o, j) => {
+    const b = document.createElement('button')
+    b.textContent = o.name
+    b.onclick = () => single(j)
+    controls.append(b)
+    b.className = 'mobileS'
+  })
+  controls.insertAdjacentHTML(
+    'beforeend',
+    '<style>@media(min-width:741px){.sp .mobileS{display:none}}</style>',
+  )
+  single(0)
+  narrow.onchange = () => single(currentPane)
+  controller = {
+    destroy() {
+      narrow.onchange = null
+    },
+  }
+  paint()
+
+  function panel(title, html) {
+    const box = document.createElement('details')
+    box.innerHTML = '<summary>' + title + '</summary>' + html
+    tools.append(box)
+    return box
+  }
+  const totals = (o) => {
+    const a = DHScheme.analyze(s, o)
+    return a.geometry
+      ? 'Projected ' +
+          a.projected.toFixed(2) +
+          ' m² · Included ' +
+          a.gross.toFixed(2) +
+          ' m² · ' +
+          a.levels.map((l) => 'EL ' + l.z + ' m → ' + l.area.toFixed(2) + ' m²').join(' / ')
+      : 'Complete the block dimensions first'
+  }
+  panel(
+    'Floor schedule',
+    opts.map((o) => '<p>' + safe(o.name) + ' · ' + safe(totals(o)) + '</p>').join('') +
+      '<p>Each rectangular block contributes one plate at its base unless excluded. Split a plate into adjacent rectangles to form a void. Use Site & massing to edit elevations. Areas are preliminary.</p>',
+  )
+
+  const targets = opts.flatMap((o) => o.blocks.map((b) => ({ o, b })))
+  if (!targets.length) return
+  const choices = targets
+    .map(({ o, b }, i) => '<option value="' + i + '">' + safe(o.name + ' / ' + b.id) + '</option>')
+    .join('')
+  const dims = ['x', 'y', 'w', 'd', 'h', 'z']
+  const proof = panel(
+    'Evidence & locks',
+    '<div class="rowS"><select aria-label="Evidence block">' +
+      choices +
+      '</select><select aria-label="Property">' +
+      [...dims, 'basis', 'use', 'all'].map((k) => '<option>' + k + '</option>').join('') +
+      '</select></div><div class="proofS"></div>',
+  )
+  const [who, what] = proof.querySelectorAll('select')
+  function evidence() {
+    const { b } = targets[who.value],
+      k = what.value,
+      keys = k === 'all' ? [...dims, 'basis', 'use'] : [k],
+      rec = b.proof?.[keys[0]] || {}
+    const node = q('.proofS'),
+      stale = Object.hasOwn(rec, 'value') && rec.value !== (b[keys[0]] ?? (keys[0] === 'z' ? 0 : null))
+    node.innerHTML =
+      '<p>' +
+      safe(
+        k === 'all'
+          ? 'Apply the same record to every dimension and use.'
+          : (b[k] ?? (k === 'z' ? 0 : 'Unknown')) + (dims.includes(k) ? ' m' : ''),
+      ) +
+      '</p><select aria-label="Confidence">' +
+      ['Unknown', 'Measured', 'Documented', 'Inferred', 'Proposed']
+        .map(
+          (n) =>
+            '<option ' +
+            (stale ? (n === 'Unknown' ? 'selected' : '') : rec.status === n ? 'selected' : '') +
+            '>' +
+            n +
+            '</option>',
+        )
+        .join('') +
+      '</select>' +
+      fields(
+        [
+          ['source', 'Source / uncertainty'],
+          ['author', 'Recorded by'],
+          ['reason', 'Reason for protection'],
+        ],
+        rec,
+      ) +
+      '<label><input type="checkbox" ' +
+      (rec.locked ? 'checked' : '') +
+      '> Lock value</label> <button id="recordS">Save evidence</button><p role="status"></p>'
+    if (stale)
+      node.lastChild.textContent = 'Evidence stale. Previous ' + rec.status + ' value ' + rec.value
+    q('#recordS').onclick = () => {
+      const v = {
+        status: node.querySelector('select').value,
+        locked: node.querySelector('input').checked,
+        date: new Date().toISOString(),
+      }
+      node.querySelectorAll('textarea').forEach((e) => (v[e.dataset.rec] = e.value))
+      if (v.locked && !v.reason.trim()) {
+        node.lastChild.textContent = 'Explain the lock first.'
+        return
+      }
+      b.proof ??= {}
+      for (const name of keys) b.proof[name] = { ...v, value: b[name] ?? (name === 'z' ? 0 : null) }
+      store()
+      node.lastChild.textContent = 'Recorded ' + v.date
+    }
+  }
+  who.onchange = what.onchange = evidence
+  evidence()
+
+  const edit = panel(
+    'Move a face · reversible preview',
+    '<div class="rowS"><select aria-label="Edit block">' +
+      choices +
+      '</select><select aria-label="Face"><option>South</option><option>North</option><option>East</option><option>West</option><option>Roof</option></select><label>Inward mm <input type="number" value="600"></label><button id="tryS">Preview</button></div><div id="diffS"></div><button id="undoS">Undo last applied edit</button>',
+  )
+  const signature = () => JSON.stringify([s.site, s.options, s.selectedId])
+  const [blockSel, faceSel] = edit.querySelectorAll('select'),
+    msg = q('#diffS')
+  function proposal() {
+    const { o, b } = targets[blockSel.value],
+      after = structuredClone(s),
+      draft = after.options.find((x) => x.id === o.id),
+      p = draft.blocks.find((x) => x.id === b.id)
+    const d = edit.querySelector('input').valueAsNumber / 1000,
+      face = faceSel.value
+    if (!validBox(b) || !Number.isFinite(d) || !d)
+      throw Error('Use a complete block and a non-zero distance.')
+    if (face === 'Roof') p.h -= d
+    else if (['South', 'North'].includes(face)) {
+      p.d -= d
+      if (face === 'North') p.y += d
+    } else {
+      p.w -= d
+      if (face === 'West') p.x += d
+    }
+    if (!validBox(p)) throw Error('That change removes the block.')
+    DHScheme.protect(s, after)
+    const a = DHScheme.analyze(after, draft),
+      delta = a.gross - DHScheme.analyze(s, o).gross
+    const issues = [...a.issues]
+    for (const r of o.connections || []) {
+      const A = draft.blocks.find((v) => v.id === r.a),
+        B = draft.blocks.find((v) => v.id === r.b)
+      if (!A || !B || DHScheme.contact(A, B).edge < r.min)
+        issues.push('Required contact lost. ' + r.a + ' / ' + r.b)
+    }
+    const stamp = signature(),
+      src = structuredClone(o)
+    msg.innerHTML =
+      '<div class="gridS"><div>Original' +
+      DHScheme.axonSVG(s, o) +
+      '</div><div>Candidate' +
+      DHScheme.axonSVG(after, draft) +
+      '</div></div><p>' +
+      safe(
+        o.name +
+          ' / ' +
+          b.id +
+          ' · ' +
+          face +
+          ' · ' +
+          (d * 1000).toFixed(1) +
+          ' mm inward · ' +
+          delta.toFixed(2) +
+          ' m² change · ' +
+          issues.join(' '),
+      ) +
+      '</p><button id="applyS" ' +
+      (issues.length ? 'disabled' : '') +
+      '>Apply</button> <button id="forkS" ' +
+      (issues.length ? 'disabled' : '') +
+      '>Keep as option</button> <button id="discardS">Discard</button>'
+    q('#discardS').onclick = () => msg.replaceChildren()
+    function commit(fork, reference) {
+      if (issues.length || stamp !== signature() || currentStudy() !== t) {
+        msg.textContent = 'Project changed. Preview again.'
+        return
+      }
+      DHScheme.protect(s, after)
+      if (fork) {
+        if (reference) draft.reference = reference
+        draft.id = uid()
+        draft.parent = o.id
+        draft.name += ' · ' + face + ' ' + Math.round(d * 1000) + ' mm'
+        s.options.push(draft)
+        t.options.push(draft.id)
+      } else s.options[s.options.indexOf(o)] = draft
+      ;(t.edits ??= []).push({ id: draft.id, before: src, fork, after: signature(), face, offset: d })
+      refresh()
+    }
+    q('#applyS').onclick = () => commit(false)
+    q('#forkS').onclick = (reference) => commit(true, reference?.study ? reference : null)
+  }
+  edit.oninput = () => {
+    q('#tryS').disabled = false
+    msg.replaceChildren()
+  }
+  q('#tryS').onclick = () => {
+    try {
+      proposal()
+    } catch (e) {
+      msg.textContent = e.message
+    }
+  }
+  q('#undoS').onclick = () => {
+    const a = t.edits?.at(-1)
+    if (!a || a.after !== signature()) {
+      msg.textContent = 'No matching edit to undo. Later changes are protected.'
+      return
+    }
+    const j = s.options.findIndex((o) => o.id === a.id)
+    if (a.fork && items.some((u) => u !== t && u.options.includes(a.id))) {
+      msg.textContent = 'Another study uses this option.'
+      return
+    }
+    if (a.fork) {
+      s.options.splice(j, 1)
+      t.options = t.options.filter((k) => k !== a.id)
+    } else s.options[j] = a.before
+    t.edits.pop()
+    refresh()
+  }
+  const links = panel(
+    'Required contact · plan only',
+    '<p>Protect a shared edge between two blocks in the same option. This check does not establish a usable route.</p><select aria-label="First block">' +
+      choices +
+      '</select> <select aria-label="Second block">' +
+      choices +
+      '</select> <label>Minimum m <input type="number" min=".01" step=".01" value="0.9"></label><button>Require contact</button><div></div>',
+  )
+  const [la, lb] = links.querySelectorAll('select')
+  links.querySelector('button').onclick = () => {
+    const a = targets[la.value],
+      b = targets[lb.value],
+      min = links.querySelector('input').valueAsNumber
+    if (
+      (a.b.z || 0) !== (b.b.z || 0) ||
+      !validBox(a.b) ||
+      !validBox(b.b) ||
+      a.o !== b.o ||
+      a.b === b.b ||
+      !(min > 0) ||
+      DHScheme.contact(a.b, b.b).edge < min
+    ) {
+      alert('Select two touching blocks in one option and a valid contact length.')
+      return
+    }
+    ;(a.o.connections ??= []).push({ a: a.b.id, b: b.b.id, min })
+    store()
+    showLinks()
+  }
+  function showLinks() {
+    links.lastChild.replaceChildren()
+    for (const o of opts)
+      for (const r of o.connections || []) {
+        const b = document.createElement('button')
+        b.textContent = 'Release ' + o.name + ' / ' + r.a + ' + ' + r.b + ' ≥ ' + r.min + ' m'
+        b.onclick = () => {
+          o.connections.splice(o.connections.indexOf(r), 1)
+          store()
+          showLinks()
+        }
+        links.lastChild.append(b)
+      }
+  }
+  showLinks()
+
+  const cuts = panel(
+    'Section & trace',
+    '<div class="rowS"><select aria-label="Section direction"><option value="y">East–west</option><option value="x">North–south</option></select><label>Offset m <input id="offsetS" type="number" step=".1"></label><input type="range" min="0" step=".1" aria-label="Slide cut"><button id="keepCut">Save cut</button><button id="clearInk">Clear current ink</button></div><p>Draw on a section to trace. Choose two cut edges to measure along the section. Dimensions follow the cut blocks. Changing the cut clears unsaved ink.</p><div class="gridS"></div><div class="rowS" id="snapS"></div><div class="archives"></div>',
+  )
+  const axis = cuts.querySelector('select'),
+    offset = q('#offsetS'),
+    slider = cuts.querySelector('[type=range]'),
+    plates = cuts.querySelector('.gridS')
+  axis.value = t.cut?.axis || 'y'
+  offset.value = t.cut?.at ?? D / 2
+  let ink = structuredClone(t.cut?.ink || [])
+  const cutHash = () =>
+    digest(
+      JSON.stringify([
+        W,
+        D,
+        opts.map((o) => [o.id, o.blocks.map((b) => [b.id, ...dims.map((k) => b[k])])]),
+      ]),
+    )
+  if (t.cut?.hash !== cutHash()) ink = []
+  function section() {
+    const ew = axis.value === 'y',
+      at = offset.valueAsNumber,
+      width = ew ? W : D,
+      depth = ew ? D : W
+    slider.max = depth
+    slider.value = at
+    if (!Number.isFinite(at) || at < 0 || at > depth) {
+      plates.textContent = 'Cut outside site'
+      q('#snapS').replaceChildren()
+      plane = null
+      paint()
+      return
+    }
+    const top = Math.max(3, ...blocks.map((b) => (b.z || 0) + b.h)),
+      bottom = Math.min(0, ...blocks.map((b) => b.z || 0))
+    const scale = Math.max(width, top - bottom) / 40
+    plane = ew ? [0, at, W, at, top] : [at, 0, at, D, top]
+    if (cuts.open) paint()
+    plates.innerHTML = opts
+      .map((o) => {
+        const path = ew ? [0, at, W, at] : [at, 0, at, D]
+        const plan =
+          '<svg viewBox="0 0 ' +
+          W +
+          ' ' +
+          D +
+          '">' +
+          o.blocks
+            .filter(validBox)
+            .map(
+              (b) =>
+                '<rect fill="#bed0c6" x="' +
+                b.x +
+                '" y="' +
+                b.y +
+                '" width="' +
+                b.w +
+                '" height="' +
+                b.d +
+                '"/>',
+            )
+            .join('') +
+          '<line stroke="#b54628" stroke-width="' +
+          scale / 4 +
+          '" x1="' +
+          path[0] +
+          '" y1="' +
+          path[1] +
+          '" x2="' +
+          path[2] +
+          '" y2="' +
+          path[3] +
+          '"/></svg>'
+        const hits = o.blocks.filter(
+          (b) => validBox(b) && b[axis.value] <= at && at < b[axis.value] + (ew ? b.d : b.w),
+        )
+        const geom = hits
+          .map(
+            (b) =>
+              '<rect stroke="#164a44" stroke-width="' +
+              scale / 9 +
+              '" x="' +
+              (ew ? b.x : b.y) +
+              '" y="' +
+              (-(b.z || 0) - b.h) +
+              '" width="' +
+              (ew ? b.w : b.d) +
+              '" height="' +
+              b.h +
+              '" fill="#ccd9d0"/>',
+          )
+          .join('')
+        return (
+          '<article>' +
+          safe(o.name) +
+          plan +
+          '<svg class="inkS" style="touch-action:none;background:#f3efe5" viewBox="' +
+          [-scale, -top - scale, width + scale * 2, top - bottom + scale * 2].join(' ') +
+          '">' +
+          geom +
+          '</svg>' +
+          safe(
+            hits.map((b) => b.id + ' · ' + (ew ? b.w : b.d) + ' × ' + b.h + ' m').join(' / ') ||
+              'Empty cut',
+          ) +
+          '</article>'
+        )
+      })
+      .join('')
+    const snap = q('#snapS'),
+      edges = opts.flatMap((o) =>
+        o.blocks
+          .filter((b) => validBox(b) && b[axis.value] <= at && at < b[axis.value] + (ew ? b.d : b.w))
+          .flatMap((b) =>
+            [0, 1].map((k) => ({
+              name: o.name + ' / ' + b.id + ' · ' + (k ? 'end' : 'start'),
+              x: (ew ? b.x : b.y) + k * (ew ? b.w : b.d),
+            })),
+          ),
+      )
+    const options = edges
+      .map((r, i) => '<option value="' + i + '">' + safe(r.name) + '</option>')
+      .join('')
+    snap.innerHTML = edges.length
+      ? '<select aria-label="Measure from">' +
+        options +
+        '</select><select aria-label="Measure to">' +
+        options +
+        '</select><output></output>'
+      : ''
+    if (edges.length) {
+      const [a, b] = snap.querySelectorAll('select')
+      b.selectedIndex = 1
+      snap.onchange = () =>
+        (snap.lastChild.textContent =
+          Math.round(Math.abs(edges[a.value].x - edges[b.value].x) * 1000) + ' mm')
+      snap.onchange()
+    }
+    plates.querySelectorAll('.inkS').forEach((svg, i) => {
+      const line = (points) => {
+        const p = document.createElementNS(svg.namespaceURI, 'polyline')
+        p.setAttribute('stroke', '#ae4820')
+        p.setAttribute('fill', 'none')
+        p.setAttribute('stroke-width', scale / 6)
+        p.setAttribute('points', points.join(' '))
+        svg.append(p)
+        return p
+      }
+      ink.filter((a) => a.id === opts[i].id).forEach((a) => line(a.points))
+      let pen, stroke
+      svg.onpointerdown = (e) => {
+        svg.setPointerCapture(e.pointerId)
+        stroke = { id: opts[i].id, points: [] }
+        ink.push(stroke)
+        pen = line([])
+        svg.onpointermove(e)
+      }
+      svg.onpointermove = (e) => {
+        if (!pen) return
+        const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse())
+        stroke.points.push([p.x, p.y])
+        pen.setAttribute('points', stroke.points.join(' '))
+      }
+      svg.onlostpointercapture = () => (pen = null)
+    })
+  }
+  axis.onchange =
+    offset.oninput =
+    q('#clearInk').onclick =
+      () => {
+        ink = []
+        section()
+      }
+  slider.oninput = () => {
+    offset.value = slider.value
+    ink = []
+    section()
+  }
+  function historyCuts() {
+    const list = cuts.querySelector('.archives')
+    list.replaceChildren()
+    for (const r of t.cuts || []) {
+      const button = document.createElement('button')
+      button.textContent =
+        r.axis +
+        ' ' +
+        r.at +
+        ' m · ' +
+        (r.hash === cutHash() ? 'Recall' : 'Changed · review frozen drawing')
+      button.onclick = () => {
+        if (r.hash !== cutHash()) {
+          const f = document.createElement('iframe')
+          f.sandbox = ''
+          f.title = 'Frozen drawing'
+          f.style.cssText = 'width:100%;height:420px'
+          f.srcdoc =
+            '<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;">' +
+            r.snapshot
+          list.querySelector('iframe')?.remove()
+          list.append(f)
+          return
+        }
+        axis.value = r.axis
+        offset.value = r.at
+        ink = structuredClone(r.ink)
+        section()
+      }
+      list.append(button)
+    }
+  }
+  q('#keepCut').onclick = () => {
+    if (!q('.inkS')) return
+    t.cut = { axis: axis.value, at: offset.valueAsNumber, hash: cutHash(), ink: structuredClone(ink) }
+    ;(t.cuts ??= []).push({
+      ...t.cut,
+      snapshot: '<!doctype html><meta charset=utf-8><style>svg{width:38%}</style>' + plates.innerHTML,
+    })
+    historyCuts()
+    store()
+  }
+  cuts.ontoggle = () => {
+    if (cuts.open) section()
+    else {
+      plane = null
+      paint()
+    }
+  }
+  section()
+  plane = null
+  historyCuts()
+
+  const first = document.createElement('div')
+  scene.after(first)
+  first.innerHTML =
+    '<div class="rowS"><button id="blindS">First look</button><button id="productionS">Production</button><button id="exportS">Download decision</button></div><div id="promptS"></div>'
+  const prompts = [
+    ['first', 'What do you notice before seeing the figures?'],
+    ['change', 'Which one thing would you change?'],
+    ['occupant', 'Whose experience changes, and how?'],
+    ['later', 'What changed your mind? Keep any number of options or defer.'],
+  ]
+  function interview() {
+    const step = t.step || 0,
+      blind = t.mode === 'first' && step === 0
+    sceneGrid.querySelectorAll('.infoS,[data-adopt]').forEach((n) => (n.hidden = blind))
+    root.querySelector('details').hidden = tools.hidden = q('#exportS').hidden = blind
+    let alerts = q('#criticalS')
+    if (!alerts) {
+      alerts = document.createElement('p')
+      alerts.id = 'criticalS'
+      first.append(alerts)
+    }
+    alerts.textContent = opts
+      .flatMap((o) => DHScheme.analyze(s, o).issues.map((x) => o.name + ' · ' + x))
+      .join(' / ')
+    const prompt = q('#promptS')
+    prompt.innerHTML =
+      t.mode === 'first'
+        ? fields([prompts[step]]) +
+          '<button id="advanceS">' +
+          (step === 3 ? 'Finish' : 'Continue') +
+          '</button>'
+        : ''
+    bind(prompt, t)
+    if (t.mode === 'first')
+      q('#advanceS').onclick = () => {
+        if (step === 3) t.mode = 'production'
+        else t.step = step + 1
+        store()
+        interview()
+      }
+    for (const id of ['blindS', 'productionS'])
+      q('#' + id).setAttribute('aria-pressed', (id === 'blindS') === (t.mode === 'first'))
+  }
+  q('#blindS').onclick = () => {
+    if (prompts.some(([k]) => t[k])) {
+      ;(t.readings ??= []).push(Object.fromEntries(prompts.map(([k]) => [k, t[k] || ''])))
+      for (const [k] of prompts) t[k] = ''
+    }
+    t.mode = 'first'
+    t.step = 0
+    store()
+    interview()
+  }
+  q('#productionS').onclick = () => {
+    t.mode = 'production'
+    store()
+    interview()
+  }
+  function decisionText() {
+    return [
+      '# ' + s.project + ' · ' + (t.question || 'Study'),
+      revision(),
+      ...prompts.map(([k, l]) => '## ' + l + '\n' + (t[k] || '')),
+      '## Alternatives',
+      ...opts.map((o) => o.name + ' · ' + totals(o)),
+      '## Previous readings',
+      JSON.stringify(t.readings || []),
+      '## Decision',
+      t.decision,
+      '## Next test',
+      t.next,
+    ].join('\n\n')
+  }
+  q('#exportS').onclick = () => saveFile('decision.md', decisionText(), 'text/markdown')
+  interview()
+
+  const eye = panel(
+    'Observer · sightlines',
+    '<p>Enter absolute eye and target coordinates in metres. Presets assume grade at zero. Opaque massing only. Glazing, openings and screens require verification.</p><div class="rowS">' +
+      ['Standing', 'Seated', 'Reclining', 'Reverse'].map((x) => '<button>' + x + '</button>').join('') +
+      '</div><div class="rowS">' +
+      [
+        'East',
+        'South',
+        'Eye elevation',
+        'Target east',
+        'Target south',
+        'Target elevation',
+        'Horizontal FOV °',
+      ]
+        .map(
+          (l, i) =>
+            '<label>' +
+            l +
+            ' <input style="width:95px" type="number" step=".05" value="' +
+            Number(t.observer?.[i] ?? [W / 2, D, 1.6, W / 2, 0, 1.6, 65][i]) +
+            '"></label>',
+        )
+        .join('') +
+      '</div><button id="eyeSave">Save observer</button><div class="gridS"></div>',
+  )
+  const coords = [...eye.querySelectorAll('input')]
+  function hit(A, B, b) {
+    let lo = 0,
+      hi = 1
+    const start = [b.x, b.y, b.z || 0],
+      dim = [b.w, b.d, b.h]
+    for (let i = 0; i < 3; i++) {
+      const d = B[i] - A[i],
+        a = start[i] - A[i],
+        z = a + dim[i]
+      if (Math.abs(d) < 1e-9) {
+        if (a > 0 || z < 0) return null
+        continue
+      }
+      lo = Math.max(lo, Math.min(a / d, z / d))
+      hi = Math.min(hi, Math.max(a / d, z / d))
+      if (lo > hi) return null
+    }
+    return lo
+  }
+  function observe() {
+    const values = coords.map((n) => n.valueAsNumber),
+      [x, y, z, u, v, r, fov] = values,
+      box = eye.querySelector('.gridS'),
+      L = Math.hypot(u - x, v - y)
+    if (!values.every(Number.isFinite) || L < 0.01 || fov < 10 || fov > 140) {
+      box.textContent = 'Choose two distinct plan locations and a 10–140° field.'
+      return false
+    }
+    box.innerHTML = opts
+      .map((o) => {
+        const A = [x, y, z],
+          B = [u, v, r],
+          m = o.blocks.filter(validBox),
+          hits = m
+            .map((b) => [b, hit(A, B, b)])
+            .filter((p) => p[1] !== null)
+            .sort((a, b) => a[1] - b[1])
+        const ray = hits.length
+          ? 'Hit ' + hits[0][0].id + ' at ' + (hits[0][1] * Math.hypot(L, r - z)).toFixed(2) + ' m'
+          : 'No mass intersects'
+        const lines = [],
+          scale = 160 / Math.tan((fov * Math.PI) / 360)
+        for (let k = 0; k < 160; k++) {
+          const side = (2 * k - 160) / scale,
+            dx = (u - x - (v - y) * side) / L,
+            dy = (v - y + (u - x) * side) / L
+          for (const b of m) {
+            const flat = { ...b, z: -1, h: 2 },
+              a = hit([x, y, 0], [x + dx * extent * 4, y + dy * extent * 4, 0], flat)
+            if (a === null || a === 0) continue
+            const dist = a * extent * 4
+            lines.push([
+              dist,
+              '<rect x="' +
+                2 * k +
+                '" y="' +
+                (95 + scale * ((r - z) / L + (z - (b.z || 0) - b.h) / dist)) +
+                '" width="2.1" height="' +
+                (scale * b.h) / dist +
+                '" fill="hsl(163,15%,' +
+                Math.min(84, 37 + dist * 1.6) +
+                '%)"/>',
+            ])
+          }
+        }
+        return (
+          '<article>' +
+          safe(o.name) +
+          '<svg viewBox="0 0 320 190" style="background:#e4edf0">' +
+          lines
+            .sort((a, b) => b[0] - a[0])
+            .map((k) => k[1])
+            .join('') +
+          '<circle cx="160" cy="95" r="3" fill="#d35523"/></svg>' +
+          safe(
+            m.length !== o.blocks.length
+              ? 'Unresolved geometry'
+              : hits[0]?.[1] === 0
+                ? 'Observer inside mass · interior unresolved'
+                : ray +
+                  (m.some((b) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.d)
+                    ? ' · Projection incomplete above or below this block'
+                    : ''),
+          ) +
+          '</article>'
+        )
+      })
+      .join('')
+    return true
+  }
+  eye.oninput = observe
+  eye.querySelectorAll('.rowS button').forEach(
+    (b, i) =>
+      (b.onclick = () => {
+        if (i < 3) coords[2].value = [1.6, 1.15, 0.7][i]
+        else
+          for (let k = 0; k < 3; k++)
+            [coords[k].value, coords[k + 3].value] = [coords[k + 3].value, coords[k].value]
+        observe()
+      }),
+  )
+  q('#eyeSave').onclick = () => {
+    if (observe()) {
+      t.observer = coords.map((n) => n.valueAsNumber)
+      store()
+      q('#eyeSave').textContent = 'Observer saved'
+    }
+  }
+  eye.ontoggle = () => {
+    if (eye.open) observe()
+  }
+
+  const ref = panel(
+    'Precedent · test a recess',
+    fields(
+      [
+        ['sourceA', 'Source and drawing reference'],
+        ['sourceB', 'Independent check'],
+        ['principle', 'Relationship to test'],
+        ['counter', 'When might it fail?'],
+      ],
+      t.reference || {},
+    ) +
+      '<div class="rowS">' +
+      [
+        'Known length A (m)',
+        'Drawing A (units)',
+        'Known length B (m)',
+        'Drawing B (same units)',
+        'Recess (drawing units)',
+      ]
+        .map(
+          (x, i) => '<label>' + x + '<input type="number" step="any" data-anchor="' + i + '"></label>',
+        )
+        .join('') +
+      '</div><p></p><button>Preview on selected face</button><small> Uses the block and face in Move a face. Accept as a new option there.</small><div class="refList"></div>',
+  )
+  function refData() {
+    return (t.reference ??= {})
+  }
+  ref.querySelectorAll('textarea').forEach(
+    (e) =>
+      (e.oninput = () => {
+        refData()[e.dataset.rec] = e.value
+        calibrate()
+        store()
+      }),
+  )
+  const inputs = [...ref.querySelectorAll('input')]
+  inputs.forEach((e, i) => {
+    e.value = t.reference?.anchors?.[i] ?? ''
+    e.oninput = () => {
+      refData().anchors = inputs.map((n) => n.value)
+      calibrate()
+      store()
+    }
+  })
+  function calibrate() {
+    const [a, b, c, d, r] = inputs.map((x) => x.valueAsNumber),
+      ok = [a, b, c, d, r].every((n) => Number.isFinite(n) && n > 0),
+      ratio = a / b,
+      err = Math.abs(c / d / ratio - 1)
+    const eligible =
+      ok &&
+      err <= 0.05 &&
+      t.reference?.sourceA?.trim() &&
+      t.reference?.sourceB?.trim() &&
+      t.reference.sourceA.trim() !== t.reference.sourceB.trim() &&
+      t.reference.principle?.trim()
+    ref.querySelector('p').textContent = !ok
+      ? 'Proportions only. Supply two scale checks for a dimension.'
+      : err > 0.05
+        ? 'Conflicting scales · ' + (err * 100).toFixed(1) + '% difference.'
+        : eligible
+          ? 'Inferred ' +
+            (ratio * r).toFixed(3) +
+            ' m · check differs by ' +
+            (err * 100).toFixed(1) +
+            '%. Verify against a measured drawing.'
+          : 'Record two distinct references and a principle first.'
+    ref.querySelector('button').disabled = !eligible
+    const status = ref.querySelector('.refList')
+    status.replaceChildren()
+    for (const o of s.options.filter((o) => o.reference?.study === t.id)) {
+      const row = document.createElement('p')
+      row.textContent =
+        o.name +
+        (o.reference.digest === digest(JSON.stringify(t.reference))
+          ? ' · source current'
+          : ' · source changed, review')
+      status.append(row)
+    }
+    return eligible ? ratio * r : null
+  }
+  ref.querySelector('button').onclick = () => {
+    const amount = calibrate()
+    if (!amount) return
+    edit.open = true
+    edit.oninput()
+    edit.querySelector('input').value = amount * 1000
+    q('#tryS').click()
+    edit.scrollIntoView()
+    if (q('#applyS')) {
+      q('#tryS').disabled = true
+      q('#discardS').onclick = () => edit.oninput()
+      q('#applyS').disabled = true
+      const fork = q('#forkS'),
+        run = fork.onclick,
+        source = JSON.stringify(t.reference)
+      fork.onclick = () => {
+        if (source !== JSON.stringify(t.reference)) {
+          msg.textContent = 'Source changed. Preview again.'
+          return
+        }
+        run({ study: t.id, digest: digest(source), record: JSON.parse(source) })
+      }
+    }
+  }
+  calibrate()
+
+  const finishes = panel(
+    'Materials & light · illustrative',
+    '<div class="rowS"><select aria-label="Surface block">' +
+      choices +
+      '</select><select aria-label="Surface">' +
+      faceNames.map((k) => '<option>' + k + '</option>').join('') +
+      '</select><select aria-label="Finish">' +
+      ['Clay', 'Cedar', 'Concrete', 'Copper', 'Charcoal']
+        .map((k) => '<option>' + k + '</option>')
+        .join('') +
+      '</select></div><div class="sampleS"></div><label>Light azimuth from north ° <input id="sunS" type="range" min="0" max="359" value="135"></label> <label><input type="checkbox" id="neutralS">Clay baseline</label><p>Directional colour study only. No solar or performance calculation. Finishes have zero model thickness.</p><button id="finishS">Assign finish</button> <span role="status"></span>',
+  )
+  const [surface, side, finish] = finishes.querySelectorAll('select')
+  function coat() {
+    const { b } = targets[surface.value],
+      m = b.finishes?.[side.value]
+    finish.selectedIndex = m?.index ?? 0
+    q('.sampleS').innerHTML = fields(
+      [
+        ['module', 'Module and grain direction'],
+        ['source', 'Source / physical sample status'],
+        ['weather', 'Weathering notes'],
+      ],
+      m || {},
+    )
+  }
+  surface.onchange = side.onchange = coat
+  coat()
+  q('#sunS').value = t.sun ?? 135
+  q('#finishS').onclick = () => {
+    const { b } = targets[surface.value],
+      record = { index: finish.selectedIndex, name: finish.value }
+    q('.sampleS')
+      .querySelectorAll('textarea')
+      .forEach((e) => (record[e.dataset.rec] = e.value))
+    ;(b.finishes ??= {})[side.value] = record
+    t.sun = Number(q('#sunS').value)
+    store()
+    paint()
+    finishes.lastChild.textContent = 'Assigned ' + finish.value + ' · ' + side.value
+  }
+  q('#neutralS').onchange = q('#sunS').oninput = () => paint()
+  paint()
+
+  const sheets = panel(
+    'Study set · preliminary',
+    '<p>Internal comparison with plans, current cut, massing, observer and finish information. Excludes notes and trace ink. Views are diagrammatic. Check scale before printing.</p><button id="issueS">Download study set</button><div id="issuesS"></div>',
+  )
+  function dependencies() {
+    const shape = digest(
+      JSON.stringify([
+        W,
+        D,
+        s.site,
+        opts.map((o) => [
+          o.id,
+          o.name,
+          o.blocks.map((b) => [b.id, ...dims.map((k) => b[k]), b.basis, b.use]),
+        ]),
+      ]),
+    )
+    return {
+      plans: digest(JSON.stringify([shape, axis.value, offset.value])),
+      sections: digest(JSON.stringify([shape, axis.value, offset.value, blocks.map((b) => [b.z, b.h])])),
+      massing: digest(
+        JSON.stringify([
+          shape,
+          cam,
+          q('#groundS').checked,
+          q('#neutralS').checked,
+          q('#sunS').value,
+          opts.map((o) => o.blocks.map((b) => b.finishes)),
+        ]),
+      ),
+      observer: digest(JSON.stringify([shape, coords.map((n) => n.value)])),
+    }
+  }
+  function issueList() {
+    const now = dependencies()
+    q('#issuesS').replaceChildren()
+    for (const record of t.issues || []) {
+      const line = document.createElement('p'),
+        stale = Object.keys(now).filter((k) => record.hash[k] !== now[k])
+      line.textContent =
+        record.date + ' · ' + (stale.length ? 'Refresh ' + stale.join(', ') : 'Views current')
+      q('#issuesS').append(line)
+    }
+  }
+  for (const event of ['click', 'change', 'pointermove'])
+    root.addEventListener(event, () => {
+      if (sheets.open) issueList()
+    })
+  sheets.ontoggle = issueList
+  root.addEventListener('input', () => {
+    if (sheets.open) issueList()
+  })
+  q('#issueS').onclick = () => {
+    section()
+    plane = null
+    paint()
+    if (!q('.inkS') || !observe()) {
+      alert('Check the cut and observer first.')
+      return
+    }
+    const hash = dependencies(),
+      date = new Date().toISOString()
+    let html =
+      '<!doctype html><meta charset="utf-8"><title>Preliminary studies</title><style>body{font:15px system-ui;color:#173c38;margin:4%}article{page-break-after:always}section{display:grid;grid-template-columns:1fr 1fr;gap:18px}svg{width:100%;max-height:29vh}h1{font:28px Georgia}small{letter-spacing:.08em}</style>'
+    opts.forEach((o, j) => {
+      const a = DHScheme.analyze(s, o),
+        copy = plates.children[j].cloneNode(true)
+      copy.querySelectorAll('polyline').forEach((n) => n.remove())
+      const diagrams = [...copy.querySelectorAll('svg')].map((n) => n.outerHTML)
+      const floorPlans = a.levels
+        .map((l) => {
+          const rects = o.blocks
+            .filter((b) => validBox(b) && (b.z || 0) === l.z && b.basis !== 'omit')
+            .map(
+              (b) =>
+                '<rect fill="#cfe1d8" stroke="#16483f" stroke-width=".06" x="' +
+                b.x +
+                '" y="' +
+                b.y +
+                '" width="' +
+                b.w +
+                '" height="' +
+                b.d +
+                '"/>',
+            )
+            .join('')
+          return (
+            '<div>EL ' +
+            Number(l.z) +
+            ' m · ' +
+            l.area.toFixed(2) +
+            ' m²<svg viewBox="0 0 ' +
+            Number(W) +
+            ' ' +
+            Number(D) +
+            '">' +
+            rects +
+            '</svg></div>'
+          )
+        })
+        .join('')
+      const finishList = o.blocks.flatMap((b) =>
+        Object.entries(b.finishes || {}).map(([k, v]) => b.id + ' ' + k + ' · ' + v.name),
+      )
+      html +=
+        '<article><small>PRELIMINARY · ' +
+        safe(revision()) +
+        ' · ' +
+        date +
+        ' · DIAGRAMS ONLY</small><h1>' +
+        safe(s.project + ' / ' + o.name) +
+        '</h1><p>' +
+        safe(totals(o)) +
+        '</p><section><div>Projected plan' +
+        diagrams[0] +
+        '</div><div>Section ' +
+        safe(axis.value + ' = ' + offset.value + ' m') +
+        diagrams[1] +
+        '</div><div>Massing' +
+        sceneGrid.children[j].querySelector('svg').outerHTML +
+        '</div><div>Observer · opaque volumes' +
+        eye.querySelector('.gridS').children[j].querySelector('svg').outerHTML +
+        '</div>' +
+        floorPlans +
+        '</section><p>' +
+        safe(finishList.join(' / ') || 'Finishes unresolved') +
+        '</p><p>' +
+        safe(
+          [...a.issues, ...a.warnings, eye.querySelector('.gridS').children[j].textContent].join(' / '),
+        ) +
+        '</p></article>'
+    })
+    saveFile('preliminary-study.html', html, 'text/html')
+    ;(t.issues ??= []).push({ date, hash })
+    store()
+    issueList()
+  }
+  issueList()
+
+  const finTool = {
+    id: 'side-fins',
+    version: 1,
+    target: 'rectangular mass',
+    unit: 'mm',
+    depths: [0, 300, 600],
+    thickness: 100,
+    checks: ['fit', 'overlap', 'locks'],
+    output: 'branch',
+  }
+  const fins = panel(
+    'Side fins · compare projections',
+    '<p>Test two vertical fins at the ends of a south face. Fixed thickness 100 mm. Uses the height and base of the selected block. No soffit.</p><select aria-label="Fin anchor">' +
+      choices +
+      '</select><div class="gridS"></div><p role="status"></p>',
+  )
+  function finStudy() {
+    const { b, o } = targets[fins.querySelector('select').value],
+      box = fins.querySelector('div')
+    box.replaceChildren()
+    if (!validBox(b) || b.w < 0.2) {
+      box.textContent = 'Choose a complete block at least 200 mm wide.'
+      return
+    }
+    const stamp = signature()
+    for (const mm of finTool.depths) {
+      const fork = structuredClone(o),
+        card = document.createElement('article')
+      box.append(card)
+      const d = mm / 1000,
+        width = finTool.thickness / 1000
+      if (mm)
+        for (const x of [b.x, b.x + b.w - width])
+          fork.blocks.push({
+            id: uid(),
+            x,
+            y: b.y + b.d,
+            w: width,
+            d,
+            h: b.h,
+            z: b.z || 0,
+            basis: 'omit',
+            use: 'Fin',
+            anchor: b.id,
+          })
+      const issues = DHScheme.analyze(s, fork).issues
+      card.innerHTML =
+        '<b>' +
+        mm +
+        ' mm</b>' +
+        DHScheme.axonSVG(s, fork) +
+        '<svg viewBox="-0.15 -0.15 1.3 1.1"><rect width="1" height=".08" fill="#44645d"/>' +
+        [0, 0.96]
+          .map((x) => '<rect x="' + x + '" y=".08" width=".04" height="' + d + '" fill="#ae693b"/>')
+          .join('') +
+        '</svg><small>Depth diagram · width normalized</small><p>' +
+        safe(issues.join(' ')) +
+        '</p>'
+      if (mm) {
+        const button = document.createElement('button')
+        button.textContent = 'Keep as option'
+        button.disabled = !!issues.length
+        button.onclick = () => {
+          if (signature() !== stamp) {
+            fins.lastChild.textContent = 'Project changed. Reselect an anchor.'
+            return
+          }
+          fork.id = uid()
+          fork.parent = o.id
+          fork.name += ' · fins ' + mm + ' mm'
+          fork.tool = { ...finTool, depth: mm, source: b.id }
+          const copy = structuredClone(s)
+          copy.options.push(fork)
+          DHScheme.protect(s, copy)
+          s.options.push(fork)
+          t.options.push(fork.id)
+          ;(t.edits ??= []).push({
+            id: fork.id,
+            before: o,
+            fork: true,
+            after: signature(),
+            offset: d,
+            face: 'south fins',
+          })
+          refresh()
+        }
+        card.append(button)
+      }
+    }
+  }
+  fins.querySelector('select').onchange = finStudy
+  fins.ontoggle = () => {
+    if (fins.open) finStudy()
+  }
+
+  const exchange = panel(
+    'Revit · one mass on a copy',
+    '<p>Local NW origin. Metres convert to mm, south becomes negative north. Level-relative base. Choose the reference level corresponding to Studio Z = 0, including for upper blocks. 1 mm tolerance. No live connection. Use an isolated test copy and verify reversal there.</p><select aria-label="Exchange block">' +
+      choices +
+      '</select><label>Model copy <input id="copyS"></label><label>Level <input id="levelS"></label><button id="sendS">Download intent</button><label>Returned JSON<textarea id="returnS"></textarea></label><button id="compareS">Check return</button><p role="status"></p>',
+  )
+  const output = exchange.lastChild
+  function intent() {
+    const { o, b } = targets[exchange.querySelector('select').value]
+    const intent = DHDelivery.massIntent({ project: s.project, revision: revision(), scheme: s }, o, {
+      model: q('#copyS').value,
+      level: q('#levelS').value,
+      purpose: 'Disposable copy · one mass only',
+    })
+    return {
+      ...intent,
+      blocks: intent.blocks.filter((a) => a.id === b.id),
+      origin: 'lot NW at chosen level',
+      toleranceMm: 1,
+      unsupported: ['finishes', 'traces', 'openings', 'screens'],
+      baseDigest: designState(w),
+    }
+  }
+  q('#sendS').onclick = () => {
+    try {
+      if (pending()) throw Error('Save a named checkpoint before exporting.')
+      const data = intent()
+      t.transferS = data
+      store()
+      saveFile('mass-intent.json', data)
+      output.textContent =
+        'Exported ' +
+        data.blocks[0].id +
+        '. Return the same header, baseDigest and actual block with uniqueId.'
+    } catch (e) {
+      output.textContent = e.message
+    }
+  }
+  q('#compareS').onclick = () => {
+    try {
+      const sent = t.transferS
+      if (
+        !sent ||
+        sent.baseDigest !== designState(w) ||
+        sent.revision !== revision() ||
+        sent.project !== s.project
+      )
+        throw Error('No current intent. Export again.')
+      const actual = JSON.parse(q('#returnS').value)
+      if (actual.baseDigest !== sent.baseDigest) throw Error('Baseline mismatch.')
+      const errors = DHDelivery.compareMass(sent, actual),
+        seen = t.returnIds || {},
+        id = JSON.stringify([sent.model, sent.option, sent.blocks[0].id])
+      if (seen[id] && seen[id] !== actual.blocks?.[0]?.uniqueId)
+        errors.push('Model ID changed on repeat. Check for a duplicate.')
+      if (!errors.length) {
+        ;(t.returnIds ??= {})[id] = actual.blocks[0].uniqueId
+        store()
+      }
+      output.textContent =
+        errors.join(' / ') ||
+        'Return agrees within 1 mm. Check duplicates and reversal in the model copy.'
+    } catch (e) {
+      output.textContent = e.message
+    }
+  }
+  if (t.transferS)
+    output.textContent =
+      'Last export · ' +
+      [t.transferS.model, t.transferS.level, t.transferS.option, t.transferS.blocks[0].id].join(' / ')
+
+  const handoff = panel(
+    'Handoff & trial log',
+    '<p>Save the current camera and section, then export all projects to carry the model. The Markdown note records how to resume. It does not contain the model.</p><div class="gridS">' +
+      fields([
+        ['setupTime', 'Setup minutes'],
+        ['elapsed', 'Minutes to a comparison'],
+        ['manual', 'Manual baseline minutes'],
+        ['rework', 'Corrections or lost work'],
+        ['extra', 'Extra investigation'],
+        ['unaided', 'Decision explained without assistance'],
+      ]) +
+      '</div><button id="resumeS">Save view & download handoff</button><p role="status"></p>',
+  )
+  bind(handoff, t)
+  q('#resumeS').onclick = () => {
+    if (!q('.inkS') || !observe()) {
+      handoff.lastChild.textContent = 'Check observer and section first.'
+      return
+    }
+    t.camera = structuredClone(cam)
+    t.observer = coords.map((n) => n.valueAsNumber)
+    q('#keepCut').click()
+    const lines = [
+      decisionText(),
+      '## Resume in Spatial Studio',
+      'Project ' +
+        key +
+        ' · study ' +
+        t.id +
+        ' · baseline ' +
+        t.baseline +
+        ' · current ' +
+        revision() +
+        (pending() ? ' · uncheckpointed changes' : ''),
+      'Chosen ' + (s.options.find((o) => o.id === s.selectedId)?.name || 'Unresolved'),
+      'Compared ' + opts.map((o) => o.id).join(', '),
+      'Camera ' + JSON.stringify(cam),
+      'Observer ' + JSON.stringify(t.observer),
+      'Cut ' + t.cut.axis + ' = ' + t.cut.at + ' m · ' + t.cut.hash,
+      '## Evidence and unresolved checks',
+      JSON.stringify(t.reference || {}),
+      ...opts.flatMap((o) => [
+        o.name,
+        ...DHScheme.analyze(s, o).issues,
+        ...DHScheme.analyze(s, o).warnings,
+        JSON.stringify(o.connections || []),
+        ...o.blocks.map((b) => b.id + ' · ' + JSON.stringify(b.proof || 'No recorded evidence')),
+      ]),
+      '## Trial',
+      ...['setupTime', 'elapsed', 'manual', 'rework', 'extra', 'unaided'].map(
+        (k) => k + ' · ' + (t[k] || 'Unrecorded'),
+      ),
+      '## Continue',
+      t.next || 'Choose the next question.',
+      'Use Export all projects after saving. Open that copy, select this project, then Process → Resume.',
+    ]
+    saveFile('studio-handoff.md', lines.join('\n\n'), 'text/markdown')
+    handoff.lastChild.textContent =
+      'View and section recorded. Export all projects to transfer the workspace.'
+  }
+
+  // spatial extensions
+}
+
 window.openDesign=id=>{
  controller?.destroy?.();controller=null;
  let root=document.createElement('div');el('moduleRoot').replaceChildren(root);active=id;
- el('pilot').hidden=!['flow','project','scheme','trace','delivery'].includes(id);
+ el('pilot').hidden=!['flow','project','scheme','spatial','trace','delivery'].includes(id);
  if(el('pilot').hidden)return;
- label();el('newreading').hidden=id==='project'||id==='flow';
- if(id==='flow'){flow(root);}if(id==='project')controller=DHDiscovery.mount(root,w.d,()=>store());
+ label();el('newreading').hidden=id==='project'||id==='flow'||id==='spatial';
+ if(id==='spatial')spatial(root);if(id==='flow'){flow(root);studyResume(root);}if(id==='project')controller=DHDiscovery.mount(root,w.d,()=>store());
  if(id==='scheme'){const form=document.createElement('div'),panel=document.createElement('div');const dims=dimensionsPanel(root);root.append(form,panel);const refresh=()=>{dims();panel.replaceChildren();checks(panel)};DHScheme.mount(form,w.s,()=>{store();refresh()});refresh()}
  if(id==='trace')trace(root);if(['trace','scheme'].includes(id))taskPanel(root);
  if(id==='delivery'){
